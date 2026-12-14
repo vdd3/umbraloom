@@ -4,15 +4,13 @@
  */
 
 import type { CliCommand } from './command';
-import { UnimplementedCommand } from './unimplemented-command';
+import { CoreCommand } from './core';
+import { DoctorCommand } from './doctor';
+import { InitCommand } from './init';
+import { ProjectCommand } from './project';
 
 export type { CliCommand, CommandContext } from './command';
 
 export function createDefaultCommands(): readonly CliCommand[] {
-  return [
-    new UnimplementedCommand('init', 'Initialize a workspace.', 'P1'),
-    new UnimplementedCommand('core', 'Manage cores.', 'P1'),
-    new UnimplementedCommand('project', 'Manage projects.', 'P1'),
-    new UnimplementedCommand('doctor', 'Check the environment and tool health.', 'P1'),
-  ];
+  return [new InitCommand(), new CoreCommand(), new ProjectCommand(), new DoctorCommand()];
 }

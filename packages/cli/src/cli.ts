@@ -4,14 +4,16 @@
  */
 
 import { Command } from 'commander';
-import type { Clock, IdGenerator } from '@umbraloom/engine';
+import { createUmbraloomRuntime, type Clock, type IdGenerator } from '@umbraloom/engine';
 import { createDefaultCommands, type CliCommand, type CommandContext } from './commands';
 
 export interface CliDependencies {
   version: string;
   clock: Clock;
   ids: IdGenerator;
-  commands?: readonly CliCommand[];
+  home: string;
+  cwd?: string | undefined;
+  commands?: readonly CliCommand[] | undefined;
 }
 
 export function createCli(dependencies: CliDependencies): Command {
@@ -22,9 +24,16 @@ export function createCli(dependencies: CliDependencies): Command {
     .description('Spec-driven, memory-backed delivery workflow for coding agents.')
     .version(dependencies.version);
 
+  const runtime = createUmbraloomRuntime({
+    home: dependencies.home,
+    clock: dependencies.clock,
+  });
+
   const context: CommandContext = {
     clock: dependencies.clock,
     ids: dependencies.ids,
+    cwd: dependencies.cwd ?? process.cwd(),
+    runtime,
   };
 
   for (const command of dependencies.commands ?? createDefaultCommands()) {

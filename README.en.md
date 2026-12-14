@@ -2,11 +2,12 @@
 
 Umbraloom is a delivery workflow and long-lived memory tool for coding agents. It starts with product prototypes and early requirement discussions, keeps a record of meetings and documents, produces a specification for each delivery stage, and then delivers code through a framework-first workflow.
 
-> Status: **P0 engineering scaffold**. This repository currently contains the engineering skeleton, CLI entry point, test foundations, and open-source infrastructure. Product capabilities begin in P1.
+> Status: **P1 — Core, Index, and project attachment foundations are implemented**. Delivery workflows, modules, and listening capabilities are still planned for later phases.
 
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [Cores, Index, and Projects](docs/core-and-index.md)
 - [Architecture decision records](docs/adr/)
 - [Roadmap](ROADMAP.md)
 - [中文 README](README.md)
@@ -20,7 +21,7 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 ```text
 .
 ├── packages/
-│   ├── engine/     # Deterministic core capabilities (filled in later phases)
+│   ├── engine/     # Core/Index, storage, and project registry
 │   ├── cli/        # umbraloom command-line entry point and composition root
 │   └── test-kit/   # Test doubles and temporary directory helpers
 ├── docs/           # Documentation and architecture decision records
@@ -30,33 +31,52 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 
 ## Architecture
 
-P0 establishes the package boundaries and dependency direction:
-
-- **Engine**: deterministic logic, state, validation, and persistence;
-- **CLI**: command registration and dependency composition, without domain state;
+- **Engine**: Index/Core file models, folder storage backend, file locks, project registration, and project pointers;
+- **CLI**: command registration, argument parsing, and dependency composition;
 - **Test kit**: `FakeClock`, `SequentialIdGenerator`, and `createTempDirectory`;
-- **Later phases**: Index, Core/Mode, Delivery/Project, module system, stage workflow, semantic skills, and source connectors.
+- **Later phases**: Delivery/Change core, module system, stage workflow, semantic skills, and source connectors.
 
-The design is documented in `docs/adr/` and in each phase's documentation.
+See [docs/core-and-index.md](docs/core-and-index.md) for the data formats and boundaries.
 
-## Planned capabilities
+## Implemented in P1
 
-- Long-lived delivery memory across sessions and projects;
-- Personal and team cores located through a local index;
-- An OpenSpec-style `propose → apply → archive` change workflow;
-- Stage specifications, gates, and re-entry from any stage;
-- A framework-first code delivery process;
-- Pluggable semantic skills, workflows, and source connectors;
-- Usage directly from hosts such as Claude Code and Codex.
+- A local index at `$UMBRALOOM_HOME/index.yaml`, defaulting to `~/.umbraloom/index.yaml`;
+- Personal and team Cores backed by the folder provider, without requiring Git;
+- Creating a Core, joining an existing Core, and switching the default Core;
+- Attaching a project to a Core, writing `.umbraloom/project.yaml`, and maintaining the Core-side project record;
+- Project pointer lookup from any subdirectory of a project;
+- Shared-directory locking with timeout errors;
+- CLI commands: `init`, `core join/use/list`, `project add/remove/list`, and `doctor`.
+
+A project pointer looks like this:
+
+```yaml
+schemaVersion: 1
+coreId: personal
+projectId: project-a
+```
+
+For team projects, commit `.umbraloom/project.yaml` so every checkout uses the same project ID.
 
 ## Install and run
 
-Umbraloom is not yet published to npm. To verify the repository at P0:
+Umbraloom is not yet published to npm. Build and run it from the repository:
 
 ```bash
 pnpm install
 pnpm build
-node packages/cli/dist/index.js --help
+node packages/cli/dist/index.js init --mode personal --name Personal
+node packages/cli/dist/index.js project add
+node packages/cli/dist/index.js core list
+node packages/cli/dist/index.js doctor
+```
+
+Team Core example:
+
+```bash
+node packages/cli/dist/index.js init --mode team --name Acme --location /path/to/shared-core
+node packages/cli/dist/index.js core join /path/to/shared-core
+node packages/cli/dist/index.js project add --core acme
 ```
 
 Routine checks:
@@ -67,6 +87,14 @@ pnpm test
 pnpm lint
 pnpm format:check
 ```
+
+## Planned
+
+- Delivery/Change memory across sessions, versioned specifications, and a knowledge base;
+- Module system, host adapters, and semantic skills;
+- Stage specifications, gates, and re-entry from any stage;
+- Local directory, Yuque, Feishu, DingTalk, and Tencent Meeting listeners;
+- A picker for switching the active delivery inside a project.
 
 ## Extension development
 

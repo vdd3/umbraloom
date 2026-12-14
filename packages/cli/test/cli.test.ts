@@ -3,23 +3,26 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FakeClock, SequentialIdGenerator } from '@umbraloom/test-kit';
 import { createCli } from '../src/cli';
 import type { CliCommand } from '../src/commands';
-import { NotImplementedError } from '../src/errors';
 
 function createTestCli(commands?: readonly CliCommand[]) {
   return createCli({
     version: '0.0.0-test',
     clock: new FakeClock(),
     ids: new SequentialIdGenerator(),
-    ...(commands ? { commands } : {}),
+    home: join(tmpdir(), 'umbraloom-cli-test-home'),
+    cwd: join(tmpdir(), 'umbraloom-cli-test-project'),
+    commands,
   });
 }
 
 describe('createCli', () => {
-  it('exposes the planned command surface', () => {
+  it('exposes the core command surface', () => {
     const help = createTestCli().helpInformation();
 
     expect(help).toContain('init');
@@ -28,16 +31,9 @@ describe('createCli', () => {
     expect(help).toContain('doctor');
   });
 
-  it('reports commands that are not implemented yet', async () => {
-    const program = createTestCli();
-
-    await expect(program.parseAsync(['node', 'umbraloom', 'init'])).rejects.toBeInstanceOf(
-      NotImplementedError,
-    );
-  });
-
   it('injects shared dependencies into commands', async () => {
     let observed: Date | undefined;
+    let observedCwd: string | undefined;
 
     const inspect: CliCommand = {
       name: 'inspect',
@@ -45,6 +41,7 @@ describe('createCli', () => {
       attach(program, context) {
         program.command('inspect').action(() => {
           observed = context.clock.now();
+          observedCwd = context.cwd;
         });
       },
     };
@@ -54,10 +51,13 @@ describe('createCli', () => {
       version: '0.0.0-test',
       clock: new FakeClock(now),
       ids: new SequentialIdGenerator(),
+      home: join(tmpdir(), 'umbraloom-cli-test-home'),
+      cwd: join(tmpdir(), 'umbraloom-cli-test-project'),
       commands: [inspect],
     });
 
     await program.parseAsync(['node', 'umbraloom', 'inspect']);
     expect(observed?.toISOString()).toBe(now.toISOString());
+    expect(observedCwd).toBe(join(tmpdir(), 'umbraloom-cli-test-project'));
   });
 });

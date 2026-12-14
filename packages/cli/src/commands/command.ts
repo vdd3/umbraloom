@@ -4,11 +4,13 @@
  */
 
 import type { Command } from 'commander';
-import type { Clock, IdGenerator } from '@umbraloom/engine';
+import type { Clock, IdGenerator, UmbraloomRuntime } from '@umbraloom/engine';
 
 export interface CommandContext {
   readonly clock: Clock;
   readonly ids: IdGenerator;
+  readonly cwd: string;
+  readonly runtime: UmbraloomRuntime;
 }
 
 export interface CliCommand {
