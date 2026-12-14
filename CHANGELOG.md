@@ -23,3 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Append-only event and trace logs, plus knowledge candidate storage.
 - Local delivery selection per Core/project, with auto-selection, archived-delivery cleanup, and stale-selection handling.
 - CLI commands for delivery, change, spec, and status workflows.
+
+### Fixed
+
+- Replaced a polynomial slug-trimming regular expression with linear hyphen scanning to address a CodeQL alert.
