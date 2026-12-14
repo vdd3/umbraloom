@@ -1,0 +1,39 @@
+{
+  "name": "@umbraloom/cli",
+  "version": "0.1.0-alpha.0",
+  "description": "Command-line interface for Umbraloom.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "umbraloom": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean --sourcemap",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vdd3/umbraloom.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/vdd3/umbraloom#readme",
+  "bugs": {
+    "url": "https://github.com/vdd3/umbraloom/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@umbraloom/engine": "workspace:*",
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "@umbraloom/test-kit": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

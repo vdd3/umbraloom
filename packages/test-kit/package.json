@@ -1,0 +1,39 @@
+{
+  "name": "@umbraloom/test-kit",
+  "version": "0.1.0-alpha.0",
+  "description": "Testing utilities for Umbraloom.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean --sourcemap",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vdd3/umbraloom.git",
+    "directory": "packages/test-kit"
+  },
+  "homepage": "https://github.com/vdd3/umbraloom#readme",
+  "bugs": {
+    "url": "https://github.com/vdd3/umbraloom/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@umbraloom/engine": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

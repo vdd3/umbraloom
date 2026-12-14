@@ -1,0 +1,35 @@
+name: Connector request
+description: Request support for a source or listening platform
+title: '[Connector]: '
+labels: ['enhancement']
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: 'Yuque, Feishu, DingTalk, Tencent Meeting, ...'
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: What should be captured?
+      description: Describe the documents, meetings, comments, or events that matter to you.
+    validations:
+      required: true
+  - type: textarea
+    id: access
+    attributes:
+      label: Available access
+      description: APIs, MCP servers, CLI tools, exports, or manual workflows you can use. Do not include credentials.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues before opening this request.
+          required: true
