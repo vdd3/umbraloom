@@ -44,7 +44,22 @@ A Core is a directory at the location registered in the index. Its layout is:
   projects/
     <project-id>/
       project.yaml
+  deliveries/
+    <delivery-id>/delivery.yaml
+  specs/
+    <spec-id>/
+      meta.yaml
+      v0001.yaml
+  changes/
+    <change-id>/change.yaml
+  events/event-log.jsonl
+  traces/links.jsonl
+  knowledge/
+    <entry-id>.yaml
+  .locks/
 ```
+
+P2 adds the delivery, spec, change, event, trace, and knowledge directories. See [Deliveries, Specs, and Changes](delivery-and-change.md) for their formats and lifecycle.
 
 `core.yaml`:
 

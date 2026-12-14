@@ -4,13 +4,26 @@
  */
 
 import type { CliCommand } from './command';
+import { ChangeCommand } from './change';
 import { CoreCommand } from './core';
+import { DeliveryCommand } from './delivery';
 import { DoctorCommand } from './doctor';
 import { InitCommand } from './init';
 import { ProjectCommand } from './project';
+import { SpecCommand } from './spec';
+import { StatusCommand } from './status';
 
 export type { CliCommand, CommandContext } from './command';
 
 export function createDefaultCommands(): readonly CliCommand[] {
-  return [new InitCommand(), new CoreCommand(), new ProjectCommand(), new DoctorCommand()];
+  return [
+    new InitCommand(),
+    new CoreCommand(),
+    new ProjectCommand(),
+    new DeliveryCommand(),
+    new ChangeCommand(),
+    new SpecCommand(),
+    new StatusCommand(),
+    new DoctorCommand(),
+  ];
 }

@@ -28,6 +28,10 @@ describe('createCli', () => {
     expect(help).toContain('init');
     expect(help).toContain('core');
     expect(help).toContain('project');
+    expect(help).toContain('delivery');
+    expect(help).toContain('change');
+    expect(help).toContain('spec');
+    expect(help).toContain('status');
     expect(help).toContain('doctor');
   });
 

@@ -17,3 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Personal and team Core creation, joining, listing, and default-Core switching.
 - Project attachment through `.umbraloom/project.yaml`, upward pointer resolution, and Core-side project records.
 - CLI commands for Core and project management, plus a `doctor` command.
+- P2 delivery kernel with active/archived deliveries and project membership.
+- Versioned delivery and project specs with scoped metadata and change provenance.
+- Change lifecycle with approval content hashes, implementation/verification state, base-version checks, and multi-spec archive merging.
+- Append-only event and trace logs, plus knowledge candidate storage.
+- Local delivery selection per Core/project, with auto-selection, archived-delivery cleanup, and stale-selection handling.
+- CLI commands for delivery, change, spec, and status workflows.

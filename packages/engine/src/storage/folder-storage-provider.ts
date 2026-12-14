@@ -4,7 +4,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import type { StorageEntry, StorageProvider } from './storage-provider';
 
@@ -44,6 +44,12 @@ export class FolderStorageProvider implements StorageProvider {
       await rm(temporary, { force: true });
       throw error;
     }
+  }
+
+  async append(relativePath: string, content: string): Promise<void> {
+    const target = this.pathFor(relativePath);
+    await mkdir(dirname(target), { recursive: true });
+    await appendFile(target, content, 'utf8');
   }
 
   async list(relativePath: string): Promise<StorageEntry[]> {
