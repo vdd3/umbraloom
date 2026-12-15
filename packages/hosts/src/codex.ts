@@ -5,6 +5,7 @@
 
 import type { HostCommandDefinition } from './commands';
 import type { HostAdapter, HostCommandArtifact } from './host-adapter';
+import { commandSkillName, yamlString } from './rendering';
 
 export class CodexHostAdapter implements HostAdapter {
   readonly id = 'codex';
@@ -14,7 +15,7 @@ export class CodexHostAdapter implements HostAdapter {
 
   renderCommands(commands: readonly HostCommandDefinition[]): readonly HostCommandArtifact[] {
     return commands.map((command) => ({
-      path: `.agents/skills/${commandSkillName(command)}`,
+      path: `.agents/skills/${commandSkillName(command.id)}`,
       files: {
         'SKILL.md': renderCommandSkill(command),
       },
@@ -29,19 +30,11 @@ export class CodexHostAdapter implements HostAdapter {
 function renderCommandSkill(command: HostCommandDefinition): string {
   return [
     '---',
-    `name: ${yamlString(commandSkillName(command))}`,
+    `name: ${yamlString(commandSkillName(command.id))}`,
     `description: ${yamlString(command.description)}`,
     '---',
     '',
     command.instructions.trim(),
     '',
   ].join('\n');
-}
-
-function commandSkillName(command: HostCommandDefinition): string {
-  return `umbraloom-${command.id}`;
-}
-
-function yamlString(value: string): string {
-  return JSON.stringify(value);
 }

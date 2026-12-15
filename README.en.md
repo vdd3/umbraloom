@@ -2,7 +2,7 @@
 
 Umbraloom is a delivery workflow and long-lived memory tool for coding agents. It starts with product prototypes and early requirement discussions, keeps a record of meetings and documents, produces a specification for each delivery stage, and then delivers code through a framework-first workflow.
 
-> Status: **P4 — Claude Code and Codex host adapters and the semantic skill foundation are implemented**. The stage workflow, listening, and external connectors remain planned.
+> Status: **P4 — Claude Code, Codex, Qoder, and DeepSeek Harness host adapters and the semantic skill foundation are implemented**. The stage workflow, listening, and external connectors remain planned.
 
 ## Documentation
 
@@ -25,7 +25,7 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 .
 ├── packages/
 │   ├── engine/     # Core/Index, Delivery/Change, module system, storage, and project registry
-│   ├── hosts/      # Claude Code and Codex adapters and project integration
+│   ├── hosts/      # Claude Code, Codex, Qoder, and DeepSeek Harness adapters
 │   ├── cli/        # umbraloom command-line entry point and composition root
 │   └── test-kit/   # Test doubles and temporary directory helpers
 ├── docs/           # Documentation and architecture decision records
@@ -79,8 +79,8 @@ See [docs/modules.md](docs/modules.md) for the module contract, store layout, an
 
 ### P4: Host adapters and semantic skills
 
-- A new `@umbraloom/hosts` package with project-level Claude Code and Codex adapters;
-- Native command surfaces: `/umbraloom:*` commands in Claude Code and `$umbraloom-*` skills in Codex;
+- A new `@umbraloom/hosts` package with project-level Claude Code, Codex, Qoder, and DeepSeek Harness adapters;
+- Native command surfaces: `/umbraloom:*` commands in Claude Code and Qoder, `$umbraloom-*` skills in Codex, and `/umbraloom-*` skills in DeepSeek Harness;
 - Semantic skill modules must provide a valid `SKILL.md`; host installation exports only enabled modules and prefers the current delivery's version pins;
 - Host integration state lives in `.umbraloom/hosts/<host>.yaml`; install, refresh, and remove operate only on managed paths;
 - CLI: `host list/install/status/remove`.
@@ -133,6 +133,8 @@ node packages/cli/dist/index.js module install ./modules/order-skill
 node packages/cli/dist/index.js module pin order-skill 0.1.0
 node packages/cli/dist/index.js host install claude-code
 node packages/cli/dist/index.js host install codex
+node packages/cli/dist/index.js host install qoder
+node packages/cli/dist/index.js host install deepseek-harness
 node packages/cli/dist/index.js host status
 ```
 

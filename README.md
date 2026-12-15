@@ -2,7 +2,7 @@
 
 Umbraloom 是一个面向编码代理的需求交付流程与长期记忆工具。它的目标是从产品原型和需求讨论开始介入，持续记录会议与文档，产出每个阶段的说明书，并按照说明书完成“先框架、后填充”的代码交付。
 
-> 当前状态：**P4 — Claude Code / Codex 宿主适配与语义 skill 基础设施已实现**。阶段流程、监听与外部连接器仍在规划中。
+> 当前状态：**P4 — Claude Code、Codex、Qoder 与 DeepSeek Harness 宿主适配与语义 skill 基础设施已实现**。阶段流程、监听与外部连接器仍在规划中。
 
 ## 文档
 
@@ -25,7 +25,7 @@ Umbraloom 是一个面向编码代理的需求交付流程与长期记忆工具�
 .
 ├── packages/
 │   ├── engine/     # 内核、Core/Index、Delivery/Change、模块系统、存储与项目注册
-│   ├── hosts/      # Claude Code / Codex 宿主适配与项目集成
+│   ├── hosts/      # Claude Code / Codex / Qoder / DeepSeek Harness 宿主适配
 │   ├── cli/        # umbraloom 命令行入口与组合根
 │   └── test-kit/   # 测试替身与临时目录工具
 ├── docs/           # 文档与架构决策记录
@@ -79,8 +79,8 @@ Change 文件、审批哈希、事件/追溯和本地选择格式详见 [docs/de
 
 ### P4：宿主适配与语义 skill
 
-- 新增 `@umbraloom/hosts` 包，提供 Claude Code 与 Codex 的项目级宿主适配；
-- 生成原生命令：Claude Code 使用 `/umbraloom:*` 命令，Codex 使用 `$umbraloom-*` skill；
+- 新增 `@umbraloom/hosts` 包，提供 Claude Code、Codex、Qoder 与 DeepSeek Harness 的项目级宿主适配；
+- 生成原生命令：Claude Code / Qoder 使用 `/umbraloom:*` 命令，Codex 使用 `$umbraloom-*` skill，DeepSeek Harness 使用 `/umbraloom-*` skill；
 - 语义 skill 模块必须提供合法的 `SKILL.md`；宿主安装只导出已启用模块，并优先使用当前 Delivery 的版本固定；
 - 宿主集成状态保存在 `.umbraloom/hosts/<host>.yaml`，安装、刷新和移除只操作已管理的路径；
 - CLI：`host list/install/status/remove`。
@@ -133,6 +133,8 @@ node packages/cli/dist/index.js module install ./modules/order-skill
 node packages/cli/dist/index.js module pin order-skill 0.1.0
 node packages/cli/dist/index.js host install claude-code
 node packages/cli/dist/index.js host install codex
+node packages/cli/dist/index.js host install qoder
+node packages/cli/dist/index.js host install deepseek-harness
 node packages/cli/dist/index.js host status
 ```
 

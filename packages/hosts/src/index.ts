@@ -5,7 +5,9 @@
 
 export { ClaudeCodeHostAdapter } from './claude-code';
 export { CodexHostAdapter } from './codex';
+export { DeepSeekHarnessHostAdapter } from './deepseek-harness';
 export { HOST_COMMANDS } from './commands';
+export { QoderHostAdapter } from './qoder';
 export type { HostCommandDefinition } from './commands';
 export type { HostAdapter, HostAdapterSummary, HostCommandArtifact } from './host-adapter';
 export { HostIntegrationService } from './host-integration-service';

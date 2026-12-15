@@ -5,6 +5,7 @@
 
 import type { HostCommandDefinition } from './commands';
 import type { HostAdapter, HostCommandArtifact } from './host-adapter';
+import { yamlString } from './rendering';
 
 export class ClaudeCodeHostAdapter implements HostAdapter {
   readonly id = 'claude-code';
@@ -38,11 +39,10 @@ function renderCommand(command: HostCommandDefinition): string {
     '---',
     '',
     command.instructions.trim(),
+    ...(command.argumentHint === null
+      ? []
+      : ['', 'User-provided arguments (may be empty): $ARGUMENTS']),
     '',
   ];
   return lines.join('\n');
-}
-
-function yamlString(value: string): string {
-  return JSON.stringify(value);
 }

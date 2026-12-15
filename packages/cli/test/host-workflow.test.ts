@@ -105,6 +105,8 @@ describe('CLI host workflow', () => {
     let lines = await run(['host', 'list'], backend);
     expect(lines.join('\n')).toContain('claude-code');
     expect(lines.join('\n')).toContain('codex');
+    expect(lines.join('\n')).toContain('qoder');
+    expect(lines.join('\n')).toContain('deepseek-harness');
 
     lines = await run(['host', 'status'], backend);
     expect(lines.join('\n')).toContain('No host integrations are installed in this project.');
@@ -145,6 +147,36 @@ describe('CLI host workflow', () => {
     lines = await run(['host', 'status'], backend);
     expect(lines.join('\n')).not.toContain('Host: claude-code');
     expect(lines.join('\n')).toContain('Host: codex (Codex)');
+  });
+
+  it('installs Qoder and DeepSeek Harness integrations', async () => {
+    const { backend, run } = await setupWorkspace();
+
+    let lines = await run(['host', 'install', 'qoder'], backend);
+    expect(lines.join('\n')).toContain('Installed Qoder integration for this project.');
+    const qoderCommand = await readFile(
+      join(backend, '.qoder', 'commands', 'umbraloom', 'status.md'),
+      'utf8',
+    );
+    expect(qoderCommand).toContain('name: "umbraloom-status"');
+    expect(qoderCommand).toContain('umbraloom status');
+
+    lines = await run(['host', 'install', 'deepseek-harness'], backend);
+    expect(lines.join('\n')).toContain('Installed DeepSeek Harness integration for this project.');
+    const deepseekSkill = await readFile(
+      join(backend, '.dsh', 'skills', 'umbraloom-status', 'SKILL.md'),
+      'utf8',
+    );
+    expect(deepseekSkill).toContain('name: "umbraloom-status"');
+    expect(deepseekSkill).toContain('disable-model-invocation: true');
+    expect(deepseekSkill).toContain('user-invocable: true');
+
+    lines = await run(['host', 'list'], backend);
+    expect(lines.join('\n')).toContain('* qoder');
+    expect(lines.join('\n')).toContain('* deepseek-harness');
+
+    lines = await run(['host', 'status', 'deepseek-harness'], backend);
+    expect(lines.join('\n')).toContain('Host: deepseek-harness (DeepSeek Harness)');
   });
 
   it('syncs semantic skill versions from the selected delivery pins', async () => {

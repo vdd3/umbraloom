@@ -84,7 +84,12 @@ describe('Host integration', () => {
   it('installs Claude Code commands and Codex skills', async () => {
     const fixture = await createFixture();
 
-    expect(fixture.service.listHosts().map((host) => host.id)).toEqual(['claude-code', 'codex']);
+    expect(fixture.service.listHosts().map((host) => host.id)).toEqual([
+      'claude-code',
+      'codex',
+      'qoder',
+      'deepseek-harness',
+    ]);
 
     const claude = await fixture.service.install({
       host: 'claude-code',
@@ -101,6 +106,7 @@ describe('Host integration', () => {
 
     const proposeFile = await readFile(join(commandsDirectory, 'propose.md'), 'utf8');
     expect(proposeFile).toContain('argument-hint: "[request]"');
+    expect(proposeFile).toContain('$ARGUMENTS');
     expect(claude.directories).toEqual([{ kind: 'commands', path: '.claude/commands/umbraloom' }]);
 
     const codex = await fixture.service.install({
@@ -123,6 +129,73 @@ describe('Host integration', () => {
     ).toEqual(['claude-code', 'codex']);
     expect(await fixture.service.status('claude-code', fixture.projectPath)).toEqual(claude);
     expect(await fixture.service.status('codex', fixture.projectPath)).toEqual(codex);
+  });
+
+  it('installs Qoder commands and DeepSeek Harness skills', async () => {
+    const fixture = await createFixture();
+    const source = await createSemanticSkillSource(fixture, {
+      id: 'order-skill',
+      version: '0.1.0',
+      body: 'Order skill instructions.',
+    });
+    await fixture.store.install(source);
+
+    const qoder = await fixture.service.install({
+      host: 'qoder',
+      projectPath: fixture.projectPath,
+    });
+    const qoderCommand = await readFile(
+      join(fixture.projectPath, '.qoder', 'commands', 'umbraloom', 'propose.md'),
+      'utf8',
+    );
+    expect(qoderCommand).toContain('name: "umbraloom-propose"');
+    expect(qoderCommand).toContain('description:');
+    expect(qoderCommand).not.toContain('argument-hint');
+    expect(qoderCommand).not.toContain('$ARGUMENTS');
+    expect(
+      await readFile(
+        join(fixture.projectPath, '.qoder', 'skills', 'order-skill', 'SKILL.md'),
+        'utf8',
+      ),
+    ).toContain('Order skill instructions.');
+    expect(qoder.directories).toEqual([
+      { kind: 'commands', path: '.qoder/commands/umbraloom' },
+      {
+        kind: 'semantic-skill',
+        path: '.qoder/skills/order-skill',
+        moduleId: 'order-skill',
+        moduleVersion: '0.1.0',
+      },
+    ]);
+
+    const deepseek = await fixture.service.install({
+      host: 'deepseek-harness',
+      projectPath: fixture.projectPath,
+    });
+    const deepseekCommand = await readFile(
+      join(fixture.projectPath, '.dsh', 'skills', 'umbraloom-status', 'SKILL.md'),
+      'utf8',
+    );
+    expect(
+      parseSemanticSkillDocument(deepseekCommand, 'DeepSeek Harness command').frontmatter,
+    ).toMatchObject({
+      name: 'umbraloom-status',
+    });
+    expect(deepseekCommand).toContain('disable-model-invocation: true');
+    expect(deepseekCommand).toContain('user-invocable: true');
+    expect(deepseek.directories).toHaveLength(HOST_COMMANDS.length + 1);
+    expect(deepseek.directories).toContainEqual({
+      kind: 'semantic-skill',
+      path: '.dsh/skills/order-skill',
+      moduleId: 'order-skill',
+      moduleVersion: '0.1.0',
+    });
+    expect(
+      await readFile(
+        join(fixture.projectPath, '.dsh', 'skills', 'order-skill', 'SKILL.md'),
+        'utf8',
+      ),
+    ).toContain('Order skill instructions.');
   });
 
   it('installs semantic skills using the selected delivery pins', async () => {

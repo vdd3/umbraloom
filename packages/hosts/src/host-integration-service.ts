@@ -16,7 +16,9 @@ import {
 } from '@umbraloom/engine';
 import { ClaudeCodeHostAdapter } from './claude-code';
 import { CodexHostAdapter } from './codex';
+import { DeepSeekHarnessHostAdapter } from './deepseek-harness';
 import { HOST_COMMANDS } from './commands';
+import { QoderHostAdapter } from './qoder';
 import type { HostAdapter, HostAdapterSummary } from './host-adapter';
 import {
   hostStatePath,
@@ -64,6 +66,8 @@ export class HostIntegrationService {
     for (const adapter of options.adapters ?? [
       new ClaudeCodeHostAdapter(),
       new CodexHostAdapter(),
+      new QoderHostAdapter(),
+      new DeepSeekHarnessHostAdapter(),
     ]) {
       if (this.adapters.has(adapter.id)) {
         throw new EngineError(
