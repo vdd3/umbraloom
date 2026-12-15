@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-14
+- Related: [ADR 0006](0006-module-store-and-pinning.md) (module version pinning)
 
 ## Context
 
@@ -9,7 +10,7 @@ P2 needs a deterministic kernel for cross-project delivery: a delivery can inclu
 
 ## Decision
 
-- Store deliveries at `deliveries/<delivery-id>/delivery.yaml` with project IDs, a `status` of `active` or `archived`, and a `moduleVersions` placeholder for P3.
+- Store deliveries at `deliveries/<delivery-id>/delivery.yaml` with project IDs, a `status` of `active` or `archived`, and a `moduleVersions` field. P3 later implements this field as delivery module version pinning; see ADR 0006.
 - Store specs at `specs/<spec-id>/`. Each spec has one resolved scope (delivery or project), a free-form `kind`, a current version pointer, and complete version snapshots in `vNNNN.yaml` files.
 - Represent requirements as specs with `kind: requirement`.
 - Store changes at `changes/<change-id>/change.yaml`. A change belongs to one delivery and has a state machine `proposed → approved → applied → verified → archived`.

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { Clock } from './clock';
 import { ChangeService } from './change/change-service';
 import { FileLocalContextStore, type LocalContextStore } from './context/local-context-store';
@@ -16,6 +16,7 @@ import { FileIndexStore } from './index/index-store';
 import { KnowledgeStore } from './knowledge/knowledge-store';
 import { FolderLockManager, type FolderLockManagerOptions } from './locking/folder-lock-manager';
 import type { LockManager } from './locking/lock-manager';
+import { FolderModuleStore, type ModuleStore } from './module/module-store';
 import { FileProjectPointerStore } from './project/project-pointer-store';
 import { ProjectRegistry } from './project/project-registry';
 import { SpecStore } from './spec/spec-store';
@@ -41,6 +42,7 @@ export interface UmbraloomRuntime {
   readonly knowledge: KnowledgeStore;
   readonly localContext: LocalContextStore;
   readonly deliverySelection: DeliverySelectionService;
+  readonly moduleStore: ModuleStore;
 }
 
 export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): UmbraloomRuntime {
@@ -83,6 +85,7 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
   const knowledge = new KnowledgeStore(ids, options.clock);
   const localContext = new FileLocalContextStore(homeStorage, homeLocks);
   const deliverySelection = new DeliverySelectionService(deliveries, localContext);
+  const moduleStore = new FolderModuleStore(join(home, 'modules'), homeLocks);
 
   return {
     home,
@@ -96,5 +99,6 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     knowledge,
     localContext,
     deliverySelection,
+    moduleStore,
   };
 }

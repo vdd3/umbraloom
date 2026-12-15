@@ -5,6 +5,7 @@
 
 import { z } from 'zod';
 import { idSchema } from '../ids';
+import { moduleVersionSchema } from '../module/module-schema';
 
 export const deliveryStatusSchema = z.enum(['active', 'archived']);
 
@@ -16,7 +17,7 @@ export const deliverySchema = z.object({
   status: deliveryStatusSchema,
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
-  moduleVersions: z.record(z.string(), z.string()).default({}),
+  moduleVersions: z.record(idSchema, moduleVersionSchema).default({}),
 });
 
 export type Delivery = z.infer<typeof deliverySchema>;

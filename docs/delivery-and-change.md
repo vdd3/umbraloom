@@ -1,6 +1,6 @@
 # Deliveries, Specs, and Changes
 
-P2 adds a deterministic kernel for deliveries, versioned specifications, change proposals, events, knowledge candidates, trace links, and local delivery selection. It does not call a model; later host skills and stages use these primitives.
+P2 adds a deterministic kernel for deliveries, versioned specifications, change proposals, events, knowledge candidates, trace links, and local delivery selection. It does not call a model; later host skills and stages use these primitives. P3 adds module version pins to deliveries; see [Modules, Capabilities, and Version Pinning](modules.md).
 
 From a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
 
@@ -51,7 +51,7 @@ moduleVersions: {}
 ```
 
 - Status is `active` or `archived`.
-- `moduleVersions` is reserved for the P3 module system.
+- `moduleVersions` pins installed module versions for this delivery; see [Modules, Capabilities, and Version Pinning](modules.md).
 - A delivery name or explicit ID produces a lowercase slug. Derived ID collisions get a numeric suffix; explicit ID collisions are errors.
 - The Core stores project IDs, not local checkout paths.
 
@@ -64,6 +64,7 @@ umbraloom delivery list                         # current project's active deliv
 umbraloom delivery list --all                   # include archived
 umbraloom delivery list --project backend       # explicit project filter
 umbraloom delivery use order-refunds            # select for current Core/project
+umbraloom delivery show order-refunds           # details and pinned modules
 umbraloom delivery archive order-refunds
 ```
 

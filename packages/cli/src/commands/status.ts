@@ -39,6 +39,14 @@ export class StatusCommand implements CliCommand {
 
         console.log(`Selected delivery: ${selected.id} (${selected.name}) [${selected.status}]`);
         console.log(`Projects: ${selected.projectIds.join(', ')}`);
+        const modules = Object.entries(selected.moduleVersions).sort(([left], [right]) =>
+          left.localeCompare(right),
+        );
+        console.log(
+          modules.length > 0
+            ? `Modules: ${modules.map(([moduleId, version]) => `${moduleId}@${version}`).join(', ')}`
+            : 'Modules: none',
+        );
 
         const specs = await context.runtime.specs.list(scope.core);
         const scopedSpecs = specs.filter((item) =>

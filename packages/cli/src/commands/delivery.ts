@@ -97,6 +97,31 @@ export class DeliveryCommand implements CliCommand {
       });
 
     delivery
+      .command('show <deliveryId>')
+      .description('Show delivery details and pinned module versions.')
+      .action(async (deliveryId: string) => {
+        const scope = await resolveCwdScope(context);
+        const item = await context.runtime.deliveries.get(scope.core, deliveryId);
+        console.log(`Delivery: ${item.id}`);
+        console.log(`Name: ${item.name}`);
+        console.log(`Status: ${item.status}`);
+        console.log(`Projects: ${item.projectIds.join(', ')}`);
+        const modules = Object.entries(item.moduleVersions).sort(([left], [right]) =>
+          left.localeCompare(right),
+        );
+        if (modules.length === 0) {
+          console.log('Modules: none');
+        } else {
+          console.log('Modules:');
+          for (const [moduleId, version] of modules) {
+            console.log(`  ${moduleId}@${version}`);
+          }
+        }
+        console.log(`Created: ${item.createdAt}`);
+        console.log(`Updated: ${item.updatedAt}`);
+      });
+
+    delivery
       .command('use <deliveryId>')
       .description('Select the active delivery for the current Core/project context.')
       .action(async (deliveryId: string) => {

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { CoreHandle, ProjectPointerLocation } from '@umbraloom/engine';
+import { EngineError, type CoreHandle, type ProjectPointerLocation } from '@umbraloom/engine';
 import type { CommandContext } from './command';
 
 export interface CwdScope {
@@ -23,4 +23,25 @@ export async function resolveCwdScope(context: CommandContext): Promise<CwdScope
     project,
     projectId: project?.pointer.projectId ?? null,
   };
+}
+
+export async function resolveSelectedDeliveryId(
+  context: CommandContext,
+  scope: CwdScope,
+  explicitDeliveryId?: string,
+): Promise<string> {
+  if (explicitDeliveryId !== undefined) {
+    return explicitDeliveryId;
+  }
+
+  const selected = await context.runtime.deliverySelection.current(scope.core, scope.projectId);
+  if (!selected) {
+    throw new EngineError(
+      'NO_SELECTED_DELIVERY',
+      'No delivery is selected for the current context.',
+      'Run `umbraloom delivery list`, then `umbraloom delivery use <delivery-id>`, or pass --delivery <id>.',
+    );
+  }
+
+  return selected.id;
 }

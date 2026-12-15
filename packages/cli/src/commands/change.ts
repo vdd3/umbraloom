@@ -14,7 +14,7 @@ import {
   type TraceEntity,
 } from '@umbraloom/engine';
 import type { CliCommand, CommandContext } from './command';
-import { resolveCwdScope } from './scope';
+import { resolveCwdScope, resolveSelectedDeliveryId } from './scope';
 
 interface CreateOptions {
   delivery?: string;
@@ -45,18 +45,7 @@ export class ChangeCommand implements CliCommand {
       .option('--id <id>', 'Change ID')
       .action(async (options: CreateOptions) => {
         const scope = await resolveCwdScope(context);
-        const selected = await context.runtime.deliverySelection.current(
-          scope.core,
-          scope.projectId,
-        );
-        const deliveryId = options.delivery ?? selected?.id;
-        if (!deliveryId) {
-          throw new EngineError(
-            'NO_SELECTED_DELIVERY',
-            'No delivery is selected for the current context.',
-            'Run `umbraloom delivery list`, then `umbraloom delivery use <delivery-id>`, or pass --delivery <id>.',
-          );
-        }
+        const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
 
         const filePath = resolve(context.cwd, options.file);
         let content: string;

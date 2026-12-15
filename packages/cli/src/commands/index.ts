@@ -9,6 +9,7 @@ import { CoreCommand } from './core';
 import { DeliveryCommand } from './delivery';
 import { DoctorCommand } from './doctor';
 import { InitCommand } from './init';
+import { ModuleCommand } from './module';
 import { ProjectCommand } from './project';
 import { SpecCommand } from './spec';
 import { StatusCommand } from './status';
@@ -20,6 +21,7 @@ export function createDefaultCommands(): readonly CliCommand[] {
     new InitCommand(),
     new CoreCommand(),
     new ProjectCommand(),
+    new ModuleCommand(),
     new DeliveryCommand(),
     new ChangeCommand(),
     new SpecCommand(),
