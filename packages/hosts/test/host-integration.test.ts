@@ -102,11 +102,21 @@ describe('Host integration', () => {
     const statusFile = await readFile(join(commandsDirectory, 'status.md'), 'utf8');
     expect(statusFile).toContain('description:');
     expect(statusFile).toContain('umbraloom status');
+    expect(statusFile).toContain('umbraloom stage list');
     expect(statusFile).not.toContain('argument-hint');
 
     const proposeFile = await readFile(join(commandsDirectory, 'propose.md'), 'utf8');
     expect(proposeFile).toContain('argument-hint: "[request]"');
     expect(proposeFile).toContain('$ARGUMENTS');
+
+    const stageFile = await readFile(join(commandsDirectory, 'stage.md'), 'utf8');
+    expect(stageFile).toContain('umbraloom stage show');
+    expect(await readFile(join(commandsDirectory, 'advance.md'), 'utf8')).toContain(
+      'umbraloom stage next',
+    );
+    expect(await readFile(join(commandsDirectory, 'reopen.md'), 'utf8')).toContain(
+      'umbraloom stage reopen',
+    );
     expect(claude.directories).toEqual([{ kind: 'commands', path: '.claude/commands/umbraloom' }]);
 
     const codex = await fixture.service.install({

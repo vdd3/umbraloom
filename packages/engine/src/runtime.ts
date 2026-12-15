@@ -20,6 +20,7 @@ import { FolderModuleStore, type ModuleStore } from './module/module-store';
 import { FileProjectPointerStore } from './project/project-pointer-store';
 import { ProjectRegistry } from './project/project-registry';
 import { SpecStore } from './spec/spec-store';
+import { StageWorkflowService } from './stage/stage-workflow-service';
 import { FolderStorageProvider } from './storage/folder-storage-provider';
 import { TraceStore } from './traces/trace-store';
 
@@ -37,6 +38,7 @@ export interface UmbraloomRuntime {
   readonly deliveries: DeliveryRegistry;
   readonly specs: SpecStore;
   readonly changes: ChangeService;
+  readonly stages: StageWorkflowService;
   readonly events: EventLog;
   readonly traces: TraceStore;
   readonly knowledge: KnowledgeStore;
@@ -82,6 +84,12 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     traces,
     clock: options.clock,
   });
+  const stages = new StageWorkflowService({
+    deliveries,
+    specs,
+    changes,
+    events,
+  });
   const knowledge = new KnowledgeStore(ids, options.clock);
   const localContext = new FileLocalContextStore(homeStorage, homeLocks);
   const deliverySelection = new DeliverySelectionService(deliveries, localContext);
@@ -94,6 +102,7 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     deliveries,
     specs,
     changes,
+    stages,
     events,
     traces,
     knowledge,

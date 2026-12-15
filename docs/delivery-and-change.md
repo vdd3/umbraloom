@@ -1,8 +1,8 @@
 # Deliveries, Specs, and Changes
 
-P2 adds a deterministic kernel for deliveries, versioned specifications, change proposals, events, knowledge candidates, trace links, and local delivery selection. It does not call a model; later host skills and stages use these primitives. P3 adds module version pins to deliveries; see [Modules, Capabilities, and Version Pinning](modules.md).
+P2 adds a deterministic kernel for deliveries, versioned specifications, change proposals, events, knowledge candidates, trace links, and local delivery selection. It does not call a model; later host skills and stages use these primitives. P3 adds module version pins to deliveries; see [Modules, Capabilities, and Version Pinning](modules.md). P5 adds a stage workflow over these records; see [Stage Workflow](stage-workflow.md).
 
-From a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
+Install the CLI with `npm install -g @umbraloom/cli`; from a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
 
 Unless a command says otherwise, delivery/change/spec/status commands operate on the Core resolved from the current project pointer, or on the default Core when run outside a project. A cross-Core picker and explicit Core arguments are deferred to the host-adapter phase.
 
@@ -16,7 +16,9 @@ A P2 Core stores delivery data alongside the P1 project records:
   projects/
     <project-id>/project.yaml
   deliveries/
-    <delivery-id>/delivery.yaml
+    <delivery-id>/
+      delivery.yaml
+      workflow.yaml
   specs/
     <spec-id>/
       meta.yaml
@@ -31,7 +33,7 @@ A P2 Core stores delivery data alongside the P1 project records:
   .locks/
 ```
 
-Specs and changes are Core-level records. A spec's scope decides whether it belongs to a delivery or a project.
+Specs and changes are Core-level records. A spec's scope decides whether it belongs to a delivery or a project. A delivery's `workflow.yaml` is created by P5 when its stage workflow first changes; the stage plan and gates are documented in [Stage Workflow](stage-workflow.md).
 
 ## Deliveries
 
@@ -80,7 +82,7 @@ A spec is a versioned document identified by a slug ID:
 - every accepted version is stored as a complete snapshot under `specs/<id>/vNNNN.yaml`;
 - `meta.yaml` records the current version and scope.
 
-Requirements are therefore spec items with `kind: requirement`. A later phase can add more structured requirement operations without changing the identity of specs.
+Requirements are therefore spec items with `kind: requirement`. A later phase can add more structured requirement operations without changing the identity of specs. P5's default stage plan also uses the kinds `design`, `framework`, `implementation`, and `verification`; a stage gate accepts any spec of the configured kind whose scope belongs to the delivery.
 
 Specs are not created with a standalone command. A spec is created by archiving a change whose target has `action: add`, and it changes through `action: update` targets. Commands:
 
@@ -121,7 +123,7 @@ umbraloom change verify <change-id>
 umbraloom change archive <change-id>
 ```
 
-`change create` takes a YAML change file. `--delivery` is optional: without it, the selected delivery for the current Core/project context is used. P4 host adapters expose these operations as native host commands; see [Host Adapters and Semantic Skills](hosts-and-skills.md).
+`change create` takes a YAML change file. `--delivery` is optional: without it, the selected delivery for the current Core/project context is used. P4 host adapters expose these operations as native host commands, and P5 adds stage commands; see [Host Adapters and Semantic Skills](hosts-and-skills.md).
 
 ### Change file
 
@@ -216,15 +218,16 @@ The changes and specs of a selection are visible with:
 umbraloom status
 ```
 
-`status` prints the current Core, project, selected delivery, project membership, spec count, and change counts by status.
+`status` prints the current Core, project, selected delivery, project membership, current stage, spec count, and change counts by status.
 
 ## Locks and failure behavior
 
 - Change operations for an existing change use a delivery-level lock.
+- Stage transitions (`stage next` and `stage reopen`) use the same delivery-level lock, so a gate cannot race an archive.
 - Change creation also uses a short lock around unique change ID allocation.
 - Archiving checks all targets again under a spec lock before writing new spec versions.
 - Events and traces append under their own locks.
 - If an update target's `baseVersion` is stale at archive time, the archive fails with `SPEC_VERSION_CONFLICT` and leaves the change in `verified` status.
 - Approval hash failures leave the change in its current status.
 
-See [ADR 0005](adr/0005-delivery-change-and-selection.md) for the storage and state-machine decisions.
+See [ADR 0005](adr/0005-delivery-change-and-selection.md) for the storage and state-machine decisions, and [Stage Workflow](stage-workflow.md) for P5's stage layers.

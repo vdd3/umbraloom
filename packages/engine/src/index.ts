@@ -112,6 +112,28 @@ export type {
   CreateChangeInput,
   UpdateSpecTarget,
 } from './change/change-schema';
+export {
+  DEFAULT_STAGE_PLAN,
+  defaultStageWorkflow,
+  stageDefinitionSchema,
+  stageStatusSchema,
+  stageWorkflowPath,
+  stageWorkflowSchema,
+  stageWorkflowStageSchema,
+} from './stage/stage-schema';
+export type {
+  StageDefinition,
+  StageStatus,
+  StageWorkflow,
+  StageWorkflowStage,
+} from './stage/stage-schema';
+export { StageWorkflowService } from './stage/stage-workflow-service';
+export type {
+  StageAdvanceResult,
+  StageGateResult,
+  StageReopenResult,
+  StageWorkflowServiceOptions,
+} from './stage/stage-workflow-service';
 export { FileLocalContextStore } from './context/local-context-store';
 export type { LocalContextStore } from './context/local-context-store';
 export { DeliverySelectionService } from './context/delivery-selection';

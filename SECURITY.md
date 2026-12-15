@@ -17,7 +17,7 @@ Please redact credentials, tokens, customer data, meeting recordings, and other 
 
 ## Supported versions
 
-Umbraloom is currently in the P0 scaffold stage. There are no supported releases yet. Once releases begin, security fixes will target the latest supported release line.
+Umbraloom is under active development. Security fixes target the latest published release line. Before 1.0, only the latest published minor line is supported; users should upgrade to receive fixes.
 
 ## Scope
 

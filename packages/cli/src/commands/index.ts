@@ -13,6 +13,7 @@ import { InitCommand } from './init';
 import { ModuleCommand } from './module';
 import { ProjectCommand } from './project';
 import { SpecCommand } from './spec';
+import { StageCommand } from './stage';
 import { StatusCommand } from './status';
 
 export type { CliCommand, CommandContext } from './command';
@@ -26,6 +27,7 @@ export function createDefaultCommands(): readonly CliCommand[] {
     new DeliveryCommand(),
     new ChangeCommand(),
     new SpecCommand(),
+    new StageCommand(),
     new HostCommand(),
     new StatusCommand(),
     new DoctorCommand(),
