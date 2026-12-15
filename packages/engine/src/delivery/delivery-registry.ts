@@ -8,6 +8,7 @@ import type { CoreHandle } from '../core/core-registry';
 import { EngineError } from '../errors';
 import type { EventLog } from '../events/event-log';
 import { ensureValidId, nextAvailableId, slugify } from '../ids';
+import { ensureValidModuleVersion } from '../module/module-schema';
 import { projectRecordPath, projectRecordSchema } from '../project/project-schema';
 import { parseYamlWithSchema, stringifyYaml } from '../yaml';
 import {
@@ -175,6 +176,70 @@ export class DeliveryRegistry {
     });
   }
 
+  async pinModule(
+    core: CoreHandle,
+    deliveryId: string,
+    moduleId: string,
+    version: string,
+  ): Promise<Delivery> {
+    ensureValidId(moduleId, 'Module ID');
+    ensureValidModuleVersion(version);
+
+    return core.locks.withLock('deliveries', async () => {
+      const current = await this.get(core, deliveryId);
+      const previousVersion = current.moduleVersions[moduleId] ?? null;
+      if (previousVersion === version) {
+        return current;
+      }
+
+      const moduleVersions = this.sortModuleVersions({
+        ...current.moduleVersions,
+        [moduleId]: version,
+      });
+      const updated: Delivery = {
+        ...current,
+        moduleVersions,
+        updatedAt: this.options.clock.now().toISOString(),
+      };
+      await core.storage.write(deliveryPath(deliveryId), stringifyYaml(updated));
+      await this.options.events.append(core, {
+        type: 'delivery.module-pinned',
+        deliveryId,
+        payload: { moduleId, version, previousVersion },
+      });
+
+      return updated;
+    });
+  }
+
+  async unpinModule(core: CoreHandle, deliveryId: string, moduleId: string): Promise<Delivery> {
+    ensureValidId(moduleId, 'Module ID');
+
+    return core.locks.withLock('deliveries', async () => {
+      const current = await this.get(core, deliveryId);
+      const pinnedVersion = current.moduleVersions[moduleId];
+      if (pinnedVersion === undefined) {
+        return current;
+      }
+
+      const moduleVersions = { ...current.moduleVersions };
+      delete moduleVersions[moduleId];
+      const updated: Delivery = {
+        ...current,
+        moduleVersions: this.sortModuleVersions(moduleVersions),
+        updatedAt: this.options.clock.now().toISOString(),
+      };
+      await core.storage.write(deliveryPath(deliveryId), stringifyYaml(updated));
+      await this.options.events.append(core, {
+        type: 'delivery.module-unpinned',
+        deliveryId,
+        payload: { moduleId, version: pinnedVersion },
+      });
+
+      return updated;
+    });
+  }
+
   private async ensureProjectsExist(
     core: CoreHandle,
     projectIds: readonly string[],
@@ -205,6 +270,12 @@ export class DeliveryRegistry {
       'PROJECT_NOT_FOUND',
       `Project "${projectId}" is not registered in the Core.`,
       'Run `umbraloom project add` in that project, or use `umbraloom project list` to see registered projects.',
+    );
+  }
+
+  private sortModuleVersions(versions: Record<string, string>): Record<string, string> {
+    return Object.fromEntries(
+      Object.entries(versions).sort(([left], [right]) => left.localeCompare(right)),
     );
   }
 }

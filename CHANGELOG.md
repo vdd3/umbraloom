@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Append-only event and trace logs, plus knowledge candidate storage.
 - Local delivery selection per Core/project, with auto-selection, archived-delivery cleanup, and stale-selection handling.
 - CLI commands for delivery, change, spec, and status workflows.
+- P3 local module store with a versioned `module.yaml` contract, capability metadata, and immutable installed versions.
+- Module activation and capability inventory based on the active version of enabled modules, with a resolver for pinned versions.
+- Delivery module version pinning with CLI commands and `delivery.module-pinned` / `delivery.module-unpinned` events.
+- CLI commands for module installation, inspection, activation, removal, capability listing, pinning, and delivery details.
 
 ### Fixed
 

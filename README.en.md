@@ -2,13 +2,14 @@
 
 Umbraloom is a delivery workflow and long-lived memory tool for coding agents. It starts with product prototypes and early requirement discussions, keeps a record of meetings and documents, produces a specification for each delivery stage, and then delivers code through a framework-first workflow.
 
-> Status: **P2 — deliveries, versioned specs, the change lifecycle, and local delivery selection are implemented**. The module system, host adapters, stage workflow, and listening capabilities remain planned.
+> Status: **P3 — the local module system, capability inventory, and delivery module version pinning are implemented**. Host adapters, the stage workflow, listening, and external connectors remain planned.
 
 ## Documentation
 
 - [Documentation index](docs/README.md)
 - [Cores, Index, and Projects](docs/core-and-index.md)
 - [Deliveries, Specs, and Changes](docs/delivery-and-change.md)
+- [Modules, Capabilities, and Version Pinning](docs/modules.md)
 - [Architecture decision records](docs/adr/)
 - [Roadmap](ROADMAP.md)
 - [中文 README](README.md)
@@ -22,7 +23,7 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 ```text
 .
 ├── packages/
-│   ├── engine/     # Core/Index, Delivery/Change, storage, and project registry
+│   ├── engine/     # Core/Index, Delivery/Change, module system, storage, and project registry
 │   ├── cli/        # umbraloom command-line entry point and composition root
 │   └── test-kit/   # Test doubles and temporary directory helpers
 ├── docs/           # Documentation and architecture decision records
@@ -32,10 +33,10 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 
 ## Architecture
 
-- **Engine**: Core/Index, folder storage backend, file locks, project pointers, deliveries, versioned specs, change state machine, event/trace logs, and local selection;
+- **Engine**: Core/Index, folder storage backend, file locks, project pointers, deliveries, versioned specs, change state machine, event/trace logs, local selection, local module store, capability inventory, and version pinning;
 - **CLI**: command registration, context resolution, argument parsing, and dependency composition;
 - **Test kit**: `FakeClock`, `SequentialIdGenerator`, and `createTempDirectory`;
-- **Later phases**: module system, host adapters, stage workflow, semantic skills, and source connectors.
+- **Later phases**: host adapters, stage workflow, semantic skills, listening connectors, and a module catalog.
 
 See [docs/](docs/README.md) for the data formats and boundaries.
 
@@ -62,6 +63,16 @@ See [docs/](docs/README.md) for the data formats and boundaries.
 - CLI: `delivery create/list/use/archive`, `change create/list/show/approve/apply/verify/archive`, `spec list/show`, and `status`.
 
 See [docs/delivery-and-change.md](docs/delivery-and-change.md) for change files, approval hashes, events/traces, and the selection format.
+
+### P3: Module system, capability inventory, and version pinning
+
+- A local module store at `$UMBRALOOM_HOME/modules/`; modules declare semantic versions, types, and capabilities in `module.yaml`;
+- Install, enable, disable, remove, and active-version switching; the capability inventory includes only the active versions of enabled modules;
+- Delivery `moduleVersions` pin exact module versions, with `pin` / `unpin` commands and audit events;
+- A resolver checks pinned versions against the local store as the entry point for host adapters in later phases;
+- CLI: `module install/list/show/enable/disable/remove/capabilities/pin/unpin` and `delivery show`.
+
+See [docs/modules.md](docs/modules.md) for the module contract, store layout, and pinning semantics.
 
 ## Install and run
 
@@ -91,6 +102,16 @@ node packages/cli/dist/index.js status
 
 See [docs/delivery-and-change.md](docs/delivery-and-change.md) for the `change.yaml` format.
 
+P3 module and version-pinning example:
+
+```bash
+node packages/cli/dist/index.js module install ./modules/order-skill
+node packages/cli/dist/index.js module list
+node packages/cli/dist/index.js module capabilities
+node packages/cli/dist/index.js module pin order-skill 0.1.0
+node packages/cli/dist/index.js delivery show order-refunds
+```
+
 Team Core example:
 
 ```bash
@@ -110,7 +131,6 @@ pnpm format:check
 
 ## Planned
 
-- Module system, module store, version pinning, and capability inventory (P3);
 - Claude Code and Codex host adapters and semantic skills (P4);
 - Stage specifications, gates, and re-entry from any stage (P5);
 - Local directory and inbox listening (P6);
@@ -119,7 +139,7 @@ pnpm format:check
 
 ## Extension development
 
-The module system, semantic skills, and connectors will arrive in later phases. Their public contracts and developer guides will be added under `docs/` as they land.
+The P3 module contract and local module store are now available. Host adapters, semantic skills, and connectors will arrive in later phases; their public contracts and developer guides will be added under `docs/` as they land.
 
 ## Contributing
 

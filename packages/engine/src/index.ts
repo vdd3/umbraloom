@@ -122,6 +122,31 @@ export {
   localContextSchema,
 } from './context/context-schema';
 export type { DeliverySelection, LocalContext } from './context/context-schema';
+export {
+  MODULE_MANIFEST_FILE,
+  MODULE_STATE_FILE,
+  capabilityIdSchema,
+  compareModuleVersions,
+  ensureValidModuleVersion,
+  isValidCapabilityId,
+  isValidModuleVersion,
+  moduleCapabilitySchema,
+  moduleManifestPath,
+  moduleManifestSchema,
+  moduleStateEntrySchema,
+  moduleStateSchema,
+  moduleTypeSchema,
+  moduleVersionSchema,
+} from './module/module-schema';
+export type {
+  ModuleCapability,
+  ModuleManifest,
+  ModuleState,
+  ModuleStateEntry,
+  ModuleType,
+} from './module/module-schema';
+export { FolderModuleStore } from './module/module-store';
+export type { ModuleCapabilityEntry, ModuleStatus, ModuleStore } from './module/module-store';
 export { createUmbraloomRuntime } from './runtime';
 export type { UmbraloomRuntime, UmbraloomRuntimeOptions } from './runtime';
 export { parseJsonWithSchema } from './yaml';
