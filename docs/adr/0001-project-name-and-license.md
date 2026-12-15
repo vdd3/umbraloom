@@ -7,7 +7,7 @@
 
 The working name **Umbra** is already used by existing coding agents and CLIs, including `@dastbal/umbra` and `Black-Rainbow-Labs/umbra`. Using the same name would create confusion in package registries, command names, and search results.
 
-The project should be open source and follow the repository conventions of the owner's existing project, dyna-guard, while applying stricter open-source governance.
+The project should be open source and follow established repository conventions while applying stricter open-source governance.
 
 ## Decision
 
@@ -16,7 +16,7 @@ The project should be open source and follow the repository conventions of the o
 - Adopt the **Apache License 2.0**.
 - Use a bilingual README (`README.md` in Chinese and `README.en.md` in English), with English as the primary language for code, issues, and detailed documentation.
 - Use a GitHub-first repository workflow with Changesets, Conventional Commits, DCO sign-off, cross-platform CI, and community files.
-- Follow the structure of dyna-guard's open-source content (bilingual README, project structure, architecture, features, install, usage, contribution, license, contact) and of its release workflow, adapted to the Node.js/npm ecosystem.
+- Follow a consistent open-source content structure (bilingual README, project structure, architecture, features, install, usage, contribution, license, contact) and release workflow, adapted to the Node.js/npm ecosystem.
 - Record third-party inspiration and attribution in `THIRD_PARTY_NOTICES.md`.
 
 ## Consequences

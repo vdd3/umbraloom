@@ -213,5 +213,4 @@ P3 的模块契约与本机模块仓库、P4 的内置宿主适配器、P5 的�
 
 ## 致谢
 
-- [OpenSpec](https://github.com/Fission-AI/OpenSpec)：规格驱动变更流程的启发；
-- [dyna-guard](https://github.com/vdd3/dyna-guard)：开源仓库结构与双语 README 的参考。
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec)：规格驱动变更流程的启发。
