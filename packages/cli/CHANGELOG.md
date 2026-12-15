@@ -1,5 +1,17 @@
 # @umbraloom/cli
 
+## 0.2.0
+
+### Minor Changes
+
+- 2938032: Add the P5 delivery stage workflow: a default framework-first stage plan, deterministic stage gates over specs and open changes, explicit advancement, re-entry with downstream reset, stage events and persistence, CLI stage commands, and native host command surfaces for staging.
+
+### Patch Changes
+
+- Updated dependencies [2938032]
+  - @umbraloom/engine@0.2.0
+  - @umbraloom/hosts@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
