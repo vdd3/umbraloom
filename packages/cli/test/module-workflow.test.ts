@@ -78,6 +78,18 @@ async function writeModuleSource(
       '',
     ].join('\n'),
   );
+  await writeFile(
+    join(source, 'SKILL.md'),
+    [
+      '---',
+      `name: ${id}`,
+      `description: ${id} instructions`,
+      '---',
+      '',
+      `Follow the ${id} instructions.`,
+      '',
+    ].join('\n'),
+  );
   await writeFile(join(source, 'assets', 'prompt.md'), `prompt ${version}`);
   return source;
 }

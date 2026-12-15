@@ -25,6 +25,11 @@ import {
   type ModuleStateEntry,
   type ModuleType,
 } from './module-schema';
+import {
+  SEMANTIC_SKILL_FILE,
+  assertSemanticSkillName,
+  parseSemanticSkillDocument,
+} from './semantic-skill';
 
 export interface ModuleStatus {
   id: string;
@@ -43,6 +48,7 @@ export interface ModuleStore {
   install(sourcePath: string): Promise<ModuleManifest>;
   list(): Promise<ModuleStatus[]>;
   get(moduleId: string, version?: string): Promise<ModuleManifest>;
+  getPackagePath(moduleId: string, version?: string): Promise<string>;
   resolve(moduleVersions: Readonly<Record<string, string>>): Promise<ModuleManifest[]>;
   enable(moduleId: string, version?: string): Promise<ModuleStatus>;
   disable(moduleId: string): Promise<ModuleStatus>;
@@ -101,6 +107,9 @@ export class FolderModuleStore implements ModuleStore {
       `Module manifest at ${sourceRoot}`,
       'MODULE_INVALID',
     );
+    if (manifest.type === 'semantic-skill') {
+      await this.validateSemanticSkillSource(sourceRoot, manifest);
+    }
 
     return this.locks.withLock('modules', async () => {
       const destination = this.packagePath(manifest.id, manifest.version);
@@ -151,6 +160,35 @@ export class FolderModuleStore implements ModuleStore {
   }
 
   async get(moduleId: string, version?: string): Promise<ModuleManifest> {
+    return this.resolveInstalledManifest(moduleId, version);
+  }
+
+  async getPackagePath(moduleId: string, version?: string): Promise<string> {
+    const manifest = await this.resolveInstalledManifest(moduleId, version);
+    return this.packagePath(moduleId, manifest.version);
+  }
+
+  async resolve(moduleVersions: Readonly<Record<string, string>>): Promise<ModuleManifest[]> {
+    const installed = await this.loadInstalled();
+    const entries = Object.entries(moduleVersions).sort(([left], [right]) =>
+      left.localeCompare(right),
+    );
+
+    return entries.map(([moduleId, version]) => {
+      ensureValidId(moduleId, 'Module ID');
+      ensureValidModuleVersion(version);
+      const versions = installed.modules.get(moduleId);
+      if (!versions || versions.length === 0) {
+        throw this.moduleNotFound(moduleId);
+      }
+      return this.findVersion(versions, moduleId, version);
+    });
+  }
+
+  private async resolveInstalledManifest(
+    moduleId: string,
+    version?: string,
+  ): Promise<ModuleManifest> {
     ensureValidId(moduleId, 'Module ID');
     if (version !== undefined) {
       ensureValidModuleVersion(version);
@@ -173,23 +211,6 @@ export class FolderModuleStore implements ModuleStore {
     }
 
     return versions[versions.length - 1]!;
-  }
-
-  async resolve(moduleVersions: Readonly<Record<string, string>>): Promise<ModuleManifest[]> {
-    const installed = await this.loadInstalled();
-    const entries = Object.entries(moduleVersions).sort(([left], [right]) =>
-      left.localeCompare(right),
-    );
-
-    return entries.map(([moduleId, version]) => {
-      ensureValidId(moduleId, 'Module ID');
-      ensureValidModuleVersion(version);
-      const versions = installed.modules.get(moduleId);
-      if (!versions || versions.length === 0) {
-        throw this.moduleNotFound(moduleId);
-      }
-      return this.findVersion(versions, moduleId, version);
-    });
   }
 
   async enable(moduleId: string, version?: string): Promise<ModuleStatus> {
@@ -397,6 +418,25 @@ export class FolderModuleStore implements ModuleStore {
       `Module "${moduleId}" version ${version}`,
       'MODULE_INVALID',
     );
+  }
+
+  private async validateSemanticSkillSource(
+    sourceRoot: string,
+    manifest: ModuleManifest,
+  ): Promise<void> {
+    const skillPath = join(sourceRoot, SEMANTIC_SKILL_FILE);
+    const content = await readFile(skillPath, 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') {
+        throw new EngineError(
+          'SEMANTIC_SKILL_INVALID',
+          `Semantic skill module "${manifest.id}" has no ${SEMANTIC_SKILL_FILE}.`,
+          `Add ${SEMANTIC_SKILL_FILE} with YAML frontmatter and Markdown instructions.`,
+        );
+      }
+      throw error;
+    });
+    const document = parseSemanticSkillDocument(content, skillPath);
+    assertSemanticSkillName(document, manifest.id, skillPath);
   }
 
   private async readState(): Promise<ModuleState> {

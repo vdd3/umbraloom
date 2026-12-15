@@ -1,0 +1,43 @@
+{
+  "name": "@umbraloom/hosts",
+  "version": "0.1.0-alpha.0",
+  "description": "Host adapters for integrating Umbraloom with Claude Code and Codex.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean --sourcemap",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vdd3/umbraloom.git",
+    "directory": "packages/hosts"
+  },
+  "homepage": "https://github.com/vdd3/umbraloom#readme",
+  "bugs": {
+    "url": "https://github.com/vdd3/umbraloom/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@umbraloom/engine": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@umbraloom/test-kit": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

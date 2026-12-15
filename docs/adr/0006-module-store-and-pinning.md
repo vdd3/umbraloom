@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-15
+- Related: [ADR 0007](0007-host-adapters-and-semantic-skills.md) (host export of semantic skills)
 
 ## Context
 
@@ -15,7 +16,7 @@ P3 introduces detachable, versioned capabilities: host adapters, semantic skills
 - Build the capability inventory from the active version of each enabled module. Duplicate capability IDs across modules are reported as separate providers; P3 does not resolve provider conflicts.
 - Keep version pins in the Core on each delivery as `moduleVersions: { moduleId: version }`. The CLI validates that a version is installed before pinning. The engine validates IDs and versions, persists the map, and appends `delivery.module-pinned` / `delivery.module-unpinned` events.
 - Do not change local enablement or the active version when pinning. A delivery pin is a version requirement; each machine controls which modules are installed and enabled.
-- Provide `ModuleStore.resolve(moduleVersions)` to verify that pinned versions exist locally and return their manifests. P4 host adapters will use this resolver when loading a delivery. P3 does not execute modules.
+- Provide `ModuleStore.resolve(moduleVersions)` to verify that pinned versions exist locally and return their manifests. P4 host integration uses the same pin map when exporting semantic skill versions; the resolver remains available for loading exact versions. P3 does not execute modules.
 - Defer module dependencies, conflict resolution, configuration and secrets, remote catalogs, signatures, and per-Core module synchronization.
 
 ## Consequences

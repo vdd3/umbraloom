@@ -15,6 +15,7 @@
     "resolveJsonModule": true,
     "paths": {
       "@umbraloom/engine": ["./packages/engine/src/index.ts"],
+      "@umbraloom/hosts": ["./packages/hosts/src/index.ts"],
       "@umbraloom/test-kit": ["./packages/test-kit/src/index.ts"]
     },
     "types": ["node"]

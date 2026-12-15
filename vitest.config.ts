@@ -12,6 +12,7 @@ export default defineConfig({
       '@umbraloom/engine': fileURLToPath(
         new URL('./packages/engine/src/index.ts', import.meta.url),
       ),
+      '@umbraloom/hosts': fileURLToPath(new URL('./packages/hosts/src/index.ts', import.meta.url)),
       '@umbraloom/test-kit': fileURLToPath(
         new URL('./packages/test-kit/src/index.ts', import.meta.url),
       ),
