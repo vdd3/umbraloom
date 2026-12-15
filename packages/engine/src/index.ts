@@ -46,5 +46,82 @@ export type {
   ProjectRegistryOptions,
   ResolvedProject,
 } from './project/project-registry';
+export { EVENT_LOG_PATH, EventLog } from './events/event-log';
+export type { EventFilter } from './events/event-log';
+export { domainEventSchema } from './events/event-schema';
+export type { AppendEventInput, DomainEvent } from './events/event-schema';
+export { TRACE_LOG_PATH, TraceStore } from './traces/trace-store';
+export type { TraceFilter } from './traces/trace-store';
+export { traceEntityKindSchema, traceEntitySchema, traceLinkSchema } from './traces/trace-schema';
+export type { AppendTraceLinkInput, TraceEntity, TraceLink } from './traces/trace-schema';
+export { KnowledgeStore } from './knowledge/knowledge-store';
+export type { KnowledgeFilter } from './knowledge/knowledge-store';
+export { knowledgeEntrySchema, knowledgeStatusSchema } from './knowledge/knowledge-schema';
+export type {
+  AddKnowledgeInput,
+  KnowledgeEntry,
+  KnowledgeStatus,
+} from './knowledge/knowledge-schema';
+export { DeliveryRegistry } from './delivery/delivery-registry';
+export type { DeliveryRegistryOptions, ListDeliveriesFilter } from './delivery/delivery-registry';
+export { deliveryPath, deliverySchema, deliveryStatusSchema } from './delivery/delivery-schema';
+export type { CreateDeliveryInput, Delivery, DeliveryStatus } from './delivery/delivery-schema';
+export { SpecStore } from './spec/spec-store';
+export type { ListSpecsFilter } from './spec/spec-store';
+export {
+  specKindSchema,
+  specMetaPath,
+  specMetaSchema,
+  specScopeSchema,
+  specVersionPath,
+  specVersionSchema,
+} from './spec/spec-schema';
+export type {
+  CreateSpecVersionInput,
+  SpecDocument,
+  SpecMeta,
+  SpecScope,
+  SpecVersion,
+  UpdateSpecVersionInput,
+} from './spec/spec-schema';
+export { ChangeService } from './change/change-service';
+export type { ChangeServiceOptions, ListChangesFilter } from './change/change-service';
+export {
+  addSpecTargetSchema,
+  changeApprovalSchema,
+  changeContentHash,
+  changeDraftSchema,
+  changePath,
+  changeSchema,
+  changeStatusSchema,
+  changeTargetSchema,
+  changeTaskSchema,
+  changeTaskStatusSchema,
+  parseChangeDraft,
+  updateSpecTargetSchema,
+} from './change/change-schema';
+export type {
+  AddSpecTarget,
+  Change,
+  ChangeApproval,
+  ChangeDraft,
+  ChangeStatus,
+  ChangeTarget,
+  ChangeTask,
+  ChangeTaskStatus,
+  CreateChangeInput,
+  UpdateSpecTarget,
+} from './change/change-schema';
+export { FileLocalContextStore } from './context/local-context-store';
+export type { LocalContextStore } from './context/local-context-store';
+export { DeliverySelectionService } from './context/delivery-selection';
+export {
+  LOCAL_CONTEXT_PATH,
+  deliverySelectionSchema,
+  emptyLocalContext,
+  localContextSchema,
+} from './context/context-schema';
+export type { DeliverySelection, LocalContext } from './context/context-schema';
 export { createUmbraloomRuntime } from './runtime';
 export type { UmbraloomRuntime, UmbraloomRuntimeOptions } from './runtime';
+export { parseJsonWithSchema } from './yaml';

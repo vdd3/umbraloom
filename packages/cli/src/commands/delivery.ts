@@ -1,0 +1,122 @@
+/*
+ * Copyright 2026 The Umbraloom Authors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import type { Command } from 'commander';
+import { EngineError } from '@umbraloom/engine';
+import type { CliCommand, CommandContext } from './command';
+import { resolveCwdScope } from './scope';
+
+interface CreateOptions {
+  projects?: string;
+  id?: string;
+}
+
+interface ListOptions {
+  all?: boolean;
+  project?: string;
+}
+
+export class DeliveryCommand implements CliCommand {
+  readonly name = 'delivery';
+  readonly description = 'Manage deliveries.';
+
+  attach(program: Command, context: CommandContext): void {
+    const delivery = program.command(this.name).description(this.description);
+
+    delivery
+      .command('create <name>')
+      .description('Create a delivery for one or more projects.')
+      .option('--projects <ids>', 'Comma-separated project IDs')
+      .option('--id <id>', 'Delivery ID')
+      .action(async (name: string, options: CreateOptions) => {
+        const scope = await resolveCwdScope(context);
+        const projectIds =
+          options.projects !== undefined
+            ? options.projects
+                .split(',')
+                .map((value) => value.trim())
+                .filter(Boolean)
+            : scope.projectId
+              ? [scope.projectId]
+              : [];
+
+        if (projectIds.length === 0) {
+          throw new EngineError(
+            'INVALID_INPUT',
+            'A delivery needs at least one project.',
+            'Run `umbraloom project add` in a project, or pass --projects <id,id>.',
+          );
+        }
+
+        const created = await context.runtime.deliveries.create(scope.core, {
+          name,
+          projectIds,
+          id: options.id,
+        });
+
+        const canSelect = scope.projectId === null || created.projectIds.includes(scope.projectId);
+        if (canSelect) {
+          await context.runtime.deliverySelection.use(scope.core, scope.projectId, created.id);
+        }
+
+        console.log(
+          `Created delivery "${created.name}" (${created.id}) for ${created.projectIds.length} project(s)${canSelect ? '; selected for the current context' : ''}.`,
+        );
+      });
+
+    delivery
+      .command('list')
+      .description('List deliveries in the current Core and project context.')
+      .option('--all', 'Include archived deliveries')
+      .option('--project <id>', 'Filter by project ID')
+      .action(async (options: ListOptions) => {
+        const scope = await resolveCwdScope(context);
+        const projectFilter = options.project ?? scope.projectId ?? undefined;
+        const deliveries = await context.runtime.deliveries.list(scope.core, {
+          projectId: projectFilter,
+          includeArchived: options.all === true,
+        });
+        const selected = await context.runtime.deliverySelection.current(
+          scope.core,
+          scope.projectId,
+        );
+
+        if (deliveries.length === 0) {
+          console.log('No deliveries found.');
+          return;
+        }
+
+        for (const item of deliveries) {
+          const marker = item.id === selected?.id ? '*' : ' ';
+          console.log(
+            `${marker} ${item.id}  ${item.name}  [${item.status}]  projects: ${item.projectIds.join(', ')}`,
+          );
+        }
+      });
+
+    delivery
+      .command('use <deliveryId>')
+      .description('Select the active delivery for the current Core/project context.')
+      .action(async (deliveryId: string) => {
+        const scope = await resolveCwdScope(context);
+        const selected = await context.runtime.deliverySelection.use(
+          scope.core,
+          scope.projectId,
+          deliveryId,
+        );
+        console.log(`Selected delivery "${selected.name}" (${selected.id}).`);
+      });
+
+    delivery
+      .command('archive <deliveryId>')
+      .description('Archive a delivery and clear local selections for it.')
+      .action(async (deliveryId: string) => {
+        const scope = await resolveCwdScope(context);
+        const archived = await context.runtime.deliveries.archive(scope.core, deliveryId);
+        await context.runtime.deliverySelection.forgetDelivery(archived.id);
+        console.log(`Archived delivery "${archived.name}" (${archived.id}).`);
+      });
+  }
+}

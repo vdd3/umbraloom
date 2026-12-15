@@ -13,6 +13,7 @@ export interface StorageEntry {
 export interface StorageProvider {
   read(path: string): Promise<string | null>;
   write(path: string, content: string): Promise<void>;
+  append(path: string, content: string): Promise<void>;
   list(path: string): Promise<StorageEntry[]>;
   remove(path: string): Promise<void>;
   ensureDirectory(path: string): Promise<void>;

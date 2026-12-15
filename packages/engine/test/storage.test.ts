@@ -34,6 +34,10 @@ describe('FolderStorageProvider', () => {
     await storage.write('nested/note.txt', 'second');
     expect(await storage.read('nested/note.txt')).toBe('second');
 
+    await storage.append('append/log.txt', 'one\n');
+    await storage.append('append/log.txt', 'two\n');
+    expect(await storage.read('append/log.txt')).toBe('one\ntwo\n');
+
     await storage.write('projects/project-a/project.yaml', 'name: project-a');
     expect(await storage.list('projects')).toEqual([{ name: 'project-a', type: 'directory' }]);
 

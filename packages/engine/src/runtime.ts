@@ -5,17 +5,27 @@
 
 import { resolve } from 'node:path';
 import type { Clock } from './clock';
+import { ChangeService } from './change/change-service';
+import { FileLocalContextStore, type LocalContextStore } from './context/local-context-store';
+import { DeliverySelectionService } from './context/delivery-selection';
 import { CoreRegistry } from './core/core-registry';
+import { DeliveryRegistry } from './delivery/delivery-registry';
+import { EventLog } from './events/event-log';
+import { UuidGenerator, type IdGenerator } from './id-generator';
 import { FileIndexStore } from './index/index-store';
+import { KnowledgeStore } from './knowledge/knowledge-store';
 import { FolderLockManager, type FolderLockManagerOptions } from './locking/folder-lock-manager';
 import type { LockManager } from './locking/lock-manager';
 import { FileProjectPointerStore } from './project/project-pointer-store';
 import { ProjectRegistry } from './project/project-registry';
+import { SpecStore } from './spec/spec-store';
 import { FolderStorageProvider } from './storage/folder-storage-provider';
+import { TraceStore } from './traces/trace-store';
 
 export interface UmbraloomRuntimeOptions {
   home: string;
   clock: Clock;
+  ids?: IdGenerator | undefined;
   lockOptions?: FolderLockManagerOptions | undefined;
 }
 
@@ -23,6 +33,14 @@ export interface UmbraloomRuntime {
   readonly home: string;
   readonly coreRegistry: CoreRegistry;
   readonly projectRegistry: ProjectRegistry;
+  readonly deliveries: DeliveryRegistry;
+  readonly specs: SpecStore;
+  readonly changes: ChangeService;
+  readonly events: EventLog;
+  readonly traces: TraceStore;
+  readonly knowledge: KnowledgeStore;
+  readonly localContext: LocalContextStore;
+  readonly deliverySelection: DeliverySelectionService;
 }
 
 export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): UmbraloomRuntime {
@@ -31,10 +49,12 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
   const indexStore = new FileIndexStore(homeStorage);
   const lockOptions = options.lockOptions ?? {};
   const createLockManager = (root: string): LockManager => new FolderLockManager(root, lockOptions);
+  const homeLocks = createLockManager(home);
+  const ids = options.ids ?? new UuidGenerator();
 
   const coreRegistry = new CoreRegistry({
     indexStore,
-    indexLock: createLockManager(home),
+    indexLock: homeLocks,
     clock: options.clock,
     createStorage: (location) => new FolderStorageProvider(location),
     createLockManager,
@@ -46,5 +66,35 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     clock: options.clock,
   });
 
-  return { home, coreRegistry, projectRegistry };
+  const events = new EventLog(ids, options.clock);
+  const traces = new TraceStore(ids, options.clock);
+  const deliveries = new DeliveryRegistry({
+    clock: options.clock,
+    events,
+  });
+  const specs = new SpecStore(options.clock);
+  const changes = new ChangeService({
+    deliveries,
+    specs,
+    events,
+    traces,
+    clock: options.clock,
+  });
+  const knowledge = new KnowledgeStore(ids, options.clock);
+  const localContext = new FileLocalContextStore(homeStorage, homeLocks);
+  const deliverySelection = new DeliverySelectionService(deliveries, localContext);
+
+  return {
+    home,
+    coreRegistry,
+    projectRegistry,
+    deliveries,
+    specs,
+    changes,
+    events,
+    traces,
+    knowledge,
+    localContext,
+    deliverySelection,
+  };
 }

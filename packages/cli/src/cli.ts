@@ -27,6 +27,7 @@ export function createCli(dependencies: CliDependencies): Command {
   const runtime = createUmbraloomRuntime({
     home: dependencies.home,
     clock: dependencies.clock,
+    ids: dependencies.ids,
   });
 
   const context: CommandContext = {

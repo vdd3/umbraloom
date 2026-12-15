@@ -25,6 +25,35 @@ export function parseYamlWithSchema<T>(
     );
   }
 
+  return validate(value, schema, source, code);
+}
+
+export function parseJsonWithSchema<T>(
+  content: string,
+  schema: ZodType<T>,
+  source: string,
+  code: EngineErrorCode,
+): T {
+  let value: unknown;
+
+  try {
+    value = JSON.parse(content);
+  } catch (error) {
+    throw new EngineError(
+      code,
+      `${source} is not valid JSON.`,
+      error instanceof Error ? error.message : undefined,
+    );
+  }
+
+  return validate(value, schema, source, code);
+}
+
+export function stringifyYaml(value: unknown): string {
+  return stringify(value);
+}
+
+function validate<T>(value: unknown, schema: ZodType<T>, source: string, code: EngineErrorCode): T {
   const result = schema.safeParse(value);
   if (!result.success) {
     const details = result.error.issues
@@ -38,8 +67,4 @@ export function parseYamlWithSchema<T>(
   }
 
   return result.data;
-}
-
-export function stringifyYaml(value: unknown): string {
-  return stringify(value);
 }
