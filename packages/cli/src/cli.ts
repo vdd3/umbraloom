@@ -5,6 +5,7 @@
 
 import { Command } from 'commander';
 import { createUmbraloomRuntime, type Clock, type IdGenerator } from '@umbraloom/engine';
+import { HostIntegrationService } from '@umbraloom/hosts';
 import { createDefaultCommands, type CliCommand, type CommandContext } from './commands';
 
 export interface CliDependencies {
@@ -35,6 +36,7 @@ export function createCli(dependencies: CliDependencies): Command {
     ids: dependencies.ids,
     cwd: dependencies.cwd ?? process.cwd(),
     runtime,
+    hosts: new HostIntegrationService({ moduleStore: runtime.moduleStore }),
   };
 
   for (const command of dependencies.commands ?? createDefaultCommands()) {

@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@umbraloom/engine": "workspace:*",
+    "@umbraloom/hosts": "workspace:*",
     "commander": "^15.1.0"
   },
   "devDependencies": {

@@ -25,6 +25,20 @@ export async function resolveCwdScope(context: CommandContext): Promise<CwdScope
   };
 }
 
+export async function resolveAttachedProject(
+  context: CommandContext,
+): Promise<ProjectPointerLocation> {
+  const project = await context.runtime.projectRegistry.getProjectPointer(context.cwd);
+  if (!project) {
+    throw new EngineError(
+      'PROJECT_NOT_ATTACHED',
+      'This directory is not inside an attached Umbraloom project.',
+      'Run `umbraloom project add` in the project first.',
+    );
+  }
+  return project;
+}
+
 export async function resolveSelectedDeliveryId(
   context: CommandContext,
   scope: CwdScope,

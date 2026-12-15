@@ -47,9 +47,12 @@ async function createSource(
     type?: ModuleType;
     capabilities?: ModuleCapability[];
     content?: string;
+    skillName?: string;
+    skipSkillFile?: boolean;
   },
 ): Promise<string> {
   const source = join(fixture.temp.path, 'sources', `${input.id}-${input.version}`);
+  const type = input.type ?? 'semantic-skill';
   await mkdir(join(source, 'assets'), { recursive: true });
   await writeFile(
     join(source, 'module.yaml'),
@@ -58,7 +61,7 @@ async function createSource(
       id: input.id,
       name: `${input.id} module`,
       version: input.version,
-      type: input.type ?? 'semantic-skill',
+      type,
       description: `Module ${input.version}`,
       capabilities: input.capabilities ?? [
         { id: 'skill.example', description: 'Example capability' },
@@ -69,6 +72,20 @@ async function createSource(
     join(source, 'assets', 'content.md'),
     input.content ?? `content ${input.version}`,
   );
+  if (type === 'semantic-skill' && input.skipSkillFile !== true) {
+    await writeFile(
+      join(source, 'SKILL.md'),
+      [
+        '---',
+        `name: ${input.skillName ?? input.id}`,
+        `description: ${input.id} instructions`,
+        '---',
+        '',
+        `Follow the ${input.id} instructions.`,
+        '',
+      ].join('\n'),
+    );
+  }
   return source;
 }
 
@@ -178,6 +195,41 @@ describe('FolderModuleStore', () => {
     await expect(
       fixture.store.install(join(fixture.temp.path, 'missing-source')),
     ).rejects.toMatchObject({ code: 'MODULE_SOURCE_INVALID' });
+  });
+
+  it('requires semantic-skill modules to provide a valid and matching SKILL.md', async () => {
+    const fixture = await createFixture();
+    const missing = await createSource(fixture, {
+      id: 'missing-skill',
+      version: '0.1.0',
+      skipSkillFile: true,
+    });
+    await expect(fixture.store.install(missing)).rejects.toMatchObject({
+      code: 'SEMANTIC_SKILL_INVALID',
+    });
+
+    const mismatch = await createSource(fixture, {
+      id: 'mismatch-skill',
+      version: '0.1.0',
+      skillName: 'other-skill',
+    });
+    await expect(fixture.store.install(mismatch)).rejects.toMatchObject({
+      code: 'SEMANTIC_SKILL_INVALID',
+    });
+  });
+
+  it('returns installed package paths for host integration', async () => {
+    const fixture = await createFixture();
+    await fixture.store.install(
+      await createSource(fixture, { id: 'order-skill', version: '0.1.0' }),
+    );
+
+    const expected = join(fixture.root, 'order-skill', '0.1.0');
+    expect(await fixture.store.getPackagePath('order-skill')).toBe(expected);
+    expect(await fixture.store.getPackagePath('order-skill', '0.1.0')).toBe(expected);
+    await expect(fixture.store.getPackagePath('order-skill', '9.9.9')).rejects.toMatchObject({
+      code: 'MODULE_VERSION_NOT_FOUND',
+    });
   });
 
   it('removes versions and protects the active version while others remain', async () => {

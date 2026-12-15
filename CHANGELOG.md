@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Module activation and capability inventory based on the active version of enabled modules, with a resolver for pinned versions.
 - Delivery module version pinning with CLI commands and `delivery.module-pinned` / `delivery.module-unpinned` events.
 - CLI commands for module installation, inspection, activation, removal, capability listing, pinning, and delivery details.
+- P4 host integration package with Claude Code and Codex adapters and project-local managed command surfaces.
+- Native host command surfaces for the current change lifecycle, with prompts that preserve approval and lifecycle gates.
+- Semantic skill validation, host skill export, and delivery-pin-aware semantic skill installation.
+- Host integration state manifests and CLI commands for listing, installing, inspecting, and removing host integrations.
 
 ### Fixed
 

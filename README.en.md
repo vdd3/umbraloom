@@ -2,7 +2,7 @@
 
 Umbraloom is a delivery workflow and long-lived memory tool for coding agents. It starts with product prototypes and early requirement discussions, keeps a record of meetings and documents, produces a specification for each delivery stage, and then delivers code through a framework-first workflow.
 
-> Status: **P3 — the local module system, capability inventory, and delivery module version pinning are implemented**. Host adapters, the stage workflow, listening, and external connectors remain planned.
+> Status: **P4 — Claude Code and Codex host adapters and the semantic skill foundation are implemented**. The stage workflow, listening, and external connectors remain planned.
 
 ## Documentation
 
@@ -10,6 +10,7 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 - [Cores, Index, and Projects](docs/core-and-index.md)
 - [Deliveries, Specs, and Changes](docs/delivery-and-change.md)
 - [Modules, Capabilities, and Version Pinning](docs/modules.md)
+- [Host Adapters and Semantic Skills](docs/hosts-and-skills.md)
 - [Architecture decision records](docs/adr/)
 - [Roadmap](ROADMAP.md)
 - [中文 README](README.md)
@@ -24,6 +25,7 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 .
 ├── packages/
 │   ├── engine/     # Core/Index, Delivery/Change, module system, storage, and project registry
+│   ├── hosts/      # Claude Code and Codex adapters and project integration
 │   ├── cli/        # umbraloom command-line entry point and composition root
 │   └── test-kit/   # Test doubles and temporary directory helpers
 ├── docs/           # Documentation and architecture decision records
@@ -34,9 +36,10 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 ## Architecture
 
 - **Engine**: Core/Index, folder storage backend, file locks, project pointers, deliveries, versioned specs, change state machine, event/trace logs, local selection, local module store, capability inventory, and version pinning;
+- **Hosts**: project-level Claude Code and Codex commands, semantic skill export, and integration state;
 - **CLI**: command registration, context resolution, argument parsing, and dependency composition;
 - **Test kit**: `FakeClock`, `SequentialIdGenerator`, and `createTempDirectory`;
-- **Later phases**: host adapters, stage workflow, semantic skills, listening connectors, and a module catalog.
+- **Later phases**: stage workflow, listening connectors, and a module catalog.
 
 See [docs/](docs/README.md) for the data formats and boundaries.
 
@@ -69,10 +72,20 @@ See [docs/delivery-and-change.md](docs/delivery-and-change.md) for change files,
 - A local module store at `$UMBRALOOM_HOME/modules/`; modules declare semantic versions, types, and capabilities in `module.yaml`;
 - Install, enable, disable, remove, and active-version switching; the capability inventory includes only the active versions of enabled modules;
 - Delivery `moduleVersions` pin exact module versions, with `pin` / `unpin` commands and audit events;
-- A resolver checks pinned versions against the local store as the entry point for host adapters in later phases;
+- A resolver checks pinned versions against the local store for host integration;
 - CLI: `module install/list/show/enable/disable/remove/capabilities/pin/unpin` and `delivery show`.
 
 See [docs/modules.md](docs/modules.md) for the module contract, store layout, and pinning semantics.
+
+### P4: Host adapters and semantic skills
+
+- A new `@umbraloom/hosts` package with project-level Claude Code and Codex adapters;
+- Native command surfaces: `/umbraloom:*` commands in Claude Code and `$umbraloom-*` skills in Codex;
+- Semantic skill modules must provide a valid `SKILL.md`; host installation exports only enabled modules and prefers the current delivery's version pins;
+- Host integration state lives in `.umbraloom/hosts/<host>.yaml`; install, refresh, and remove operate only on managed paths;
+- CLI: `host list/install/status/remove`.
+
+See [docs/hosts-and-skills.md](docs/hosts-and-skills.md) for file layouts, semantic skill installation rules, and current boundaries.
 
 ## Install and run
 
@@ -112,6 +125,19 @@ node packages/cli/dist/index.js module pin order-skill 0.1.0
 node packages/cli/dist/index.js delivery show order-refunds
 ```
 
+P4 host integration example:
+
+```bash
+node packages/cli/dist/index.js host list
+node packages/cli/dist/index.js module install ./modules/order-skill
+node packages/cli/dist/index.js module pin order-skill 0.1.0
+node packages/cli/dist/index.js host install claude-code
+node packages/cli/dist/index.js host install codex
+node packages/cli/dist/index.js host status
+```
+
+When running from a source build, generated host commands invoke the `umbraloom` executable; put the built CLI on `PATH` before testing them.
+
 Team Core example:
 
 ```bash
@@ -131,7 +157,6 @@ pnpm format:check
 
 ## Planned
 
-- Claude Code and Codex host adapters and semantic skills (P4);
 - Stage specifications, gates, and re-entry from any stage (P5);
 - Local directory and inbox listening (P6);
 - Yuque, Feishu, DingTalk, and Tencent Meeting connectors (P7);
@@ -139,7 +164,7 @@ pnpm format:check
 
 ## Extension development
 
-The P3 module contract and local module store are now available. Host adapters, semantic skills, and connectors will arrive in later phases; their public contracts and developer guides will be added under `docs/` as they land.
+The P3 module contract and local module store and the P4 built-in host adapters are now available. The stage workflow, listening connectors, and module catalog will arrive in later phases; their public contracts and developer guides will be added under `docs/` as they land.
 
 ## Contributing
 

@@ -147,6 +147,15 @@ export type {
 } from './module/module-schema';
 export { FolderModuleStore } from './module/module-store';
 export type { ModuleCapabilityEntry, ModuleStatus, ModuleStore } from './module/module-store';
+export {
+  SEMANTIC_SKILL_FILE,
+  assertSemanticSkillName,
+  isValidSemanticSkillName,
+  parseSemanticSkillDocument,
+  semanticSkillFrontmatterSchema,
+  semanticSkillNameSchema,
+} from './module/semantic-skill';
+export type { SemanticSkillDocument, SemanticSkillFrontmatter } from './module/semantic-skill';
 export { createUmbraloomRuntime } from './runtime';
 export type { UmbraloomRuntime, UmbraloomRuntimeOptions } from './runtime';
-export { parseJsonWithSchema } from './yaml';
+export { parseJsonWithSchema, parseYamlWithSchema, stringifyYaml } from './yaml';

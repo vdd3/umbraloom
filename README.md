@@ -2,7 +2,7 @@
 
 Umbraloom 是一个面向编码代理的需求交付流程与长期记忆工具。它的目标是从产品原型和需求讨论开始介入，持续记录会议与文档，产出每个阶段的说明书，并按照说明书完成“先框架、后填充”的代码交付。
 
-> 当前状态：**P3 — 本地模块系统、能力清单与交付模块版本固定已实现**。宿主适配、阶段流程、监听与外部连接器仍在规划中。
+> 当前状态：**P4 — Claude Code / Codex 宿主适配与语义 skill 基础设施已实现**。阶段流程、监听与外部连接器仍在规划中。
 
 ## 文档
 
@@ -10,6 +10,7 @@ Umbraloom 是一个面向编码代理的需求交付流程与长期记忆工具�
 - [Core、Index 与项目](docs/core-and-index.md)
 - [Delivery、规格与 Change](docs/delivery-and-change.md)
 - [模块、能力与版本固定](docs/modules.md)
+- [宿主适配与语义 skill](docs/hosts-and-skills.md)
 - [架构决策记录](docs/adr/)
 - [路线图](ROADMAP.md)
 - [English README](README.en.md)
@@ -24,6 +25,7 @@ Umbraloom 是一个面向编码代理的需求交付流程与长期记忆工具�
 .
 ├── packages/
 │   ├── engine/     # 内核、Core/Index、Delivery/Change、模块系统、存储与项目注册
+│   ├── hosts/      # Claude Code / Codex 宿主适配与项目集成
 │   ├── cli/        # umbraloom 命令行入口与组合根
 │   └── test-kit/   # 测试替身与临时目录工具
 ├── docs/           # 文档与架构决策记录
@@ -34,9 +36,10 @@ Umbraloom 是一个面向编码代理的需求交付流程与长期记忆工具�
 ## 技术架构
 
 - **Engine**：Core/Index、folder 存储后端、文件锁、项目指针、Delivery、版本化规格、Change 状态机、事件/追溯日志、本机模块仓库、能力清单与版本固定；
+- **Hosts**：Claude Code 与 Codex 的项目级命令、语义 skill 导出和集成状态管理；
 - **CLI**：命令注册、上下文解析、参数解析与依赖组合；
 - **Test kit**：`FakeClock`、`SequentialIdGenerator` 和 `createTempDirectory`；
-- 后续阶段会加入宿主适配、阶段流程、语义 skill、监听连接器和模块目录。
+- 后续阶段会加入阶段流程、监听连接器和模块目录。
 
 具体数据格式与边界参见 [docs/](docs/README.md)。
 
@@ -69,10 +72,20 @@ Change 文件、审批哈希、事件/追溯和本地选择格式详见 [docs/de
 - 本机模块仓库：`$UMBRALOOM_HOME/modules/`，模块以 `module.yaml` 声明语义版本、类型与能力；
 - 模块安装、启用、停用、移除与活动版本切换；能力清单只包含启用模块的活动版本；
 - Delivery 的 `moduleVersions` 固定模块版本，支持 `pin` / `unpin` 并记录事件；
-- 模块解析 API 按固定版本校验本机安装情况，为后续宿主适配提供入口；
+- 模块解析 API 按固定版本校验本机安装情况，供宿主集成使用；
 - CLI：`module install/list/show/enable/disable/remove/capabilities/pin/unpin`、`delivery show`。
 
 模块契约、仓库布局和版本固定语义详见 [docs/modules.md](docs/modules.md)。
+
+### P4：宿主适配与语义 skill
+
+- 新增 `@umbraloom/hosts` 包，提供 Claude Code 与 Codex 的项目级宿主适配；
+- 生成原生命令：Claude Code 使用 `/umbraloom:*` 命令，Codex 使用 `$umbraloom-*` skill；
+- 语义 skill 模块必须提供合法的 `SKILL.md`；宿主安装只导出已启用模块，并优先使用当前 Delivery 的版本固定；
+- 宿主集成状态保存在 `.umbraloom/hosts/<host>.yaml`，安装、刷新和移除只操作已管理的路径；
+- CLI：`host list/install/status/remove`。
+
+宿主文件布局、语义 skill 安装规则和当前边界详见 [docs/hosts-and-skills.md](docs/hosts-and-skills.md)。
 
 ## 安装与运行
 
@@ -112,6 +125,19 @@ node packages/cli/dist/index.js module pin order-skill 0.1.0
 node packages/cli/dist/index.js delivery show order-refunds
 ```
 
+P4 宿主集成示例：
+
+```bash
+node packages/cli/dist/index.js host list
+node packages/cli/dist/index.js module install ./modules/order-skill
+node packages/cli/dist/index.js module pin order-skill 0.1.0
+node packages/cli/dist/index.js host install claude-code
+node packages/cli/dist/index.js host install codex
+node packages/cli/dist/index.js host status
+```
+
+从源码运行构建产物时，生成的宿主命令调用 `umbraloom` 可执行文件；测试前需要把构建后的 CLI 加入 `PATH`。
+
 团队 Core 示例：
 
 ```bash
@@ -131,7 +157,6 @@ pnpm format:check
 
 ## 规划中
 
-- Claude Code / Codex 宿主适配与语义 skill（P4）；
 - 阶段说明书、门控与“任意阶段补充”的回灌（P5）；
 - 本地目录与收件箱监听（P6）；
 - 语雀、飞书、钉钉和腾讯会议连接器（P7）；
@@ -139,7 +164,7 @@ pnpm format:check
 
 ## 扩展开发
 
-P3 的模块契约与本机模块仓库已经提供。宿主适配、语义 skill 和连接器会在后续阶段加入；相关公共契约和开发指南会随阶段同步到 `docs/`。
+P3 的模块契约与本机模块仓库、P4 的内置宿主适配器已经提供。阶段流程、监听连接器和模块目录会在后续阶段加入；相关公共契约和开发指南会随阶段同步到 `docs/`。
 
 ## 贡献指南
 

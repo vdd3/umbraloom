@@ -8,6 +8,7 @@ import { ChangeCommand } from './change';
 import { CoreCommand } from './core';
 import { DeliveryCommand } from './delivery';
 import { DoctorCommand } from './doctor';
+import { HostCommand } from './host';
 import { InitCommand } from './init';
 import { ModuleCommand } from './module';
 import { ProjectCommand } from './project';
@@ -25,6 +26,7 @@ export function createDefaultCommands(): readonly CliCommand[] {
     new DeliveryCommand(),
     new ChangeCommand(),
     new SpecCommand(),
+    new HostCommand(),
     new StatusCommand(),
     new DoctorCommand(),
   ];

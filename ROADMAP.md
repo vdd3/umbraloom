@@ -8,7 +8,7 @@ Umbraloom is built phase by phase. Each phase first lands a framework (contracts
 | P1    | Index, Core, storage provider, personal/team modes, project attachment   | Done    |
 | P2    | Delivery, specs, change lifecycle, events, knowledge, delivery selection | Done    |
 | P3    | Module system, module store, version pinning                             | Done    |
-| P4    | Claude Code and Codex adapters, semantic skill foundation                | Planned |
+| P4    | Claude Code and Codex adapters, semantic skill foundation                | Done    |
 | P5    | Stage workflow, framework-first delivery, re-entry from any stage        | Planned |
 | P6    | Local directory and inbox listening                                      | Planned |
 | P7    | External source connectors (Yuque, Feishu, DingTalk, Tencent Meeting)    | Planned |

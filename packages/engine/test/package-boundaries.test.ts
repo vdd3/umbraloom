@@ -13,6 +13,7 @@ describe('package boundaries', () => {
     const dependencies = Object.keys(pkg.dependencies ?? {});
 
     expect(dependencies).not.toContain('@umbraloom/cli');
+    expect(dependencies).not.toContain('@umbraloom/hosts');
     expect(dependencies).not.toContain('@umbraloom/test-kit');
   });
 });

@@ -121,7 +121,7 @@ umbraloom change verify <change-id>
 umbraloom change archive <change-id>
 ```
 
-`change create` takes a YAML change file. `--delivery` is optional: without it, the selected delivery for the current Core/project context is used.
+`change create` takes a YAML change file. `--delivery` is optional: without it, the selected delivery for the current Core/project context is used. P4 host adapters expose these operations as native host commands; see [Host Adapters and Semantic Skills](hosts-and-skills.md).
 
 ### Change file
 
