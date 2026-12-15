@@ -1,8 +1,8 @@
 # Modules, Capabilities, and Version Pinning
 
-P3 adds the local module system: a manifest contract, a local module store, a capability inventory, and delivery-level version pinning. It does not execute modules or load host adapters, semantic skills, or connectors yet; those host-facing layers arrive in later phases.
+P3 adds the local module system: a manifest contract, a local module store, a capability inventory, and delivery-level version pinning. It does not execute modules or load host adapters. P4 can export semantic-skill modules into host projects without executing them; connectors arrive in later phases.
 
-From a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
+Install the CLI with `npm install -g @umbraloom/cli`; from a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
 
 ## Two authorities
 

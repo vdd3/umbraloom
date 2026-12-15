@@ -9,11 +9,11 @@ Umbraloom is built phase by phase. Each phase first lands a framework (contracts
 | P2    | Delivery, specs, change lifecycle, events, knowledge, delivery selection  | Done    |
 | P3    | Module system, module store, version pinning                              | Done    |
 | P4    | Claude Code, Codex, Qoder, and DeepSeek Harness adapters, semantic skills | Done    |
-| P5    | Stage workflow, framework-first delivery, re-entry from any stage         | Planned |
+| P5    | Stage workflow, framework-first delivery, re-entry from any stage         | Done    |
 | P6    | Local directory and inbox listening                                       | Planned |
 | P7    | External source connectors (Yuque, Feishu, DingTalk, Tencent Meeting)     | Planned |
 | P8    | Module catalog and optional remote backends                               | Planned |
 
-P0–P4 form the base delivery loop. P0–P6 are the v0 scope. P7 and P8 follow after the core flow is stable.
+P0–P5 form the base delivery loop. P0–P6 are the v0 scope. P7 and P8 follow after the core flow is stable.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and [docs/adr](docs/adr) for recorded design decisions.

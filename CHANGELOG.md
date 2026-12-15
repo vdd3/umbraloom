@@ -31,6 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Native host command surfaces for the current change lifecycle, with prompts that preserve approval and lifecycle gates.
 - Semantic skill validation, host skill export, and delivery-pin-aware semantic skill installation.
 - Host integration state manifests and CLI commands for listing, installing, inspecting, and removing host integrations.
+- P5 delivery stage workflow with the default framework-first sequence `requirements → design → framework → fill → verify`.
+- Stage plans, statuses, and stage specifications with deterministic gates over archived specs and open changes.
+- Explicit stage advancement, re-entry from completed stages with downstream reset, stage state persistence, and `stage.completed` / `stage.reopened` events.
+- CLI commands `stage list/show/next/reopen`, stage status in `status`, and host commands `stage`, `advance`, and `reopen`.
+- Published `@umbraloom/engine`, `@umbraloom/hosts`, `@umbraloom/cli`, and `@umbraloom/test-kit` 0.1.0 to npm, with npm installation documentation.
 
 ### Fixed
 

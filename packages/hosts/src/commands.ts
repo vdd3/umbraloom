@@ -11,12 +11,12 @@ export interface HostCommandDefinition {
 }
 
 const PROJECT_GUIDANCE =
-  'This project is managed by Umbraloom. Use the `umbraloom` CLI; the Core is the source of truth and must not be edited directly. If relevant semantic skills are available in this host, read and follow them before acting. Respect the lifecycle and approval gates in these instructions.';
+  'This project is managed by Umbraloom. Use the `umbraloom` CLI; the Core is the source of truth and must not be edited directly. If relevant semantic skills are available in this host, read and follow them before acting. Respect the lifecycle and approval gates in these instructions. Stage progression and re-entry are explicit user actions; do not advance or reopen a stage unless the user asks.';
 
 export const HOST_COMMANDS: readonly HostCommandDefinition[] = [
   {
     id: 'status',
-    description: 'Inspect the current Umbraloom Core, delivery, specs, and changes.',
+    description: 'Inspect the current Umbraloom Core, delivery, stage, specs, and changes.',
     argumentHint: null,
     instructions: `${PROJECT_GUIDANCE}
 
@@ -24,10 +24,11 @@ Inspect the current Umbraloom context for this project.
 
 Run:
 - \`umbraloom status\`
+- \`umbraloom stage list\`
 - \`umbraloom spec list\`
 - \`umbraloom change list\`
 
-Summarize the Core, project, selected delivery, specs, and changes. State clearly if no delivery is selected. Do not modify any records.`,
+Summarize the Core, project, selected delivery, current stage, specs, and changes. State clearly if no delivery is selected. Do not modify any records.`,
   },
   {
     id: 'propose',
@@ -37,11 +38,12 @@ Summarize the Core, project, selected delivery, specs, and changes. State clearl
 
 Draft a new change proposal for the selected delivery.
 
-1. If no delivery is selected, stop and ask the user to select one. Read the current context with \`umbraloom status\` and \`umbraloom spec list\`, then open relevant specs with \`umbraloom spec show <spec-id>\`.
-2. Turn the user's request into a change file that follows the Change file format in the Umbraloom documentation. Use complete replacement content for \`update\` targets and include \`baseVersion\`.
-3. Save the draft as \`.umbraloom/drafts/<name>.yaml\` in the project.
-4. Create it with \`umbraloom change create --file <path>\`.
-5. Report the new change ID and summarize its targets. Do not approve, apply, verify, or archive it.`,
+1. If no delivery is selected, stop and ask the user to select one. Read the current context with \`umbraloom status\`, \`umbraloom stage list\`, and \`umbraloom spec list\`; open the current stage gate with \`umbraloom stage show\`, then open relevant specs with \`umbraloom spec show <spec-id>\`.
+2. Use the current stage's \`specKind\` for new stage specs. If the user is deliberately supplementing another stage, target that stage's \`specKind\`; do not move or reopen the stage workflow automatically.
+3. Turn the user's request into a change file that follows the Change file format in the Umbraloom documentation. Use complete replacement content for \`update\` targets and include \`baseVersion\`.
+4. Save the draft as \`.umbraloom/drafts/<name>.yaml\` in the project.
+5. Create it with \`umbraloom change create --file <path>\`.
+6. Report the new change ID and summarize its targets. Do not approve, apply, verify, or archive it.`,
   },
   {
     id: 'approve',
@@ -97,5 +99,45 @@ Archive a verified change.
 2. Inspect it with \`umbraloom change show <change-id>\`. Stop if its status is not \`verified\`.
 3. Run \`umbraloom change archive <change-id>\` to merge its targets into versioned specs.
 4. Report the archived change and the resulting spec versions.`,
+  },
+  {
+    id: 'stage',
+    description: 'Inspect the current delivery stage and its gate readiness.',
+    argumentHint: null,
+    instructions: `${PROJECT_GUIDANCE}
+
+Inspect the current stage workflow.
+
+Run:
+- \`umbraloom stage list\`
+- \`umbraloom stage show\` (or \`umbraloom stage show <stage-id>\` for a specific stage)
+
+Summarize the current stage, completed stages, and gate readiness. Explain any blockers: missing stage specs, open changes, or earlier stages that are not done. Do not advance or reopen a stage.`,
+  },
+  {
+    id: 'advance',
+    description: 'Advance the current stage after its gate becomes ready.',
+    argumentHint: null,
+    instructions: `${PROJECT_GUIDANCE}
+
+Advance the current stage.
+
+1. Run \`umbraloom stage list\` and \`umbraloom stage show\` to inspect the current stage and its gate.
+2. If the gate is blocked, report the blockers and stop. Do not bypass the gate or edit the Core directly.
+3. If the gate is ready, run \`umbraloom stage next\`.
+4. Report the completed stage and the new current stage. Do not continue to later stages automatically.`,
+  },
+  {
+    id: 'reopen',
+    description: 'Re-enter a stage so it and later stages can be revised.',
+    argumentHint: '[stage-id]',
+    instructions: `${PROJECT_GUIDANCE}
+
+Re-enter a completed stage for supplementary work.
+
+1. Identify the target stage. If the user did not provide a stage ID, run \`umbraloom stage list\` and ask which completed stage to reopen.
+2. Explain that reopening a stage clears completion for that stage and all later stages; those later gates must be completed again. Ask for explicit confirmation.
+3. After confirmation, run \`umbraloom stage reopen <stage-id>\`.
+4. Report the reopened stage and the reset stages. Record new information as a Change through the normal lifecycle; do not advance the stage automatically.`,
   },
 ];

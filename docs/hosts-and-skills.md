@@ -2,7 +2,7 @@
 
 P4 adds project-local integrations for Claude Code, Codex, Qoder, and DeepSeek Harness, plus the semantic skill foundation that lets installable P3 modules reach those hosts. Host adapters generate native commands and copy enabled semantic skills into host skill directories. The engine and CLI remain deterministic and model-free; the host agent performs the semantic work.
 
-From a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below. The generated host commands invoke an `umbraloom` executable, so make the built CLI available on `PATH` while testing from source.
+Install the CLI with `npm install -g @umbraloom/cli`, or use `node packages/cli/dist/index.js` from a built checkout in place of `umbraloom` in the examples below. The generated host commands invoke an `umbraloom` executable, so install the CLI on `PATH` before using them.
 
 ## Host integration model
 
@@ -31,11 +31,14 @@ Host file layouts come from the [Claude Code skills documentation](https://code.
 
 ## Commands
 
-P4 installs these command surfaces over the current P2 lifecycle:
+P4 installs the lifecycle command surfaces over P2; P5 adds the stage workflow commands:
 
 | Command   | Purpose                                                              | Maps to                    |
 | --------- | -------------------------------------------------------------------- | -------------------------- |
-| `status`  | Inspect the current Core, delivery, specs, and changes               | `umbraloom status`         |
+| `status`  | Inspect the Core, delivery, stage, specs, and changes                | `umbraloom status`         |
+| `stage`   | Inspect the current stage and its gate                               | `umbraloom stage show`     |
+| `advance` | Advance the current stage when its gate is ready                     | `umbraloom stage next`     |
+| `reopen`  | Re-enter an earlier stage and reset later stages                     | `umbraloom stage reopen`   |
 | `propose` | Draft a change proposal and record it as proposed                    | `umbraloom change create`  |
 | `approve` | Review a proposed change and record the user's approval              | `umbraloom change approve` |
 | `apply`   | Apply an approved change and record it as applied                    | `umbraloom change apply`   |
@@ -44,18 +47,22 @@ P4 installs these command surfaces over the current P2 lifecycle:
 
 Invocation differs by host:
 
-- Claude Code: `/umbraloom:status`, `/umbraloom:propose`, `/umbraloom:approve`, `/umbraloom:apply`, `/umbraloom:verify`, `/umbraloom:archive`.
-- Codex: `$umbraloom-status`, `$umbraloom-propose`, `$umbraloom-approve`, `$umbraloom-apply`, `$umbraloom-verify`, `$umbraloom-archive`.
-- Qoder: `/umbraloom:status`, `/umbraloom:propose`, `/umbraloom:approve`, `/umbraloom:apply`, `/umbraloom:verify`, `/umbraloom:archive`.
-- DeepSeek Harness: `/umbraloom-status`, `/umbraloom-propose`, `/umbraloom-approve`, `/umbraloom-apply`, `/umbraloom-verify`, `/umbraloom-archive`.
+- Claude Code: `/umbraloom:status`, `/umbraloom:stage`, `/umbraloom:advance`, `/umbraloom:reopen`, `/umbraloom:propose`, `/umbraloom:approve`, `/umbraloom:apply`, `/umbraloom:verify`, `/umbraloom:archive`.
+- Codex: `$umbraloom-status`, `$umbraloom-stage`, `$umbraloom-advance`, `$umbraloom-reopen`, `$umbraloom-propose`, `$umbraloom-approve`, `$umbraloom-apply`, `$umbraloom-verify`, `$umbraloom-archive`.
+- Qoder: `/umbraloom:status`, `/umbraloom:stage`, `/umbraloom:advance`, `/umbraloom:reopen`, `/umbraloom:propose`, `/umbraloom:approve`, `/umbraloom:apply`, `/umbraloom:verify`, `/umbraloom:archive`.
+- DeepSeek Harness: `/umbraloom-status`, `/umbraloom-stage`, `/umbraloom-advance`, `/umbraloom-reopen`, `/umbraloom-propose`, `/umbraloom-approve`, `/umbraloom-apply`, `/umbraloom-verify`, `/umbraloom-archive`.
 
-The generated prompts preserve the lifecycle and approval gates:
+The generated prompts preserve the lifecycle, approval, and stage gates:
 
+- `status` and `propose` read the stage workflow; `propose` uses the current stage's spec kind for new stage specs.
+- `stage` reports the current stage, statuses, and gate blockers without changing state.
+- `advance` runs `stage next` only when the gate is ready; it never bypasses a blocker.
+- `reopen` requires explicit user confirmation because it resets later stages.
 - `propose` writes a draft under `.umbraloom/drafts/<name>.yaml` and creates a proposed change without approving it.
 - `approve` requires explicit user confirmation and records the approver label when supplied.
 - `apply`, `verify`, and `archive` stop when the change is not in the required state.
 
-P5 will add stage specifications, framework-first delivery rules, and re-entry from any stage. The P4 commands are the host-facing entry points that P5 can build on.
+Stage progression remains explicit. The host prompts do not advance or reopen a stage without a user request, and they do not edit Core files. See [Stage Workflow](stage-workflow.md) for the default plan, gates, and re-entry semantics.
 
 ## Semantic skills
 
@@ -112,12 +119,12 @@ The actual state file is `.umbraloom/hosts/claude-code.yaml`.
 
 ## Boundaries
 
-P4 does not include:
+P4–P5 do not include:
 
-- stage specifications or framework-first delivery (P5);
 - the execution, sandboxing, or dynamic loading of module code;
 - loading installable host-adapter modules from the P3 module store;
 - remote module catalogs or host-specific prompts in user-level home directories;
+- custom stage-plan authoring through host commands;
 - listening, source connectors, or MCP.
 
 Generated host files are ordinary project files. Commit them when the team should share the same command surfaces; each developer still needs the pinned semantic skill modules installed locally. Re-run `host install` after changing local selections or module pins.

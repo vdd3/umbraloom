@@ -2,13 +2,14 @@
 
 Umbraloom is a delivery workflow and long-lived memory tool for coding agents. It starts with product prototypes and early requirement discussions, keeps a record of meetings and documents, produces a specification for each delivery stage, and then delivers code through a framework-first workflow.
 
-> Status: **P4 — Claude Code, Codex, Qoder, and DeepSeek Harness host adapters and the semantic skill foundation are implemented**. The stage workflow, listening, and external connectors remain planned.
+> Status: **P5 — stage workflow, gates, framework-first delivery, and re-entry from any stage are implemented**. Local listening and external connectors remain planned.
 
 ## Documentation
 
 - [Documentation index](docs/README.md)
 - [Cores, Index, and Projects](docs/core-and-index.md)
 - [Deliveries, Specs, and Changes](docs/delivery-and-change.md)
+- [Stage Workflow](docs/stage-workflow.md)
 - [Modules, Capabilities, and Version Pinning](docs/modules.md)
 - [Host Adapters and Semantic Skills](docs/hosts-and-skills.md)
 - [Architecture decision records](docs/adr/)
@@ -24,7 +25,7 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 ```text
 .
 ├── packages/
-│   ├── engine/     # Core/Index, Delivery/Change, module system, storage, and project registry
+│   ├── engine/     # Core/Index, Delivery/Change, stage workflow, module system, storage, and project registry
 │   ├── hosts/      # Claude Code, Codex, Qoder, and DeepSeek Harness adapters
 │   ├── cli/        # umbraloom command-line entry point and composition root
 │   └── test-kit/   # Test doubles and temporary directory helpers
@@ -35,11 +36,11 @@ Umbraloom is a delivery workflow and long-lived memory tool for coding agents. I
 
 ## Architecture
 
-- **Engine**: Core/Index, folder storage backend, file locks, project pointers, deliveries, versioned specs, change state machine, event/trace logs, local selection, local module store, capability inventory, and version pinning;
-- **Hosts**: project-level Claude Code and Codex commands, semantic skill export, and integration state;
+- **Engine**: Core/Index, folder storage backend, file locks, project pointers, deliveries, versioned specs, change state machine, stage workflow and gates, event/trace logs, local selection, local module store, capability inventory, and version pinning;
+- **Hosts**: project-level Claude Code, Codex, Qoder, and DeepSeek Harness commands, semantic skill export, and integration state;
 - **CLI**: command registration, context resolution, argument parsing, and dependency composition;
 - **Test kit**: `FakeClock`, `SequentialIdGenerator`, and `createTempDirectory`;
-- **Later phases**: stage workflow, listening connectors, and a module catalog.
+- **Later phases**: listening connectors and a module catalog.
 
 See [docs/](docs/README.md) for the data formats and boundaries.
 
@@ -87,30 +88,49 @@ See [docs/modules.md](docs/modules.md) for the module contract, store layout, an
 
 See [docs/hosts-and-skills.md](docs/hosts-and-skills.md) for file layouts, semantic skill installation rules, and current boundaries.
 
+### P5: Stage workflow, gates, and re-entry
+
+- Deliveries default to `requirements → design → framework → fill → verify`; each stage binds specs through a `specKind` (`requirement`, `design`, `framework`, `implementation`, and `verification`);
+- `framework` always precedes `fill`, enforcing framework-first delivery; stage statuses are `pending`, `active`, and `done`, with at most one active stage;
+- Stage gates require earlier stages to be done, the stage specification to exist, and related changes to be archived; blockers name missing specs or open changes;
+- `stage next` advances manually; `stage reopen <stage-id>` re-enters any completed stage and resets that stage and every later stage;
+- Stage state lives in the delivery's `workflow.yaml`, with `stage.completed` and `stage.reopened` events;
+- CLI: `stage list/show/next/reopen`; `status` also shows the current stage; host commands add `stage`, `advance`, and `reopen`.
+
+See [docs/stage-workflow.md](docs/stage-workflow.md) for stage specifications, gates, and re-entry semantics.
+
 ## Install and run
 
-Umbraloom is not yet published to npm. Build and run it from the repository:
+Install from npm:
+
+```bash
+npm install -g @umbraloom/cli
+umbraloom init --mode personal --name Personal
+umbraloom project add
+umbraloom core list
+umbraloom doctor
+```
+
+Or build from source:
 
 ```bash
 pnpm install
 pnpm build
-node packages/cli/dist/index.js init --mode personal --name Personal
-node packages/cli/dist/index.js project add
-node packages/cli/dist/index.js core list
-node packages/cli/dist/index.js doctor
 ```
+
+When running from source, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples.
 
 P2 delivery example (assuming projects `backend` and `frontend` are attached):
 
 ```bash
-node packages/cli/dist/index.js delivery create "Order refunds" --projects backend,frontend
-node packages/cli/dist/index.js change create --file change.yaml
-node packages/cli/dist/index.js change approve <change-id>
-node packages/cli/dist/index.js change apply <change-id>
-node packages/cli/dist/index.js change verify <change-id>
-node packages/cli/dist/index.js change archive <change-id>
-node packages/cli/dist/index.js spec show <spec-id>
-node packages/cli/dist/index.js status
+umbraloom delivery create "Order refunds" --projects backend,frontend
+umbraloom change create --file change.yaml
+umbraloom change approve <change-id>
+umbraloom change apply <change-id>
+umbraloom change verify <change-id>
+umbraloom change archive <change-id>
+umbraloom spec show <spec-id>
+umbraloom status
 ```
 
 See [docs/delivery-and-change.md](docs/delivery-and-change.md) for the `change.yaml` format.
@@ -118,34 +138,45 @@ See [docs/delivery-and-change.md](docs/delivery-and-change.md) for the `change.y
 P3 module and version-pinning example:
 
 ```bash
-node packages/cli/dist/index.js module install ./modules/order-skill
-node packages/cli/dist/index.js module list
-node packages/cli/dist/index.js module capabilities
-node packages/cli/dist/index.js module pin order-skill 0.1.0
-node packages/cli/dist/index.js delivery show order-refunds
+umbraloom module install ./modules/order-skill
+umbraloom module list
+umbraloom module capabilities
+umbraloom module pin order-skill 0.1.0
+umbraloom delivery show order-refunds
 ```
 
 P4 host integration example:
 
 ```bash
-node packages/cli/dist/index.js host list
-node packages/cli/dist/index.js module install ./modules/order-skill
-node packages/cli/dist/index.js module pin order-skill 0.1.0
-node packages/cli/dist/index.js host install claude-code
-node packages/cli/dist/index.js host install codex
-node packages/cli/dist/index.js host install qoder
-node packages/cli/dist/index.js host install deepseek-harness
-node packages/cli/dist/index.js host status
+umbraloom host list
+umbraloom module install ./modules/order-skill
+umbraloom module pin order-skill 0.1.0
+umbraloom host install claude-code
+umbraloom host install codex
+umbraloom host install qoder
+umbraloom host install deepseek-harness
+umbraloom host status
 ```
 
-When running from a source build, generated host commands invoke the `umbraloom` executable; put the built CLI on `PATH` before testing them.
+P5 stage workflow example:
+
+```bash
+umbraloom stage list
+umbraloom stage show
+umbraloom stage next
+umbraloom stage reopen <stage-id>
+```
+
+See [docs/stage-workflow.md](docs/stage-workflow.md) for stage specification creation, gates, and re-entry examples.
+
+When running from a source build, generated host commands invoke the `umbraloom` executable; put the built CLI on `PATH`, or use the globally installed npm command.
 
 Team Core example:
 
 ```bash
-node packages/cli/dist/index.js init --mode team --name Acme --location /path/to/shared-core
-node packages/cli/dist/index.js core join /path/to/shared-core
-node packages/cli/dist/index.js project add --core acme
+umbraloom init --mode team --name Acme --location /path/to/shared-core
+umbraloom core join /path/to/shared-core
+umbraloom project add --core acme
 ```
 
 Routine checks:
@@ -159,14 +190,13 @@ pnpm format:check
 
 ## Planned
 
-- Stage specifications, gates, and re-entry from any stage (P5);
 - Local directory and inbox listening (P6);
 - Yuque, Feishu, DingTalk, and Tencent Meeting connectors (P7);
 - Module catalog and optional remote backends (P8).
 
 ## Extension development
 
-The P3 module contract and local module store and the P4 built-in host adapters are now available. The stage workflow, listening connectors, and module catalog will arrive in later phases; their public contracts and developer guides will be added under `docs/` as they land.
+The P3 module contract and local module store, P4 built-in host adapters, and P5 stage workflow are now available. Listening connectors and the module catalog will arrive in later phases; their public contracts and developer guides will be added under `docs/` as they land.
 
 ## Contributing
 

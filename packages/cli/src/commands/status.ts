@@ -39,6 +39,16 @@ export class StatusCommand implements CliCommand {
 
         console.log(`Selected delivery: ${selected.id} (${selected.name}) [${selected.status}]`);
         console.log(`Projects: ${selected.projectIds.join(', ')}`);
+        const workflow = await context.runtime.stages.get(scope.core, selected.id);
+        const activeStageIndex = workflow.stages.findIndex((stage) => stage.status === 'active');
+        if (activeStageIndex >= 0) {
+          const activeStage = workflow.stages[activeStageIndex]!;
+          console.log(
+            `Stage: ${activeStage.id} (${activeStageIndex + 1}/${workflow.stages.length}) [active]`,
+          );
+        } else {
+          console.log(`Stage: complete (${workflow.stages.length}/${workflow.stages.length})`);
+        }
         const modules = Object.entries(selected.moduleVersions).sort(([left], [right]) =>
           left.localeCompare(right),
         );
