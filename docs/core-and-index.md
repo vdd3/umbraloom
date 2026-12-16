@@ -133,10 +133,13 @@ umbraloom project add -c acme -i backend -n "Order backend"
 
 # Inspect state and detach a pointer
 umbraloom core list
+umbraloom core path
 umbraloom project list
 umbraloom project remove
 umbraloom doctor
 ```
+
+`core path` prints the local directory of the Core associated with the current project. Hosts can use that path with their file tools to read local Core records read-only; the CLI remains the write surface. The installed `umbraloom-core-access` capability skill explains the layout and boundaries.
 
 ## IDs
 

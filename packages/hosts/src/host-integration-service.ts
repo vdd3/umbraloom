@@ -20,6 +20,7 @@ import { DeepSeekHarnessHostAdapter } from './deepseek-harness';
 import { HOST_COMMANDS } from './commands';
 import { QoderHostAdapter } from './qoder';
 import type { HostAdapter, HostAdapterSummary } from './host-adapter';
+import { HOST_SKILLS } from './skills';
 import {
   hostStatePath,
   hostStateSchema,
@@ -47,6 +48,11 @@ interface SemanticSkillSource {
 type DesiredDirectory =
   | {
       kind: 'commands';
+      path: string;
+      files: Readonly<Record<string, string>>;
+    }
+  | {
+      kind: 'builtin-skill';
       path: string;
       files: Readonly<Record<string, string>>;
     }
@@ -156,16 +162,20 @@ export class HostIntegrationService {
     const state: HostState = {
       schemaVersion: 1,
       host: adapter.id,
-      directories: desired.map((entry): HostStateDirectory =>
-        entry.kind === 'commands'
-          ? { kind: 'commands', path: entry.path }
-          : {
-              kind: 'semantic-skill',
-              path: entry.path,
-              moduleId: entry.moduleId,
-              moduleVersion: entry.moduleVersion,
-            },
-      ),
+      directories: desired.map((entry): HostStateDirectory => {
+        if (entry.kind === 'commands') {
+          return { kind: 'commands', path: entry.path };
+        }
+        if (entry.kind === 'builtin-skill') {
+          return { kind: 'builtin-skill', path: entry.path };
+        }
+        return {
+          kind: 'semantic-skill',
+          path: entry.path,
+          moduleId: entry.moduleId,
+          moduleVersion: entry.moduleVersion,
+        };
+      }),
     };
     const stateFile = resolve(projectRoot, hostStatePath(adapter.id));
     await mkdir(dirname(stateFile), { recursive: true });
@@ -217,6 +227,14 @@ export class HostIntegrationService {
       path: artifact.path,
       files: artifact.files,
     }));
+
+    for (const artifact of adapter.renderSkills(HOST_SKILLS)) {
+      desired.push({
+        kind: 'builtin-skill',
+        path: artifact.path,
+        files: artifact.files,
+      });
+    }
 
     for (const skill of semanticSkills) {
       desired.push({

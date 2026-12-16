@@ -37,7 +37,7 @@ _从原型、会议和文档等输入，到阶段说明书、Change、框架、�
 | 来源             | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                                                    |
 | 长期记忆         | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                                                              |
 | 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                                                    |
-| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，让代理直接驱动完整流程。                                                                                                  |
+| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，并安装本地 Core 读取、记忆和交付能力 skill。                                                                              |
 | 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录。                                                                                                                     |
 
 ## 快速开始

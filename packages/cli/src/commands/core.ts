@@ -6,6 +6,7 @@
 import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import type { CliCommand, CommandContext } from './command';
+import { resolveCwdScope } from './scope';
 
 export class CoreCommand implements CliCommand {
   readonly name = 'core';
@@ -22,6 +23,14 @@ export class CoreCommand implements CliCommand {
         console.log(
           `Joined Core "${handle.manifest.name}" (${handle.manifest.id}) at ${handle.registration.location}.`,
         );
+      });
+
+    core
+      .command('path')
+      .description("Print the local path of the current project's Core.")
+      .action(async () => {
+        const scope = await resolveCwdScope(context);
+        console.log(scope.core.registration.location);
       });
 
     core

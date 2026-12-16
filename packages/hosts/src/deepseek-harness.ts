@@ -5,7 +5,8 @@
 
 import type { HostCommandDefinition } from './commands';
 import type { HostAdapter, HostCommandArtifact } from './host-adapter';
-import { commandSkillName, yamlString } from './rendering';
+import { commandSkillName, renderSkill, yamlString } from './rendering';
+import type { HostSkillDefinition } from './skills';
 
 export class DeepSeekHarnessHostAdapter implements HostAdapter {
   readonly id = 'deepseek-harness';
@@ -18,6 +19,15 @@ export class DeepSeekHarnessHostAdapter implements HostAdapter {
       path: `.dsh/skills/${commandSkillName(command.id)}`,
       files: {
         'SKILL.md': renderCommandSkill(command),
+      },
+    }));
+  }
+
+  renderSkills(skills: readonly HostSkillDefinition[]): readonly HostCommandArtifact[] {
+    return skills.map((skill) => ({
+      path: `.dsh/skills/${skill.name}`,
+      files: {
+        'SKILL.md': renderSkill(skill),
       },
     }));
   }
