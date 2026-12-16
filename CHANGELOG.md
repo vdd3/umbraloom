@@ -41,7 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Project addition at any stage with generated onboarding tasks and `task list/show/complete/cancel` commands.
 - Delivery archive as the completed-requirement boundary, requiring all stages done, all changes merged, and no open tasks.
 - Typed stage specs with `specKinds` and `specKindMode`, including the `system-analysis` stage and test-analysis/test-case verification.
-- Minimal read-only MCP server via `umbraloom mcp`, exposing delivery context, spec summaries, sources, open changes, and open tasks.
+- Minimal read-only MCP server via `umbraloom mcp`, exposing delivery context, spec summaries and content, sources, open changes with their task plans/diagnostics, and open tasks.
+- Live spec-referenced Change task plans: `change revise` updates title, targets, or tasks before merge; `change show`, MCP context, and `change verify` report plan diagnostics as non-blocking warnings.
+- Host `revise` command for user feedback during implementation, plus updated `apply` and `verify` prompts.
 - Host `verify` prompts now check for test analysis or test cases, and host `archive` targets the completed delivery instead of a change.
 
 ### Changed

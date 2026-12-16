@@ -58,7 +58,7 @@ umbraloom task complete <task-id>
 umbraloom task cancel <task-id>
 ```
 
-Tasks are stored at `tasks/<task-id>/task.yaml`. They are separate from the embedded `tasks` array inside a Change proposal. Embedded change tasks describe implementation work; Core tasks describe delivery work that can be tracked independently of a proposal.
+Tasks are stored at `tasks/<task-id>/task.yaml`. They are separate from the live `tasks` plan inside a Change. Change tasks describe implementation work for that change and can be revised from user feedback; Core tasks describe delivery work that can be tracked independently of a proposal.
 
 ## Delivery archive
 

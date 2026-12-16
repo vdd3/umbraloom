@@ -184,6 +184,68 @@ describe('CLI delivery workflow', () => {
     expect(frontendSelections.join('\n')).toContain('Selected delivery: order-refunds');
   });
 
+  it('revises a change plan and reports non-blocking warnings', async () => {
+    const temp = await createTemp();
+    const home = join(temp.path, 'home');
+    const backend = join(temp.path, 'backend');
+    await mkdir(backend);
+
+    const run = createRunner(home);
+    await run(['init', '--mode', 'personal', '--name', 'Personal'], temp.path);
+    await setupProject(run, backend);
+    await run(['delivery', 'create', 'Order refunds', '--id', 'order-refunds'], backend);
+
+    const changeFile = join(temp.path, 'change.yaml');
+    await writeFile(
+      changeFile,
+      [
+        'title: Add refund requirement',
+        'targets:',
+        '  - action: add',
+        '    specId: req-refunds',
+        '    title: Refund requirements',
+        '    kind: requirement',
+        '    scope:',
+        '      type: delivery',
+        '      deliveryId: order-refunds',
+        '    content: Customers can request a refund.',
+        '',
+      ].join('\n'),
+    );
+    await run(['change', 'create', '--file', changeFile, '--id', 'refund-change'], backend);
+
+    const revisionFile = join(temp.path, 'revision.yaml');
+    await writeFile(
+      revisionFile,
+      [
+        'tasks:',
+        '  - id: task-1',
+        '    title: Implement refund API',
+        '    status: todo',
+        '    specIds:',
+        '      - req-refunds',
+        '    evidence: []',
+        '',
+      ].join('\n'),
+    );
+    const revisionOutput = await run(
+      ['change', 'revise', 'refund-change', '--file', revisionFile],
+      backend,
+    );
+    expect(revisionOutput.join('\n')).toContain('Revised change "refund-change"');
+    expect(revisionOutput.join('\n')).toContain('Plan warnings (non-blocking)');
+
+    const showOutput = (await run(['change', 'show', 'refund-change'], backend)).join('\n');
+    expect(showOutput).toContain('task-1 [todo] Implement refund API');
+    expect(showOutput).toContain('specs req-refunds');
+    expect(showOutput).toContain('1 task(s) are not done.');
+
+    await run(['change', 'apply', 'refund-change'], backend);
+    const verifyOutput = (await run(['change', 'verify', 'refund-change'], backend)).join('\n');
+    expect(verifyOutput).toContain('Verified and merged change "refund-change" (merged)');
+    expect(verifyOutput).toContain('1 task(s) are not done.');
+  });
+
   it('keeps per-project selections, auto-selects new deliveries, and clears archived ones', async () => {
     const temp = await createTemp();
     const home = join(temp.path, 'home');

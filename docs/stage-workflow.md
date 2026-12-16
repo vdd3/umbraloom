@@ -116,7 +116,7 @@ The complete change file format is documented in [Deliveries, Specs, and Changes
 
 A spec exists only after its change is merged. A proposed, applied, or verified change counts as open and keeps the gate blocked until its verification merges the targets.
 
-A blocked `stage next` fails with the gate blockers as its hint. The workflow provides no bypass. Resolve missing specs or open changes, then run the command again. The gate does not inspect spec content, embedded task checklists, or verification evidence; those remain part of the change and host workflow.
+A blocked `stage next` fails with the gate blockers as its hint. The workflow provides no bypass. Resolve missing specs or open changes, then run the command again. The gate does not inspect spec content, change task plans, or verification evidence; those remain part of the change and host workflow. Plan completeness is advisory: missing or unfinished tasks do not block a stage gate, and hosts can revise plans while implementation is in progress.
 
 ## Commands
 
@@ -169,8 +169,8 @@ Delivery completion is separate from stage progression. After every stage is don
 
 Hosts install commands for the stage workflow and lifecycle:
 
-- `status`, `propose`, `apply`, `verify`, and `archive` cover the delivery lifecycle;
-- `stage` inspects the plan and gate;
+- `status`, `propose`, `apply`, `revise`, `verify`, and `archive` cover the delivery lifecycle and live plan revisions;
+- `stage` inspects the stage plan and gate;
 - `advance` inspects the current gate and runs `umbraloom stage next` when it is ready;
 - `reopen` asks for confirmation, then runs `umbraloom stage reopen <stage-id>`.
 
@@ -188,4 +188,4 @@ The workflow does not include:
 
 Custom stage plans, automatic policies, and richer evidence checks can be added as layered policies over the same stage state and change kernel.
 
-See [ADR 0008](adr/0008-stage-workflow.md) for the original stage workflow decision and [ADR 0009](adr/0009-sources-projects-and-mcp.md) for the typed-stage, source, and lifecycle revisions.
+See [ADR 0008](adr/0008-stage-workflow.md) for the original stage workflow decision, [ADR 0009](adr/0009-sources-projects-and-mcp.md) for the typed-stage, source, and lifecycle revisions, and [ADR 0010](adr/0010-live-plan-revisions.md) for live plan revisions.

@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-16
-- Related: [ADR 0005](0005-delivery-change-and-selection.md), [ADR 0007](0007-host-adapters-and-semantic-skills.md), [ADR 0008](0008-stage-workflow.md)
+- Related: [ADR 0005](0005-delivery-change-and-selection.md), [ADR 0007](0007-host-adapters-and-semantic-skills.md), [ADR 0008](0008-stage-workflow.md), [ADR 0010](0010-live-plan-revisions.md)
 
 ## Context
 

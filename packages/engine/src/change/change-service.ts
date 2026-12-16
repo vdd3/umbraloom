@@ -20,6 +20,7 @@ import {
   changeSchema,
   type Change,
   type ChangeDraft,
+  type ChangeRevision,
   type ChangeStatus,
   type ChangeTarget,
   type CreateChangeInput,
@@ -196,6 +197,62 @@ export class ChangeService {
       });
 
       return applied;
+    });
+  }
+
+  async revise(core: CoreHandle, changeId: string, revision: ChangeRevision): Promise<Change> {
+    return this.withChangeLock(core, changeId, async (change) => {
+      if (change.status === 'merged') {
+        throw new EngineError(
+          'CHANGE_INVALID_STATE',
+          `Change "${change.id}" is merged and can no longer be revised.`,
+          'Create a new change for follow-up work.',
+        );
+      }
+
+      const delivery = await this.options.deliveries.get(core, change.deliveryId);
+      if (revision.targets !== undefined) {
+        await this.validateTargets(core, delivery, revision.targets);
+      }
+      if (revision.tasks !== undefined) {
+        this.validateTasks(delivery, revision.tasks);
+      }
+
+      const changedFields: string[] = [];
+      if (revision.title !== undefined) {
+        changedFields.push('title');
+      }
+      if (revision.description !== undefined) {
+        changedFields.push('description');
+      }
+      if (revision.targets !== undefined) {
+        changedFields.push('targets');
+      }
+      if (revision.tasks !== undefined) {
+        changedFields.push('tasks');
+      }
+
+      const revised: Change = {
+        ...change,
+        ...(revision.title !== undefined ? { title: revision.title } : {}),
+        ...(revision.description !== undefined ? { description: revision.description } : {}),
+        ...(revision.targets !== undefined ? { targets: revision.targets } : {}),
+        ...(revision.tasks !== undefined ? { tasks: revision.tasks } : {}),
+        updatedAt: this.options.clock.now().toISOString(),
+      };
+      await core.storage.write(changePath(changeId), stringifyYaml(revised));
+      await this.options.events.append(core, {
+        type: 'change.revised',
+        deliveryId: revised.deliveryId,
+        changeId: revised.id,
+        payload: {
+          fields: changedFields,
+          targetCount: revised.targets.length,
+          taskCount: revised.tasks.length,
+        },
+      });
+
+      return revised;
     });
   }
 

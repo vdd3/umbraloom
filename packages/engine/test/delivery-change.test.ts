@@ -15,6 +15,7 @@ import {
 import {
   changePath,
   createUmbraloomRuntime,
+  diagnoseChangePlan,
   type ChangeDraft,
   type CoreHandle,
   type UmbraloomRuntime,
@@ -339,6 +340,98 @@ describe('Delivery, spec, and change lifecycle', () => {
     expect((await workspace.runtime.specs.get(workspace.core, 'req-refunds')).version.content).toBe(
       'Current content edited.',
     );
+  });
+
+  it('revises targets and tasks while active and rejects revision after merge', async () => {
+    const workspace = await createWorkspace();
+    const backend = await attachProject(workspace, 'backend');
+    const delivery = await createDelivery(workspace, [backend.id]);
+
+    const change = await workspace.runtime.changes.create(workspace.core, {
+      deliveryId: delivery.id,
+      draft: {
+        title: 'Refund requirement',
+        description: '',
+        targets: [addSpec('Refund requirement v1.')],
+        tasks: [],
+      },
+    });
+    await workspace.runtime.changes.apply(workspace.core, change.id);
+
+    const withPlan = await workspace.runtime.changes.revise(workspace.core, change.id, {
+      tasks: [
+        {
+          id: 'task-plan',
+          title: 'Implement refund window',
+          projectId: backend.id,
+          status: 'todo',
+          specIds: ['req-refunds'],
+          evidence: [],
+        },
+      ],
+    });
+    expect(withPlan.status).toBe('applied');
+    expect(withPlan.tasks).toHaveLength(1);
+    expect(diagnoseChangePlan(withPlan).warnings).toContain('1 task(s) are not done.');
+
+    const revisedTargets = await workspace.runtime.changes.revise(workspace.core, change.id, {
+      targets: [addSpec('Refund requirement v2.')],
+    });
+    expect(revisedTargets.targets[0]).toMatchObject({ content: 'Refund requirement v2.' });
+
+    await workspace.runtime.changes.revise(workspace.core, change.id, {
+      tasks: [
+        {
+          id: 'task-plan',
+          title: 'Implement refund window',
+          projectId: backend.id,
+          status: 'done',
+          specIds: ['req-refunds'],
+          evidence: ['test:refund-window'],
+        },
+      ],
+    });
+    expect(
+      diagnoseChangePlan(await workspace.runtime.changes.get(workspace.core, change.id)).warnings,
+    ).toEqual([]);
+
+    const verified = await workspace.runtime.changes.verify(workspace.core, change.id);
+    expect(verified.status).toBe('merged');
+    expect((await workspace.runtime.specs.get(workspace.core, 'req-refunds')).version.content).toBe(
+      'Refund requirement v2.',
+    );
+    await expect(
+      workspace.runtime.changes.revise(workspace.core, change.id, { tasks: [] }),
+    ).rejects.toMatchObject({ code: 'CHANGE_INVALID_STATE' });
+    expect(
+      (
+        await workspace.runtime.events.list(workspace.core, {
+          changeId: change.id,
+          type: 'change.revised',
+        })
+      ).length,
+    ).toBe(3);
+  });
+
+  it('does not block verification on incomplete plan diagnostics', async () => {
+    const workspace = await createWorkspace();
+    const backend = await attachProject(workspace, 'backend');
+    const delivery = await createDelivery(workspace, [backend.id]);
+
+    const change = await workspace.runtime.changes.create(workspace.core, {
+      deliveryId: delivery.id,
+      draft: {
+        title: 'Refund requirement',
+        description: '',
+        targets: [addSpec('Refund requirement.')],
+        tasks: [],
+      },
+    });
+    const diagnostics = diagnoseChangePlan(change);
+    expect(diagnostics.warnings).toContain('No implementation tasks are planned.');
+    await workspace.runtime.changes.apply(workspace.core, change.id);
+    const verified = await workspace.runtime.changes.verify(workspace.core, change.id);
+    expect(verified.status).toBe('merged');
   });
 
   it('rejects targets outside the delivery projects and duplicate targets', async () => {

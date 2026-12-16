@@ -8,7 +8,9 @@ import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import {
   EngineError,
+  diagnoseChangePlan,
   parseChangeDraft,
+  parseChangeRevision,
   type Change,
   type ChangeTarget,
   type TraceEntity,
@@ -26,9 +28,13 @@ interface ListOptions {
   delivery?: string;
 }
 
+interface ReviseOptions {
+  file: string;
+}
+
 export class ChangeCommand implements CliCommand {
   readonly name = 'change';
-  readonly description = 'Manage change proposals.';
+  readonly description = 'Manage change proposals and implementation plans.';
 
   attach(program: Command, context: CommandContext): void {
     const change = program.command(this.name).description(this.description);
@@ -94,7 +100,7 @@ export class ChangeCommand implements CliCommand {
 
     change
       .command('show <changeId>')
-      .description('Show a change and its specification targets.')
+      .description('Show a change, its specification targets, and its task plan.')
       .action(async (changeId: string) => {
         const scope = await resolveCwdScope(context);
         const item = await context.runtime.changes.get(scope.core, changeId);
@@ -121,12 +127,35 @@ export class ChangeCommand implements CliCommand {
       });
 
     change
+      .command('revise <changeId>')
+      .description('Revise the title, targets, or task plan of a non-merged change.')
+      .requiredOption('--file <path>', 'YAML revision file')
+      .action(async (changeId: string, options: ReviseOptions) => {
+        const scope = await resolveCwdScope(context);
+        const filePath = resolve(context.cwd, options.file);
+        let content: string;
+        try {
+          content = await readFile(filePath, 'utf8');
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            throw new EngineError('INVALID_INPUT', `Revision file "${filePath}" was not found.`);
+          }
+          throw error;
+        }
+        const revision = parseChangeRevision(content, `Revision file at ${filePath}`);
+        const revised = await context.runtime.changes.revise(scope.core, changeId, revision);
+        console.log(`Revised change "${revised.id}" (${revised.status}).`);
+        printPlanWarnings(revised);
+      });
+
+    change
       .command('verify <changeId>')
       .description('Verify an applied change and merge its targets into the current specs.')
       .action(async (changeId: string) => {
         const scope = await resolveCwdScope(context);
         const verified = await context.runtime.changes.verify(scope.core, changeId);
         console.log(`Verified and merged change "${verified.id}" (${verified.status}).`);
+        printPlanWarnings(verified);
       });
   }
 }
@@ -151,11 +180,13 @@ function printChange(change: Change): void {
   } else {
     for (const task of change.tasks) {
       const project = task.projectId ? `; project ${task.projectId}` : '';
+      const specs = task.specIds.length > 0 ? `; specs ${task.specIds.join(', ')}` : '';
       console.log(
-        `  ${task.id} [${task.status}] ${task.title}${project}${task.evidence.length > 0 ? `; evidence ${task.evidence.join(', ')}` : ''}`,
+        `  ${task.id} [${task.status}] ${task.title}${project}${specs}${task.evidence.length > 0 ? `; evidence ${task.evidence.join(', ')}` : ''}`,
       );
     }
   }
+  printPlanWarnings(change);
 
   console.log(`Created: ${change.createdAt}`);
   console.log(`Updated: ${change.updatedAt}`);
@@ -167,6 +198,17 @@ function printChange(change: Change): void {
   }
   if (change.mergedAt) {
     console.log(`Merged: ${change.mergedAt}`);
+  }
+}
+
+function printPlanWarnings(change: Change): void {
+  const diagnostics = diagnoseChangePlan(change);
+  if (diagnostics.warnings.length === 0) {
+    return;
+  }
+  console.log('Plan warnings (non-blocking):');
+  for (const warning of diagnostics.warnings) {
+    console.log(`  ${warning}`);
   }
 }
 

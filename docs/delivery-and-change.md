@@ -125,6 +125,7 @@ umbraloom change list
 umbraloom change show add-refund-days
 umbraloom change create --file change.yaml
 umbraloom change apply add-refund-days
+umbraloom change revise add-refund-days --file revision.yaml
 umbraloom change verify add-refund-days
 ```
 
@@ -150,11 +151,41 @@ targets:
     content: Refund window is 30 calendar days.
 ```
 
-### Embedded change tasks
+### Living task plans and revisions
 
-A change may include `tasks` with `projectId`, `status` (`todo`, `doing`, `done`), `specIds`, and `evidence`. They are stored with the change and displayed by `change show`. They are useful planning notes; project onboarding tasks are separate records managed by `task`.
+A change's `tasks` are its implementation plan. Each task has `projectId`, `status` (`todo`, `doing`, `done`), `specIds`, and `evidence`. These tasks are stored with the change and displayed by `change show`. They are separate from project onboarding `task` records; onboarding tasks cover missing project specifications, while change tasks cover implementation of an active change.
 
-There is no standalone command for editing embedded change tasks yet.
+The plan is a living checklist, not a frozen contract. A host can create or refine it after `change apply` from the change's target specs and the current stage specs. The host reads the specs, uses its own reasoning to split work, references spec IDs on each task, and records the result through `change revise`.
+
+`change revise` accepts a YAML file with any subset of `title`, `description`, `targets`, or `tasks`. Targets and tasks are replaced as complete lists; omitted fields stay unchanged. A revision is allowed while the change is `proposed`, `applied`, or `verified`, and is rejected after merge. The Core records each revision as a `change.revised` event. It does not introduce a new lifecycle state and does not require re-applying the change.
+
+```yaml
+tasks:
+  - id: refund-window
+    title: Implement the 30-day refund window
+    projectId: backend
+    status: doing
+    specIds:
+      - req-refunds
+      - system-refunds
+    evidence:
+      - test:refund-window
+  - id: refund-screen
+    title: Update the refund screen
+    projectId: frontend
+    status: todo
+    specIds:
+      - req-refunds
+    evidence: []
+```
+
+Plan completeness is diagnostic, not a hard gate. `change show` and the MCP context report:
+
+- target specs that are not referenced by any task;
+- tasks that are still `todo` or `doing`;
+- total and completed task counts.
+
+`change verify` prints these warnings but still verifies and merges the current targets. A user can accept an incomplete plan, revise it first, or create a new change later. The Core still enforces structural correctness: target scope, duplicate IDs, `baseVersion` validation, and merge conflicts. This follows the live-artifact model used by [OpenSpec](https://github.com/Fission-AI/OpenSpec/blob/main/docs/editing-changes.md): the plan can change while work is in progress, and after the change is merged, follow-up work belongs in a new change.
 
 ## Project onboarding tasks
 
@@ -173,6 +204,7 @@ The host agent uses the Core sources and specs to create proposals for those tas
 ## Events, traces, and knowledge
 
 - `events/event-log.jsonl` is an append-only log. Events carry an ID, type, time, optional actor/delivery/change IDs, and a payload. The engine exposes filtering by delivery, change, and type.
+- `change.revised` events record changes to a change's title, targets, or task plan while it is still active.
 - `traces/links.jsonl` is an append-only link log. Merging adds `change → spec` (`changes`), `change → delivery` (`belongs-to`), and `spec → project/delivery` (`scoped-to`) links. Sources also add `source → project/delivery` links.
 - `knowledge/<entry-id>.yaml` stores candidate, confirmed, and superseded entries with source event IDs. The engine exposes add/get/list with status and delivery filters. A dedicated knowledge CLI is deferred.
 
@@ -217,4 +249,4 @@ Behavior:
 - If an update target's `baseVersion` is stale at merge time, the merge fails with `SPEC_VERSION_CONFLICT`, specs are untouched, and the change remains `verified`.
 - Task and source writes use their own record locks.
 
-See [ADR 0005](adr/0005-delivery-change-and-selection.md), [ADR 0008](adr/0008-stage-workflow.md), [ADR 0009](adr/0009-sources-projects-and-mcp.md), and [Stage Workflow](stage-workflow.md).
+See [ADR 0005](adr/0005-delivery-change-and-selection.md), [ADR 0008](adr/0008-stage-workflow.md), [ADR 0009](adr/0009-sources-projects-and-mcp.md), [ADR 0010](adr/0010-live-plan-revisions.md), and [Stage Workflow](stage-workflow.md).

@@ -33,7 +33,7 @@ _From prototypes, meetings, and documents through stage specs, changes, framewor
 | Capability                  | Description                                                                                                                                                                                               |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stage workflow              | Default `requirements → system-analysis → framework → fill → verify`; `framework` always precedes `fill`; verify needs test analysis or cases; deterministic gates and re-entry from any completed stage. |
-| Change control              | `proposed → applied → verified → merged`, with automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive.                                                       |
+| Change control              | `proposed → applied → verified → merged`, with spec-derived live task plans that can be revised, automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive.     |
 | Sources and MCP             | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching; a read-only MCP context for hosts.                                 |
 | Long-lived memory           | Spec versions, event logs, trace links, and knowledge candidates persist in the Core for later sessions and deliveries.                                                                                   |
 | Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                     |
@@ -69,7 +69,7 @@ Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. See [Delive
 | Qoder            | `/umbraloom:<command>` | `/umbraloom:stage` |
 | DeepSeek Harness | `/umbraloom-<command>` | `/umbraloom-stage` |
 
-Available commands include `status`, `stage`, `advance`, `reopen`, `propose`, `apply`, `verify`, and `archive`. Hosts can read Core context, sources, and snapshots through `umbraloom mcp`. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
+Available commands include `status`, `stage`, `advance`, `reopen`, `propose`, `apply`, `revise`, `verify`, and `archive`. Hosts can read Core context, plans, specs, sources, and snapshots through `umbraloom mcp`. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
 
 ## Architecture
 

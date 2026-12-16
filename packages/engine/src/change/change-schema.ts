@@ -47,6 +47,22 @@ export const changeDraftSchema = z.object({
   tasks: z.array(changeTaskSchema).default([]),
 });
 
+export const changeRevisionSchema = z
+  .object({
+    title: z.string().min(1).optional(),
+    description: z.string().optional(),
+    targets: z.array(changeTargetSchema).min(1).optional(),
+    tasks: z.array(changeTaskSchema).optional(),
+  })
+  .refine(
+    (revision) =>
+      revision.title !== undefined ||
+      revision.description !== undefined ||
+      revision.targets !== undefined ||
+      revision.tasks !== undefined,
+    { message: 'A change revision must include at least one field.' },
+  );
+
 export const changeStatusSchema = z.enum(['proposed', 'applied', 'verified', 'merged']);
 
 export const changeSchema = z.object({
@@ -71,6 +87,7 @@ export type AddSpecTarget = z.infer<typeof addSpecTargetSchema>;
 export type UpdateSpecTarget = z.infer<typeof updateSpecTargetSchema>;
 export type ChangeTarget = z.infer<typeof changeTargetSchema>;
 export type ChangeDraft = z.infer<typeof changeDraftSchema>;
+export type ChangeRevision = z.infer<typeof changeRevisionSchema>;
 export type ChangeStatus = z.infer<typeof changeStatusSchema>;
 export type Change = z.infer<typeof changeSchema>;
 
@@ -86,4 +103,8 @@ export function changePath(changeId: string): string {
 
 export function parseChangeDraft(content: string, source: string): ChangeDraft {
   return parseYamlWithSchema(content, changeDraftSchema, source, 'CHANGE_INVALID');
+}
+
+export function parseChangeRevision(content: string, source: string): ChangeRevision {
+  return parseYamlWithSchema(content, changeRevisionSchema, source, 'CHANGE_INVALID');
 }

@@ -88,13 +88,14 @@ Sources add `source.created` and `source.snapshot-created` events. Delivery- and
 
 ## MCP interface
 
-`umbraloom mcp` starts a stdio MCP server for the current project. It uses the nearest project pointer and the selected delivery, just like other CLI commands. The server exposes three read-oriented tools:
+`umbraloom mcp` starts a stdio MCP server for the current project. It uses the nearest project pointer and the selected delivery, just like other CLI commands. The server exposes four read-oriented tools:
 
-- `umbraloom_context`: Core, project, selected delivery, current stage, required spec kinds, spec summaries, sources, open changes, and open tasks;
+- `umbraloom_context`: Core, project, selected delivery, current stage, required spec kinds, spec summaries, sources, open changes with their task plans and plan diagnostics, and open tasks;
+- `umbraloom_get_spec`: a specification's metadata and selected version content;
 - `umbraloom_list_sources`: source links, metadata, locators, access hints, snapshot availability, and scope;
 - `umbraloom_get_source`: one source with snapshot metadata and optional snapshot content.
 
-The MCP interface does not perform writes. Hosts use the CLI for source creation, snapshot capture, proposals, tasks, and lifecycle actions. This keeps the MCP surface small while allowing the host to use its own tools to fetch remote content.
+The MCP interface does not perform writes. Hosts use the CLI for source creation, snapshot capture, proposals, plan revisions, tasks, and lifecycle actions. This keeps the MCP surface small while allowing the host to use its own tools to fetch remote content.
 
 A host can configure the server with a stdio command such as:
 
@@ -113,11 +114,12 @@ The exact configuration file and syntax depend on the host. Automatic host-speci
 
 ### How a host uses the interface
 
-1. Call `umbraloom_context` to learn the selected delivery, current stage, required spec kinds, and related sources.
-2. Call `umbraloom_list_sources` or `umbraloom_get_source` to obtain each source's `provider`, `locator`, `accessHint`, and any stored snapshot.
-3. Use the host's existing tools, MCP servers, CLI commands, or skills to retrieve the remote content.
-4. Record the source reference and a normalized snapshot in the Core with `umbraloom source add` and `umbraloom source capture`.
-5. Generate a proposal and code using the host's own capabilities; never apply a proposal automatically without the user's action.
+1. Call `umbraloom_context` to learn the selected delivery, current stage, required spec kinds, open changes with their task plans, and related sources.
+2. Call `umbraloom_get_spec` to read a target specification before splitting its work into tasks.
+3. Call `umbraloom_list_sources` or `umbraloom_get_source` to obtain each source's `provider`, `locator`, `accessHint`, and any stored snapshot.
+4. Use the host's existing tools, MCP servers, CLI commands, or skills to retrieve the remote content.
+5. Record the source reference and a normalized snapshot in the Core with `umbraloom source add` and `umbraloom source capture`.
+6. Generate a proposal, plan, and code using the host's own capabilities; record plan changes with `umbraloom change revise`. Never apply a proposal automatically without the user's action.
 
 The host agent is responsible for resolving remote systems and producing content. The Core is responsible for references, hashes, scopes, versions, events, and trace links.
 

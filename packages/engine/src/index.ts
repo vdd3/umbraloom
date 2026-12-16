@@ -91,22 +91,27 @@ export type {
 } from './spec/spec-schema';
 export { ChangeService } from './change/change-service';
 export type { ChangeServiceOptions, ListChangesFilter } from './change/change-service';
+export { diagnoseChangePlan } from './change/change-diagnostics';
+export type { ChangePlanDiagnostics } from './change/change-diagnostics';
 export {
   addSpecTargetSchema,
   changeDraftSchema,
   changePath,
+  changeRevisionSchema,
   changeSchema,
   changeStatusSchema,
   changeTargetSchema,
   changeTaskSchema,
   changeTaskStatusSchema,
   parseChangeDraft,
+  parseChangeRevision,
   updateSpecTargetSchema,
 } from './change/change-schema';
 export type {
   AddSpecTarget,
   Change,
   ChangeDraft,
+  ChangeRevision,
   ChangeStatus,
   ChangeTarget,
   ChangeTask,

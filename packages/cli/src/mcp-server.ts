@@ -6,6 +6,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
+  diagnoseChangePlan,
   EngineError,
   type CoreHandle,
   type Source,
@@ -64,12 +65,23 @@ export function createUmbraloomMcpServer(context: CommandContext): McpServer {
           await context.runtime.changes.list(scope.core, { deliveryId: delivery.id })
         )
           .filter((change) => change.status !== 'merged')
-          .map((change) => ({
-            id: change.id,
-            title: change.title,
-            status: change.status,
-            targets: change.targets.map((target) => target.specId),
-          }));
+          .map((change) => {
+            const plan = diagnoseChangePlan(change);
+            return {
+              id: change.id,
+              title: change.title,
+              status: change.status,
+              targets: change.targets.map((target) => target.specId),
+              tasks: change.tasks,
+              plan: {
+                totalTasks: plan.totalTasks,
+                doneTasks: plan.doneTasks,
+                remainingTasks: plan.remainingTasks,
+                uncoveredTargetSpecIds: plan.uncoveredTargetSpecIds,
+                warnings: plan.warnings,
+              },
+            };
+          });
         const tasks = await context.runtime.tasks.list(scope.core, {
           deliveryId: delivery.id,
           status: 'open',
@@ -109,6 +121,30 @@ export function createUmbraloomMcpServer(context: CommandContext): McpServer {
           sources: sources.map(sourceSummary),
           openChanges: changes,
           openTasks: tasks.map(taskSummary),
+        });
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'umbraloom_get_spec',
+    {
+      description:
+        'Read a specification with its metadata and selected version content for planning or review.',
+      inputSchema: {
+        specId: z.string().describe('Spec ID'),
+        version: z.number().int().positive().optional().describe('Optional spec version'),
+      },
+    },
+    async ({ specId, version }) => {
+      try {
+        const scope = await resolveMcpScope(context);
+        const document = await context.runtime.specs.get(scope.core, specId, version);
+        return jsonResult({
+          spec: document.meta,
+          version: document.version,
         });
       } catch (error) {
         return errorResult(error);
