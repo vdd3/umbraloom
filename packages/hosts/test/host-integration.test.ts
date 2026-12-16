@@ -137,6 +137,12 @@ describe('Host integration', () => {
         'utf8',
       ),
     ).toContain('umbraloom core path');
+    expect(
+      await readFile(
+        join(fixture.projectPath, '.claude', 'skills', 'umbraloom-sync', 'SKILL.md'),
+        'utf8',
+      ),
+    ).toContain('umbraloom core sync --status');
 
     const codex = await fixture.service.install({
       host: 'codex',

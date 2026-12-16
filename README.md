@@ -37,8 +37,9 @@ _从原型、会议和文档等输入，到阶段说明书、Change、框架、�
 | 来源             | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                                                    |
 | 长期记忆         | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                                                              |
 | 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                                                    |
-| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，并安装本地 Core 读取、记忆和交付能力 skill。                                                                              |
-| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录。                                                                                                                     |
+| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，并安装本地 Core 读取、记忆、交付和同步能力 skill。                                                                        |
+| Core 同步        | 以同一逻辑 Core ID 建立本地 replica；支持共享目录和 Git transport 的整 Core 三方同步、单向下拉/推送，并由宿主 agent 在本地工作区合并冲突。                                                     |
+| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录，也可以建立本地 replica 做显式同步。                                                                                  |
 
 ## 快速开始
 
@@ -58,7 +59,7 @@ umbraloom stage list
 umbraloom host install claude-code
 ```
 
-之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。阶段说明书的创建、Change 文件格式和完整工作流见 [Delivery、规格与 Change](docs/delivery-and-change.md) 与 [阶段工作流](docs/stage-workflow.md)；来源与快照见 [来源](docs/sources.md)。
+之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。阶段说明书的创建、Change 文件格式和完整工作流见 [Delivery、规格与 Change](docs/delivery-and-change.md) 与 [阶段工作流](docs/stage-workflow.md)；来源与快照见 [来源](docs/sources.md)；本地 replica 与团队同步见 [Core 同步](docs/core-sync.md)。
 
 ## 支持的宿主
 

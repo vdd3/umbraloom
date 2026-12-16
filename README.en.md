@@ -37,8 +37,9 @@ _From prototypes, meetings, and documents through stage specs, changes, framewor
 | Sources                     | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching.                                                                                                      |
 | Long-lived memory           | Spec versions, event logs, trace links, and knowledge entries persist in the Core; `knowledge` supports candidate, confirmed, and superseded states, and `recall` searches archived deliveries for reuse.                                   |
 | Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                                                       |
-| Host integration            | Project-local native commands plus local Core access, memory, and delivery capability skills for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                                           |
-| Local-first                 | Personal and team Cores use a folder backend without requiring Git; a Core can be shared as a directory.                                                                                                                                    |
+| Host integration            | Project-local native commands plus local Core access, memory, delivery, and sync capability skills for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                                     |
+| Core sync                   | Local replicas with the same logical Core ID; whole-Core three-way sync over a shared folder or Git, directional refresh/push, and host-agent conflict merging in a local workspace.                                                        |
+| Local-first                 | Personal and team Cores use a folder backend without requiring Git; team Cores can be shared or replicated for explicit sync.                                                                                                               |
 
 ## Quick start
 
@@ -58,7 +59,7 @@ umbraloom stage list
 umbraloom host install claude-code
 ```
 
-Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. Common arguments have short forms, such as `init -p/-t`, `change create -f <path>`, and `spec list -d <delivery-id>`; run `umbraloom <command> --help` for the full list. See [Deliveries, Specs, and Changes](docs/delivery-and-change.md) and [Stage Workflow](docs/stage-workflow.md) for stage specification creation, Change files, and the complete workflow; see [Sources](docs/sources.md) for sources and snapshots.
+Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. Common arguments have short forms, such as `init -p/-t`, `change create -f <path>`, and `spec list -d <delivery-id>`; run `umbraloom <command> --help` for the full list. See [Deliveries, Specs, and Changes](docs/delivery-and-change.md) and [Stage Workflow](docs/stage-workflow.md) for stage specification creation, Change files, and the complete workflow; see [Sources](docs/sources.md) for sources and snapshots, and [Core Synchronization](docs/core-sync.md) for local replicas and team sync.
 
 ## Supported hosts
 

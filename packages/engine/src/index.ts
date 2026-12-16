@@ -228,6 +228,33 @@ export {
   semanticSkillNameSchema,
 } from './module/semantic-skill';
 export type { SemanticSkillDocument, SemanticSkillFrontmatter } from './module/semantic-skill';
+export { CoreSyncService } from './sync/core-sync-service';
+export type {
+  CloneCoreInput,
+  CloneCoreResult,
+  CoreSyncConflictsResult,
+  CoreSyncResult,
+  CoreSyncServiceOptions,
+  CoreSyncStatus,
+  CoreSyncSyncedResult,
+} from './sync/core-sync-service';
+export {
+  coreSyncConflictWorkspaceSchema,
+  coreSyncModeSchema,
+  coreSyncOriginSchema,
+  coreSyncPendingConflictSchema,
+  coreSyncStateSchema,
+  coreSyncTransportKindSchema,
+  detectCoreSyncTransportKind,
+} from './sync/core-sync-schema';
+export type {
+  CoreSyncConflictWorkspace,
+  CoreSyncMode,
+  CoreSyncOrigin,
+  CoreSyncPendingConflict,
+  CoreSyncState,
+  CoreSyncTransportKind,
+} from './sync/core-sync-schema';
 export { createUmbraloomRuntime } from './runtime';
 export type { UmbraloomRuntime, UmbraloomRuntimeOptions } from './runtime';
 export { parseJsonWithSchema, parseYamlWithSchema, stringifyYaml } from './yaml';

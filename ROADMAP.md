@@ -11,7 +11,7 @@ Umbraloom is built phase by phase. Each phase first lands a framework (contracts
 | P4    | Claude Code, Codex, Qoder, and DeepSeek Harness adapters, semantic skills                  | Done        |
 | P5    | Stage workflow, framework-first delivery, re-entry from any stage                          | Done        |
 | P6    | Source snapshots, local import/watch, project onboarding, typed stage specs                | Done        |
-| P7    | Knowledge lifecycle, cross-archived recall, evidence, custom stage plans, archive notes    | In progress |
+| P7    | Knowledge lifecycle, cross-archived recall, evidence, custom stage plans, archive notes    | Done        |
 | P8    | Local Core replica, sync and conflict workflow, built-in capability skills                 | In progress |
 | P9    | Host-driven external source adapters (research pending; Yuque, Feishu, DingTalk, meetings) | Planned     |
 | P10   | Module catalog and optional remote backends                                                | Planned     |
