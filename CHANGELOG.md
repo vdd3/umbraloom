@@ -46,6 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Host `revise` command for user feedback during implementation, plus updated `apply` and `verify` prompts.
 - Short CLI options for common inputs, including `init -p/-t`, `-f` files, `-d` deliveries, `-p` projects, `-c` cores, and `-i` IDs.
 - Host `verify` prompts now check for test analysis or test cases, and host `archive` targets the completed delivery instead of a change.
+- P7 knowledge lifecycle with `knowledge add/list/show/confirm/supersede`, status events, and MCP knowledge browsing.
+- Deterministic cross-archived `recall` across deliveries, specs, sources, and confirmed knowledge, with active/candidate options and CLI/MCP/host entry points.
+- Optional verification evidence via `change evidence`, exposed in `change show` and MCP context; evidence remains non-blocking.
+- Custom per-delivery stage plans before any stage is done, with `stage plan show/set`, validation, and `stage.plan-set`; replacement after completion is rejected.
+- Optional delivery completion notes on `delivery archive`.
+- Host `recall` command plus updated host `propose`, `verify`, `archive`, and `stage` prompts for memory, evidence, notes, and custom plans.
 
 ### Changed
 

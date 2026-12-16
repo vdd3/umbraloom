@@ -270,8 +270,13 @@ describe('Sources and project onboarding', () => {
     for (const task of added.tasks) {
       await workspace.runtime.tasks.complete(workspace.core, task.id);
     }
-    const archived = await workspace.runtime.deliveryLifecycle.archive(workspace.core, delivery.id);
+    const archived = await workspace.runtime.deliveryLifecycle.archive(
+      workspace.core,
+      delivery.id,
+      'Completed refund delivery.',
+    );
     expect(archived.status).toBe('archived');
+    expect(archived.archiveNote).toBe('Completed refund delivery.');
     await expect(
       workspace.runtime.deliveryLifecycle.addProject(workspace.core, delivery.id, backendId),
     ).rejects.toMatchObject({ code: 'DELIVERY_NOT_ACTIVE' });

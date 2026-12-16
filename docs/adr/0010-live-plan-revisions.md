@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-16
-- Related: [ADR 0005](0005-delivery-change-and-selection.md), [ADR 0007](0007-host-adapters-and-semantic-skills.md), [ADR 0008](0008-stage-workflow.md), [ADR 0009](0009-sources-projects-and-mcp.md)
+- Related: [ADR 0005](0005-delivery-change-and-selection.md), [ADR 0007](0007-host-adapters-and-semantic-skills.md), [ADR 0008](0008-stage-workflow.md), [ADR 0009](0009-sources-projects-and-mcp.md), [ADR 0011](0011-memory-recall-evidence-and-custom-plans.md)
 
 ## Context
 

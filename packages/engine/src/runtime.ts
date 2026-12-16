@@ -11,6 +11,7 @@ import { DeliverySelectionService } from './context/delivery-selection';
 import { CoreRegistry } from './core/core-registry';
 import { DeliveryLifecycleService } from './delivery/delivery-lifecycle-service';
 import { DeliveryRegistry } from './delivery/delivery-registry';
+import { EvidenceStore } from './evidence/evidence-store';
 import { EventLog } from './events/event-log';
 import { UuidGenerator, type IdGenerator } from './id-generator';
 import { FileIndexStore } from './index/index-store';
@@ -20,6 +21,7 @@ import type { LockManager } from './locking/lock-manager';
 import { FolderModuleStore, type ModuleStore } from './module/module-store';
 import { FileProjectPointerStore } from './project/project-pointer-store';
 import { ProjectRegistry } from './project/project-registry';
+import { RecallService } from './recall/recall-service';
 import { SourceImportService } from './source/source-import-service';
 import { SourceService } from './source/source-service';
 import { SpecStore } from './spec/spec-store';
@@ -46,6 +48,8 @@ export interface UmbraloomRuntime {
   readonly sources: SourceService;
   readonly sourceImport: SourceImportService;
   readonly tasks: TaskService;
+  readonly evidence: EvidenceStore;
+  readonly recall: RecallService;
   readonly deliveryLifecycle: DeliveryLifecycleService;
   readonly events: EventLog;
   readonly traces: TraceStore;
@@ -119,7 +123,20 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     events,
     clock: options.clock,
   });
-  const knowledge = new KnowledgeStore(ids, options.clock);
+  const knowledge = new KnowledgeStore(ids, options.clock, events);
+  const evidence = new EvidenceStore({
+    deliveries,
+    changes,
+    events,
+    ids,
+    clock: options.clock,
+  });
+  const recall = new RecallService({
+    deliveries,
+    specs,
+    sources,
+    knowledge,
+  });
   const localContext = new FileLocalContextStore(homeStorage, homeLocks);
   const deliverySelection = new DeliverySelectionService(deliveries, localContext);
   const moduleStore = new FolderModuleStore(join(home, 'modules'), homeLocks);
@@ -135,6 +152,8 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     sources,
     sourceImport,
     tasks,
+    evidence,
+    recall,
     deliveryLifecycle,
     events,
     traces,

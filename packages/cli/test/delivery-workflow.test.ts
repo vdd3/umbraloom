@@ -149,6 +149,22 @@ describe('CLI delivery workflow', () => {
     const verifyOutput = await run(['change', 'verify', 'add-refund-specs'], backend);
     expect(verifyOutput.join('\n')).toContain('merged');
 
+    const evidenceOutput = await run(
+      [
+        'change',
+        'evidence',
+        'add-refund-specs',
+        '-s',
+        'Refund tests passed',
+        '--command',
+        'pnpm test',
+        '-u',
+        'https://ci.example.test/runs/1',
+      ],
+      backend,
+    );
+    expect(evidenceOutput.join('\n')).toContain('Recorded evidence');
+
     const listOutput = await run(['delivery', 'list'], backend);
     expect(listOutput.join('\n')).toContain('* order-refunds');
 
@@ -167,6 +183,9 @@ describe('CLI delivery workflow', () => {
     expect(shownChange).toContain('Status: merged');
     expect(shownChange).toContain('Events:');
     expect(shownChange).toContain('change.merged');
+    expect(shownChange).toContain('Evidence:');
+    expect(shownChange).toContain('[test] Refund tests passed');
+    expect(shownChange).toContain('command pnpm test');
     expect(shownChange).toContain('Trace:');
     expect(shownChange).toContain('changes -> spec:req-refunds');
 
@@ -283,7 +302,12 @@ describe('CLI delivery workflow', () => {
     expect(backendStillSelected).toContain('Selected delivery: backend-only');
 
     await markWorkflowComplete(home, 'backend-only');
-    await run(['delivery', 'archive', 'backend-only'], backend);
+    await run(
+      ['delivery', 'archive', 'backend-only', '-n', 'Completed backend-only delivery'],
+      backend,
+    );
+    const archivedShow = (await run(['delivery', 'show', 'backend-only'], backend)).join('\n');
+    expect(archivedShow).toContain('Archive note: Completed backend-only delivery');
     const backendAfterArchive = (await run(['status'], backend)).join('\n');
     expect(backendAfterArchive).toContain('Selected delivery: none');
     expect(backendAfterArchive).toContain('Active deliveries: 1');

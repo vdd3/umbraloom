@@ -184,4 +184,52 @@ describe('CLI stage workflow', () => {
     expect(lines.join('\n')).toContain('Status: active');
     expect(lines.join('\n')).toContain('Gate: ready');
   });
+
+  it('sets and shows a custom stage plan before work starts', async () => {
+    const temp = await createTemp();
+    const home = join(temp.path, 'home');
+    const backend = join(temp.path, 'backend');
+    await mkdir(backend);
+
+    const run = createRunner(home);
+    await run(['init', '-p'], temp.path);
+    await run(['project', 'add'], backend);
+    await run(['delivery', 'create', 'Order refunds', '--id', 'order-refunds'], backend);
+
+    const planFile = join(temp.path, 'plan.yaml');
+    await writeFile(
+      planFile,
+      [
+        'schemaVersion: 2',
+        'stages:',
+        '  - id: discovery',
+        '    title: Discovery',
+        '    description: Understand the requirement.',
+        '    specKinds:',
+        '      - requirement',
+        '    specKindMode: all',
+        '  - id: delivery',
+        '    title: Delivery',
+        '    description: Implement the requirement.',
+        '    specKinds:',
+        '      - implementation',
+        '    specKindMode: all',
+        '',
+      ].join('\n'),
+    );
+
+    let lines = await run(['stage', 'plan', 'set', 'order-refunds', '-f', planFile], backend);
+    expect(lines.join('\n')).toContain('Set stage plan for delivery "order-refunds"');
+    expect(lines.join('\n')).toContain('1. discovery  Discovery');
+    expect(lines.join('\n')).toContain('2. delivery  Delivery');
+
+    lines = await run(['stage', 'plan', 'show'], backend);
+    expect(lines.join('\n')).toContain('Stage plan for delivery "order-refunds"');
+    expect(lines.join('\n')).toContain('spec kinds: requirement (all)');
+
+    lines = await run(['stage', 'list'], backend);
+    expect(lines.join('\n')).toContain('Current stage: discovery (1/2)');
+    expect(lines.join('\n')).toContain('> 1. discovery  Discovery  [active]');
+    expect(lines.join('\n')).toContain('2. delivery  Delivery  [pending]');
+  });
 });

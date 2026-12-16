@@ -17,6 +17,7 @@ import {
   defaultStageWorkflow,
   stageWorkflowPath,
   stageWorkflowSchema,
+  type StagePlan,
   type StageSpecKindMode,
   type StageWorkflow,
 } from './stage-schema';
@@ -59,6 +60,40 @@ export class StageWorkflowService {
     ensureValidId(deliveryId, 'Delivery ID');
     await this.options.deliveries.get(core, deliveryId);
     return this.readWorkflow(core, deliveryId);
+  }
+
+  async setPlan(core: CoreHandle, deliveryId: string, plan: StagePlan): Promise<StageWorkflow> {
+    ensureValidId(deliveryId, 'Delivery ID');
+    return core.locks.withLock(`delivery:${deliveryId}`, async () => {
+      await this.getActiveDelivery(core, deliveryId);
+      const current = await this.readWorkflow(core, deliveryId);
+      if (current.stages.some((stage) => stage.status === 'done')) {
+        throw new EngineError(
+          'STAGE_PLAN_LOCKED',
+          `Stage plan for delivery "${deliveryId}" cannot be replaced after a stage is done.`,
+          'Set the custom plan before completing the first stage, or create a new delivery.',
+        );
+      }
+
+      const stages: StageWorkflow['stages'] = plan.stages.map((stage, index) => ({
+        ...stage,
+        status: index === 0 ? 'active' : 'pending',
+      }));
+      const workflow: StageWorkflow = {
+        schemaVersion: 2,
+        deliveryId,
+        stages,
+      };
+      await core.storage.write(stageWorkflowPath(deliveryId), stringifyYaml(workflow));
+      await this.options.events.append(core, {
+        type: 'stage.plan-set',
+        deliveryId,
+        payload: {
+          stageIds: stages.map((stage) => stage.id),
+        },
+      });
+      return workflow;
+    });
   }
 
   async gate(core: CoreHandle, deliveryId: string, stageId: string): Promise<StageGateResult> {

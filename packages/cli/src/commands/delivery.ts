@@ -18,6 +18,10 @@ interface ListOptions {
   project?: string;
 }
 
+interface ArchiveOptions {
+  note?: string;
+}
+
 export class DeliveryCommand implements CliCommand {
   readonly name = 'delivery';
   readonly description = 'Manage deliveries.';
@@ -105,6 +109,9 @@ export class DeliveryCommand implements CliCommand {
         console.log(`Delivery: ${item.id}`);
         console.log(`Name: ${item.name}`);
         console.log(`Status: ${item.status}`);
+        if (item.archiveNote) {
+          console.log(`Archive note: ${item.archiveNote}`);
+        }
         console.log(`Projects: ${item.projectIds.join(', ')}`);
         const modules = Object.entries(item.moduleVersions).sort(([left], [right]) =>
           left.localeCompare(right),
@@ -158,9 +165,14 @@ export class DeliveryCommand implements CliCommand {
     delivery
       .command('archive <deliveryId>')
       .description('Archive a completed delivery and clear local selections for it.')
-      .action(async (deliveryId: string) => {
+      .option('-n, --note <text>', 'Optional completion note')
+      .action(async (deliveryId: string, options: ArchiveOptions) => {
         const scope = await resolveCwdScope(context);
-        const archived = await context.runtime.deliveryLifecycle.archive(scope.core, deliveryId);
+        const archived = await context.runtime.deliveryLifecycle.archive(
+          scope.core,
+          deliveryId,
+          options.note,
+        );
         await context.runtime.deliverySelection.forgetDelivery(archived.id);
         console.log(`Archived delivery "${archived.name}" (${archived.id}).`);
       });

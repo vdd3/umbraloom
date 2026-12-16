@@ -36,6 +36,7 @@ The built-in hosts install the lifecycle and stage command surfaces:
 | Command   | Purpose                                                            | Maps to                      |
 | --------- | ------------------------------------------------------------------ | ---------------------------- |
 | `status`  | Inspect the Core, delivery, stage, specs, sources, and tasks       | `umbraloom status`           |
+| `recall`  | Search archived requirement memory, specs, sources, and knowledge  | `umbraloom recall`           |
 | `stage`   | Inspect the current stage and its gate                             | `umbraloom stage show`       |
 | `advance` | Advance the current stage when its gate is ready                   | `umbraloom stage next`       |
 | `reopen`  | Re-enter an earlier stage and reset later stages                   | `umbraloom stage reopen`     |
@@ -47,22 +48,23 @@ The built-in hosts install the lifecycle and stage command surfaces:
 
 Invocation differs by host:
 
-- Claude Code: `/umbraloom:status`, `/umbraloom:stage`, `/umbraloom:advance`, `/umbraloom:reopen`, `/umbraloom:propose`, `/umbraloom:apply`, `/umbraloom:revise`, `/umbraloom:verify`, `/umbraloom:archive`.
-- Codex: `$umbraloom-status`, `$umbraloom-stage`, `$umbraloom-advance`, `$umbraloom-reopen`, `$umbraloom-propose`, `$umbraloom-apply`, `$umbraloom-revise`, `$umbraloom-verify`, `$umbraloom-archive`.
-- Qoder: `/umbraloom:status`, `/umbraloom:stage`, `/umbraloom:advance`, `/umbraloom:reopen`, `/umbraloom:propose`, `/umbraloom:apply`, `/umbraloom:revise`, `/umbraloom:verify`, `/umbraloom:archive`.
-- DeepSeek Harness: `/umbraloom-status`, `/umbraloom-stage`, `/umbraloom-advance`, `/umbraloom-reopen`, `/umbraloom-propose`, `/umbraloom-apply`, `/umbraloom-revise`, `/umbraloom-verify`, `/umbraloom-archive`.
+- Claude Code: `/umbraloom:status`, `/umbraloom:recall`, `/umbraloom:stage`, `/umbraloom:advance`, `/umbraloom:reopen`, `/umbraloom:propose`, `/umbraloom:apply`, `/umbraloom:revise`, `/umbraloom:verify`, `/umbraloom:archive`.
+- Codex: `$umbraloom-status`, `$umbraloom-recall`, `$umbraloom-stage`, `$umbraloom-advance`, `$umbraloom-reopen`, `$umbraloom-propose`, `$umbraloom-apply`, `$umbraloom-revise`, `$umbraloom-verify`, `$umbraloom-archive`.
+- Qoder: `/umbraloom:status`, `/umbraloom:recall`, `/umbraloom:stage`, `/umbraloom:advance`, `/umbraloom:reopen`, `/umbraloom:propose`, `/umbraloom:apply`, `/umbraloom:revise`, `/umbraloom:verify`, `/umbraloom:archive`.
+- DeepSeek Harness: `/umbraloom-status`, `/umbraloom-recall`, `/umbraloom-stage`, `/umbraloom-advance`, `/umbraloom-reopen`, `/umbraloom-propose`, `/umbraloom-apply`, `/umbraloom-revise`, `/umbraloom-verify`, `/umbraloom-archive`.
 
 The generated prompts preserve the lifecycle, verification, and stage gates:
 
-- `status` and `propose` read the stage workflow; `propose` uses the current stage's required spec kinds for new stage specs.
-- `stage` reports the current stage, statuses, and gate blockers without changing state.
+- `status` and `propose` read the stage workflow; `propose` uses the current stage's required spec kinds for new stage specs and checks prior memory with `recall`.
+- `recall` searches archived deliveries, specs, sources, and confirmed knowledge without changing records.
+- `stage` reports the current stage, statuses, and gate blockers without changing state. It can inspect a custom plan with `stage plan show`; custom plans are set only on explicit user request before any stage is done.
 - `advance` runs `stage next` only when the gate is ready; it never bypasses a blocker.
 - `reopen` requires explicit user confirmation because it resets later stages.
 - `propose` writes a draft under `.umbraloom/drafts/<name>.yaml` and creates a proposed change. There is no approval command.
 - `apply` accepts a proposed change, records it as applied, then has the host derive or refine spec-referenced tasks and implement the work with its own tools. The host builds the framework first when in the framework stage.
 - `revise` handles user feedback while work is in progress: the host updates targets or tasks, confirms the concrete revision with the user, and writes it through `umbraloom change revise`. It does not create an approval gate.
-- `verify` checks for test analysis or test cases in the Core before running verification; `umbraloom change verify` marks the change verified and merges its specs. Plan coverage and task completion are reported as non-blocking warnings, not hard gates.
-- `archive` only archives a completed delivery and requires every stage to be done, every change merged, and no open tasks.
+- `verify` checks for test analysis or test cases in the Core before running verification; it can record optional evidence with `change evidence`, then `umbraloom change verify` marks the change verified and merges its specs. Plan coverage, task completion, and evidence are non-blocking.
+- `archive` only archives a completed delivery and requires every stage to be done, every change merged, and no open tasks. An optional completion note is passed with `--note`.
 
 Stage progression remains explicit. The host prompts do not advance or reopen a stage without a user request, and they do not edit Core files. The host uses its own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. See [Stage Workflow](stage-workflow.md) for the default plan, gates, and re-entry semantics, and [Sources and MCP](sources-and-mcp.md) for the source and MCP interface.
 
@@ -121,13 +123,13 @@ The actual state file is `.umbraloom/hosts/claude-code.yaml`.
 
 ## Boundaries
 
-P4–P6 do not include:
+P4–P7 do not include:
 
 - the execution, sandboxing, or dynamic loading of module code;
 - loading installable host-adapter modules from the P3 module store;
 - remote module catalogs or host-specific prompts in user-level home directories;
-- custom stage-plan authoring through host commands;
 - automatic host-specific MCP configuration files;
-- built-in provider authentication, permissions, or platform-specific connectors.
+- built-in provider authentication, permissions, or platform-specific connectors;
+- automatic knowledge extraction or vector-based recall.
 
 Generated host files are ordinary project files. Commit them when the team should share the same command surfaces; each developer still needs the pinned semantic skill modules installed locally. Re-run `host install` after changing local selections or module pins.

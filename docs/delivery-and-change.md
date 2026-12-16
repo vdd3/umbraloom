@@ -1,6 +1,6 @@
 # Deliveries, Specs, and Changes
 
-The delivery kernel stores deliveries, versioned specifications, change proposals, tasks, events, knowledge candidates, trace links, and local delivery selection. It does not call a model. Hosts, stages, and sources use these deterministic primitives.
+The delivery kernel stores deliveries, versioned specifications, change proposals, tasks, verification evidence, events, knowledge candidates, trace links, and local delivery selection. It does not call a model. Hosts, stages, and sources use these deterministic primitives.
 
 Install the CLI with `npm install -g @umbraloom/cli`; from a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
 
@@ -32,6 +32,8 @@ A Core stores delivery data alongside project records:
     <change-id>/change.yaml
   tasks/
     <task-id>/task.yaml
+  evidence/
+    <evidence-id>.yaml
   events/event-log.jsonl
   traces/links.jsonl
   knowledge/
@@ -74,12 +76,12 @@ umbraloom delivery list --all                   # include archived
 umbraloom delivery list --project backend       # explicit project filter
 umbraloom delivery show order-refunds           # details and pinned modules
 umbraloom delivery add-project order-refunds analytics
-umbraloom delivery archive order-refunds
+umbraloom delivery archive order-refunds -n "Refund requirement completed."
 ```
 
 When run inside a project, `delivery create` includes that project unless `--projects` is given. The new delivery is selected for the current context if the current project is part of it.
 
-`delivery archive` is the terminal completion action for a requirement. It requires all stages to be done, every change to be merged, and no open tasks. The delivery stays in the Core with all of its sources, snapshots, specs, changes, events, traces, and tasks preserved.
+`delivery archive` is the terminal completion action for a requirement. It requires all stages to be done, every change to be merged, and no open tasks. The optional `-n/--note` stores a completion summary on the delivery; it is not an approval gate. The delivery stays in the Core with all of its sources, snapshots, specs, changes, evidence, events, traces, and tasks preserved.
 
 ## Specs and requirements
 
@@ -126,6 +128,7 @@ umbraloom change show add-refund-days
 umbraloom change create --file change.yaml
 umbraloom change apply add-refund-days
 umbraloom change revise add-refund-days --file revision.yaml
+umbraloom change evidence add-refund-days -s "Refund tests passed" --command "pnpm test"
 umbraloom change verify add-refund-days
 ```
 
@@ -187,6 +190,21 @@ Plan completeness is diagnostic, not a hard gate. `change show` and the MCP cont
 
 `change verify` prints these warnings but still verifies and merges the current targets. A user can accept an incomplete plan, revise it first, or create a new change later. The Core still enforces structural correctness: target scope, duplicate IDs, `baseVersion` validation, and merge conflicts. This follows the live-artifact model used by [OpenSpec](https://github.com/Fission-AI/OpenSpec/blob/main/docs/editing-changes.md): the plan can change while work is in progress, and after the change is merged, follow-up work belongs in a new change.
 
+### Verification evidence
+
+Evidence is optional audit material linked to a delivery and a change:
+
+```bash
+umbraloom change evidence add-refund-days \
+  -s "Refund API tests passed" \
+  --command "pnpm test" \
+  -u https://ci.example.test/runs/1
+```
+
+Evidence records store a kind, summary, optional command/URL, timestamp, and metadata. They are appended under `evidence/<id>.yaml` and emit `evidence.recorded`. `change evidence` is allowed for a merged change while its delivery is active; archived deliveries are read-only.
+
+Evidence never blocks `change verify`. It records test commands, result summaries, CI links, and manual findings for review and later recall. See [Knowledge, Recall, and Evidence](memory-and-recall.md).
+
 ## Project onboarding tasks
 
 Adding a project to an active delivery creates project-scoped onboarding tasks for required specs in the stages already reached. Tasks live under `tasks/<task-id>/task.yaml` and are managed with:
@@ -205,8 +223,9 @@ The host agent uses the Core sources and specs to create proposals for those tas
 
 - `events/event-log.jsonl` is an append-only log. Events carry an ID, type, time, optional actor/delivery/change IDs, and a payload. The engine exposes filtering by delivery, change, and type.
 - `change.revised` events record changes to a change's title, targets, or task plan while it is still active.
+- Knowledge events are `knowledge.added` and `knowledge.status-changed`; verification evidence emits `evidence.recorded`.
 - `traces/links.jsonl` is an append-only link log. Merging adds `change → spec` (`changes`), `change → delivery` (`belongs-to`), and `spec → project/delivery` (`scoped-to`) links. Sources also add `source → project/delivery` links.
-- `knowledge/<entry-id>.yaml` stores candidate, confirmed, and superseded entries with source event IDs. The engine exposes add/get/list with status and delivery filters. A dedicated knowledge CLI is deferred.
+- `knowledge/<entry-id>.yaml` stores candidate, confirmed, and superseded entries with source event IDs. The engine and CLI expose add/get/list/status changes, and the MCP interface can browse and recall knowledge.
 
 These records are queryable through the engine API. `change show` also prints the event timeline and outgoing trace links for a change.
 
@@ -249,4 +268,4 @@ Behavior:
 - If an update target's `baseVersion` is stale at merge time, the merge fails with `SPEC_VERSION_CONFLICT`, specs are untouched, and the change remains `verified`.
 - Task and source writes use their own record locks.
 
-See [ADR 0005](adr/0005-delivery-change-and-selection.md), [ADR 0008](adr/0008-stage-workflow.md), [ADR 0009](adr/0009-sources-projects-and-mcp.md), [ADR 0010](adr/0010-live-plan-revisions.md), and [Stage Workflow](stage-workflow.md).
+See [ADR 0005](adr/0005-delivery-change-and-selection.md), [ADR 0008](adr/0008-stage-workflow.md), [ADR 0009](adr/0009-sources-projects-and-mcp.md), [ADR 0010](adr/0010-live-plan-revisions.md), [ADR 0011](adr/0011-memory-recall-evidence-and-custom-plans.md), and [Stage Workflow](stage-workflow.md).

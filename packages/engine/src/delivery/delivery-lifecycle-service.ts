@@ -122,7 +122,7 @@ export class DeliveryLifecycleService {
     });
   }
 
-  async archive(core: CoreHandle, deliveryId: string): Promise<Delivery> {
+  async archive(core: CoreHandle, deliveryId: string, note?: string): Promise<Delivery> {
     ensureValidId(deliveryId, 'Delivery ID');
 
     return core.locks.withLock(`delivery:${deliveryId}`, async () => {
@@ -165,7 +165,7 @@ export class DeliveryLifecycleService {
         );
       }
 
-      return this.options.deliveries.archive(core, deliveryId);
+      return this.options.deliveries.archive(core, deliveryId, note);
     });
   }
 }

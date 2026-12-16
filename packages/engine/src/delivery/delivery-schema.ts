@@ -15,6 +15,7 @@ export const deliverySchema = z.object({
   name: z.string().min(1),
   projectIds: z.array(idSchema).min(1),
   status: deliveryStatusSchema,
+  archiveNote: z.string().default(''),
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
   moduleVersions: z.record(idSchema, moduleVersionSchema).default({}),

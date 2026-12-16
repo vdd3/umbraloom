@@ -30,15 +30,15 @@ _From prototypes, meetings, and documents through stage specs, changes, framewor
 
 ## Core capabilities
 
-| Capability                  | Description                                                                                                                                                                                               |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stage workflow              | Default `requirements → system-analysis → framework → fill → verify`; `framework` always precedes `fill`; verify needs test analysis or cases; deterministic gates and re-entry from any completed stage. |
-| Change control              | `proposed → applied → verified → merged`, with spec-derived live task plans that can be revised, automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive.     |
-| Sources and MCP             | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching; a read-only MCP context for hosts.                                 |
-| Long-lived memory           | Spec versions, event logs, trace links, and knowledge candidates persist in the Core for later sessions and deliveries.                                                                                   |
-| Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                     |
-| Host integration            | Project-local native commands for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                                                                        |
-| Local-first                 | Personal and team Cores use a folder backend without requiring Git; a Core can be shared as a directory.                                                                                                  |
+| Capability                  | Description                                                                                                                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage workflow              | Default `requirements → system-analysis → framework → fill → verify`; `framework` always precedes `fill`; verify needs test analysis or cases; deterministic gates, custom plans before work starts, and re-entry from any completed stage. |
+| Change control              | `proposed → applied → verified → merged`, with spec-derived live task plans that can be revised, optional verification evidence, automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive.       |
+| Sources and MCP             | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching; a read-only MCP context for hosts with plans, knowledge, and evidence.                               |
+| Long-lived memory           | Spec versions, event logs, trace links, and knowledge entries persist in the Core; `knowledge` supports candidate, confirmed, and superseded states, and `recall` searches archived deliveries for reuse.                                   |
+| Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                                                       |
+| Host integration            | Project-local native commands for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                                                                                                          |
+| Local-first                 | Personal and team Cores use a folder backend without requiring Git; a Core can be shared as a directory.                                                                                                                                    |
 
 ## Quick start
 
@@ -69,7 +69,7 @@ Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. Common argu
 | Qoder            | `/umbraloom:<command>` | `/umbraloom:stage` |
 | DeepSeek Harness | `/umbraloom-<command>` | `/umbraloom-stage` |
 
-Available commands include `status`, `stage`, `advance`, `reopen`, `propose`, `apply`, `revise`, `verify`, and `archive`. Hosts can read Core context, plans, specs, sources, and snapshots through `umbraloom mcp`. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
+Available commands include `status`, `recall`, `stage`, `advance`, `reopen`, `propose`, `apply`, `revise`, `verify`, and `archive`. Hosts can read Core context, plans, specs, sources, snapshots, knowledge, and evidence through `umbraloom mcp`. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
 
 ## Architecture
 
@@ -89,6 +89,7 @@ _CLI and host commands call the deterministic engine through structured results;
 - [Deliveries, Specs, and Changes](docs/delivery-and-change.md)
 - [Stage Workflow](docs/stage-workflow.md)
 - [Sources and MCP](docs/sources-and-mcp.md)
+- [Knowledge, Recall, and Evidence](docs/memory-and-recall.md)
 - [Project Onboarding and Delivery Archive](docs/project-onboarding.md)
 - [Modules, Capabilities, and Version Pinning](docs/modules.md)
 - [Host Adapters and Semantic Skills](docs/hosts-and-skills.md)

@@ -29,7 +29,7 @@ export function createUmbraloomMcpServer(context: CommandContext): McpServer {
     'umbraloom_context',
     {
       description:
-        'Read the current Umbraloom Core, project, selected delivery, stage requirements, specs, sources, open changes, and tasks.',
+        'Read the current Umbraloom Core, project, selected delivery, stage requirements, specs, sources, knowledge, evidence, open changes, and tasks.',
       inputSchema: {
         deliveryId: z
           .string()
@@ -61,6 +61,23 @@ export function createUmbraloomMcpServer(context: CommandContext): McpServer {
           specBelongsToDelivery(spec, delivery.id, delivery.projectIds),
         );
         const sources = await context.runtime.sources.listForDelivery(scope.core, delivery.id);
+        const evidence = await context.runtime.evidence.list(scope.core, {
+          deliveryId: delivery.id,
+        });
+        const knowledge = (await context.runtime.knowledge.list(scope.core))
+          .filter(
+            (entry) =>
+              entry.status !== 'superseded' &&
+              (entry.deliveryId === null || entry.deliveryId === delivery.id),
+          )
+          .map((entry) => ({
+            id: entry.id,
+            title: entry.title,
+            kind: entry.kind,
+            status: entry.status,
+            deliveryId: entry.deliveryId,
+            updatedAt: entry.updatedAt,
+          }));
         const changes = (
           await context.runtime.changes.list(scope.core, { deliveryId: delivery.id })
         )
@@ -119,6 +136,8 @@ export function createUmbraloomMcpServer(context: CommandContext): McpServer {
             currentVersion: spec.currentVersion,
           })),
           sources: sources.map(sourceSummary),
+          knowledge,
+          evidence,
           openChanges: changes,
           openTasks: tasks.map(taskSummary),
         });
@@ -146,6 +165,55 @@ export function createUmbraloomMcpServer(context: CommandContext): McpServer {
           spec: document.meta,
           version: document.version,
         });
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'umbraloom_recall',
+    {
+      description:
+        'Search archived deliveries, specifications, sources, and knowledge for relevant requirement memory.',
+      inputSchema: {
+        query: z.string().describe('Search text'),
+        includeActive: z
+          .boolean()
+          .optional()
+          .describe('Include active deliveries as well as archived'),
+        includeCandidates: z.boolean().optional().describe('Include candidate knowledge entries'),
+        limit: z.number().int().positive().optional().describe('Maximum number of hits'),
+      },
+    },
+    async ({ query, includeActive, includeCandidates, limit }) => {
+      try {
+        const scope = await resolveMcpScope(context);
+        return jsonResult(
+          await context.runtime.recall.recall(scope.core, query, {
+            includeActive,
+            includeCandidates,
+            limit,
+          }),
+        );
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'umbraloom_get_knowledge',
+    {
+      description: 'Read a durable knowledge entry.',
+      inputSchema: {
+        knowledgeId: z.string().describe('Knowledge entry ID'),
+      },
+    },
+    async ({ knowledgeId }) => {
+      try {
+        const scope = await resolveMcpScope(context);
+        return jsonResult(await context.runtime.knowledge.get(scope.core, knowledgeId));
       } catch (error) {
         return errorResult(error);
       }

@@ -92,6 +92,19 @@ async function createFixture() {
     },
   });
   await runtime.changes.apply(core, change.id);
+  await runtime.knowledge.add(core, {
+    title: 'Refund policy',
+    content: 'Refunds are allowed within 30 days.',
+    kind: 'decision',
+    status: 'confirmed',
+  });
+  await runtime.evidence.add(core, {
+    deliveryId: delivery.id,
+    changeId: change.id,
+    kind: 'test',
+    summary: 'Refund tests passed',
+    command: 'pnpm test',
+  });
   const context: CommandContext = {
     version: '0.0.0-test',
     clock,
@@ -117,6 +130,8 @@ describe('Umbraloom MCP server', () => {
         expect.arrayContaining([
           'umbraloom_context',
           'umbraloom_get_spec',
+          'umbraloom_recall',
+          'umbraloom_get_knowledge',
           'umbraloom_list_sources',
           'umbraloom_get_source',
         ]),
@@ -137,6 +152,8 @@ describe('Umbraloom MCP server', () => {
           tasks: Array<{ id: string; specIds: string[] }>;
           plan: { remainingTasks: number; uncoveredTargetSpecIds: string[]; warnings: string[] };
         }>;
+        knowledge: Array<{ id: string; title: string; status: string }>;
+        evidence: Array<{ id: string; kind: string; summary: string }>;
       };
       expect(contextJson.delivery.id).toBe('order-refunds');
       expect(contextJson.currentStage).toMatchObject({
@@ -160,6 +177,36 @@ describe('Umbraloom MCP server', () => {
           }),
         }),
       );
+      expect(contextJson.knowledge).toContainEqual(
+        expect.objectContaining({ title: 'Refund policy', status: 'confirmed' }),
+      );
+      expect(contextJson.evidence).toContainEqual(
+        expect.objectContaining({ kind: 'test', summary: 'Refund tests passed' }),
+      );
+
+      const recallResult = (await client.callTool({
+        name: 'umbraloom_recall',
+        arguments: { query: 'refund' },
+      })) as { content?: Array<{ type: string; text?: string }> };
+      const recallJson = JSON.parse(recallResult.content?.[0]?.text ?? '{}') as {
+        hits: Array<{ type: string; title: string }>;
+      };
+      expect(recallJson.hits).toContainEqual(
+        expect.objectContaining({ type: 'knowledge', title: 'Refund policy' }),
+      );
+
+      const knowledgeId = contextJson.knowledge.find(
+        (entry) => entry.title === 'Refund policy',
+      )?.id;
+      expect(knowledgeId).toBeDefined();
+      const knowledgeResult = (await client.callTool({
+        name: 'umbraloom_get_knowledge',
+        arguments: { knowledgeId: knowledgeId! },
+      })) as { content?: Array<{ type: string; text?: string }> };
+      const knowledgeJson = JSON.parse(knowledgeResult.content?.[0]?.text ?? '{}') as {
+        content: string;
+      };
+      expect(knowledgeJson.content).toBe('Refunds are allowed within 30 days.');
 
       await runtime.changes.verify(core, 'refund-change');
       const specResult = (await client.callTool({

@@ -13,6 +13,7 @@ import {
   parseChangeRevision,
   type Change,
   type ChangeTarget,
+  type Evidence,
   type TraceEntity,
 } from '@umbraloom/engine';
 import type { CliCommand, CommandContext } from './command';
@@ -30,6 +31,13 @@ interface ListOptions {
 
 interface ReviseOptions {
   file: string;
+}
+
+interface EvidenceOptions {
+  summary: string;
+  kind: string;
+  command?: string;
+  url?: string;
 }
 
 export class ChangeCommand implements CliCommand {
@@ -104,7 +112,8 @@ export class ChangeCommand implements CliCommand {
       .action(async (changeId: string) => {
         const scope = await resolveCwdScope(context);
         const item = await context.runtime.changes.get(scope.core, changeId);
-        printChange(item);
+        const evidence = await context.runtime.evidence.list(scope.core, { changeId: item.id });
+        printChange(item, evidence);
         const events = await context.runtime.events.list(scope.core, { changeId: item.id });
         if (events.length > 0) {
           console.log('Events:');
@@ -149,6 +158,27 @@ export class ChangeCommand implements CliCommand {
       });
 
     change
+      .command('evidence <changeId>')
+      .description('Record optional verification evidence for a change.')
+      .requiredOption('-s, --summary <text>', 'Verification result summary')
+      .option('-k, --kind <kind>', 'Evidence kind', 'test')
+      .option('-c, --command <command>', 'Verification command')
+      .option('-u, --url <url>', 'Result or CI link')
+      .action(async (changeId: string, options: EvidenceOptions) => {
+        const scope = await resolveCwdScope(context);
+        const change = await context.runtime.changes.get(scope.core, changeId);
+        const evidence = await context.runtime.evidence.add(scope.core, {
+          deliveryId: change.deliveryId,
+          changeId: change.id,
+          kind: options.kind,
+          summary: options.summary,
+          command: options.command,
+          url: options.url,
+        });
+        console.log(`Recorded evidence "${evidence.id}" for change "${change.id}".`);
+      });
+
+    change
       .command('verify <changeId>')
       .description('Verify an applied change and merge its targets into the current specs.')
       .action(async (changeId: string) => {
@@ -160,7 +190,7 @@ export class ChangeCommand implements CliCommand {
   }
 }
 
-function printChange(change: Change): void {
+function printChange(change: Change, evidence: readonly Evidence[] = []): void {
   console.log(`Change: ${change.id}`);
   console.log(`Delivery: ${change.deliveryId}`);
   console.log(`Title: ${change.title}`);
@@ -187,6 +217,19 @@ function printChange(change: Change): void {
     }
   }
   printPlanWarnings(change);
+
+  console.log('Evidence:');
+  if (evidence.length === 0) {
+    console.log('  (none)');
+  } else {
+    for (const item of evidence) {
+      const command = item.command ? `; command ${item.command}` : '';
+      const url = item.url ? `; url ${item.url}` : '';
+      console.log(
+        `  ${item.id} [${item.kind}] ${item.summary}${command}${url} (${item.createdAt})`,
+      );
+    }
+  }
 
   console.log(`Created: ${change.createdAt}`);
   console.log(`Updated: ${change.updatedAt}`);

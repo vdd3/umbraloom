@@ -83,6 +83,36 @@ The `specKindMode` controls gate matching:
 
 The default verify stage uses `any`, so a delivery can provide either a test-analysis spec or test-case spec. If neither exists, the host can generate a test-analysis proposal from the requirements or system-analysis specs; the user still applies it.
 
+### Custom stage plans
+
+A delivery can replace the default plan before any stage is done:
+
+```bash
+umbraloom stage plan show
+umbraloom stage plan set order-refunds -f plan.yaml
+```
+
+The plan file defines stage order and names without runtime statuses:
+
+```yaml
+schemaVersion: 2
+stages:
+  - id: discovery
+    title: Discovery
+    description: Understand the requirement.
+    specKinds:
+      - requirement
+    specKindMode: all
+  - id: build
+    title: Build
+    description: Implement and verify the requirement.
+    specKinds:
+      - implementation
+    specKindMode: all
+```
+
+The file is validated for duplicate stage IDs and valid spec kinds. `stage plan set` writes the workflow with the first stage active and all later stages pending, then emits `stage.plan-set`. It is allowed only for an active delivery and only while no stage is done; after completion has started it returns `STAGE_PLAN_LOCKED`. This prevents a plan replacement from silently discarding progress. `stage plan show` prints the stage definitions; `stage list` continues to print statuses and the current stage.
+
 ## Stage specifications
 
 A stage specification is an ordinary versioned spec whose `kind` matches one of the stage's `specKinds` and whose scope belongs to the delivery:
@@ -126,6 +156,8 @@ umbraloom stage show
 umbraloom stage show system-analysis
 umbraloom stage next
 umbraloom stage reopen system-analysis
+umbraloom stage plan show
+umbraloom stage plan set order-refunds -f plan.yaml
 ```
 
 - `stage list` prints the plan, statuses, required kinds, and current stage.
@@ -159,7 +191,8 @@ The workflow does not silently rewind itself when an earlier-stage change is mer
 Stage transitions append events to the Core event log:
 
 - `stage.completed` with `stageId` and `nextStageId` (`null` after the final stage);
-- `stage.reopened` with `stageId` and `resetStageIds`.
+- `stage.reopened` with `stageId` and `resetStageIds`;
+- `stage.plan-set` with the new stage IDs.
 
 Stage transitions use the same delivery lock as change operations, so change merges and stage gates observe a consistent state. The delivery's `workflow.yaml` stores the filled plan and statuses.
 
@@ -180,7 +213,7 @@ The `verify` prompt checks for test analysis or test cases and has the host gene
 
 The workflow does not include:
 
-- custom stage-plan authoring through the CLI;
+- shared stage-plan templates or host-specific plan definitions;
 - automatic stage progression or automatic re-entry;
 - semantic validation of specification or verification content;
 - automatic execution of tests or code changes by the engine;
@@ -188,4 +221,4 @@ The workflow does not include:
 
 Custom stage plans, automatic policies, and richer evidence checks can be added as layered policies over the same stage state and change kernel.
 
-See [ADR 0008](adr/0008-stage-workflow.md) for the original stage workflow decision, [ADR 0009](adr/0009-sources-projects-and-mcp.md) for the typed-stage, source, and lifecycle revisions, and [ADR 0010](adr/0010-live-plan-revisions.md) for live plan revisions.
+See [ADR 0008](adr/0008-stage-workflow.md) for the original stage workflow decision, [ADR 0009](adr/0009-sources-projects-and-mcp.md) for the typed-stage, source, and lifecycle revisions, [ADR 0010](adr/0010-live-plan-revisions.md) for live plan revisions, and [ADR 0011](adr/0011-memory-recall-evidence-and-custom-plans.md) for custom plans and memory controls.

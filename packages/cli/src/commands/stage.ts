@@ -3,13 +3,25 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import type { Command } from 'commander';
-import type { StageGateResult, StageWorkflow, StageWorkflowStage } from '@umbraloom/engine';
+import {
+  EngineError,
+  parseStagePlan,
+  type StageGateResult,
+  type StageWorkflow,
+  type StageWorkflowStage,
+} from '@umbraloom/engine';
 import type { CliCommand, CommandContext } from './command';
-import { resolveCwdScope, resolveSelectedDeliveryId } from './scope';
+import { resolveCwdScope, resolveSelectedDeliveryId, type CwdScope } from './scope';
 
 interface DeliveryOption {
   delivery?: string;
+}
+
+interface PlanOptions extends DeliveryOption {
+  file?: string;
 }
 
 export class StageCommand implements CliCommand {
@@ -18,6 +30,47 @@ export class StageCommand implements CliCommand {
 
   attach(program: Command, context: CommandContext): void {
     const stage = program.command(this.name).description(this.description);
+
+    const plan = stage
+      .command('plan')
+      .description('Inspect or replace the stage plan before the first stage is completed.');
+
+    plan
+      .command('show [deliveryId]')
+      .description('Show the stage definitions in the current stage plan.')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .action(async (deliveryId: string | undefined, options: DeliveryOption) => {
+        const scope = await resolveCwdScope(context);
+        const resolved = await resolvePlanDeliveryId(context, scope, deliveryId, options.delivery);
+        const workflow = await context.runtime.stages.get(scope.core, resolved);
+        printStagePlan(workflow);
+      });
+
+    plan
+      .command('set [deliveryId]')
+      .description('Replace the stage plan for an active delivery before any stage is done.')
+      .requiredOption('-f, --file <path>', 'YAML stage plan file')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .action(async (deliveryId: string | undefined, options: PlanOptions) => {
+        const scope = await resolveCwdScope(context);
+        const resolved = await resolvePlanDeliveryId(context, scope, deliveryId, options.delivery);
+        const filePath = resolve(context.cwd, options.file!);
+        let content: string;
+        try {
+          content = await readFile(filePath, 'utf8');
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            throw new EngineError('INVALID_INPUT', `Stage plan file "${filePath}" was not found.`);
+          }
+          throw error;
+        }
+        const stagePlan = parseStagePlan(content, `Stage plan file at ${filePath}`);
+        const workflow = await context.runtime.stages.setPlan(scope.core, resolved, stagePlan);
+        console.log(
+          `Set stage plan for delivery "${workflow.deliveryId}" with ${workflow.stages.length} stage(s).`,
+        );
+        printStagePlan(workflow);
+      });
 
     stage
       .command('list')
@@ -89,6 +142,27 @@ export class StageCommand implements CliCommand {
         );
       });
   }
+}
+
+async function resolvePlanDeliveryId(
+  context: CommandContext,
+  scope: CwdScope,
+  positional: string | undefined,
+  option: string | undefined,
+): Promise<string> {
+  if (positional !== undefined && option !== undefined && positional !== option) {
+    throw new EngineError('INVALID_INPUT', 'Delivery ID was provided twice with different values.');
+  }
+  return resolveSelectedDeliveryId(context, scope, positional ?? option);
+}
+
+function printStagePlan(workflow: StageWorkflow): void {
+  console.log(`Stage plan for delivery "${workflow.deliveryId}":`);
+  workflow.stages.forEach((stage, index) => {
+    console.log(
+      `${index + 1}. ${stage.id}  ${stage.title}  spec kinds: ${stage.specKinds.join(' | ')} (${stage.specKindMode})`,
+    );
+  });
 }
 
 function printStageList(workflow: StageWorkflow): void {

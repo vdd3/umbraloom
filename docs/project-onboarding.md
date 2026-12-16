@@ -82,7 +82,7 @@ umbraloom status
 umbraloom stage list
 umbraloom change list
 umbraloom task list
-umbraloom delivery archive order-refunds
+umbraloom delivery archive order-refunds -n "Refund requirement completed."
 ```
 
-A partial delivery is not a valid archive. If the archive command returns `DELIVERY_INCOMPLETE`, the hint lists the unfinished stages, unmerged changes, or open tasks to resolve first.
+The optional `--note` is stored as `archiveNote` and is a completion summary, not an approval or sign-off record. A partial delivery is not a valid archive. If the archive command returns `DELIVERY_INCOMPLETE`, the hint lists the unfinished stages, unmerged changes, or open tasks to resolve first.
