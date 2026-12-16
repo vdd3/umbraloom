@@ -10,9 +10,10 @@ import { DeliveryCommand } from './delivery';
 import { DoctorCommand } from './doctor';
 import { HostCommand } from './host';
 import { InitCommand } from './init';
-import { McpCommand } from './mcp';
+import { KnowledgeCommand } from './knowledge';
 import { ModuleCommand } from './module';
 import { ProjectCommand } from './project';
+import { RecallCommand } from './recall';
 import { SourceCommand } from './source';
 import { SpecCommand } from './spec';
 import { StageCommand } from './stage';
@@ -33,7 +34,8 @@ export function createDefaultCommands(): readonly CliCommand[] {
     new StageCommand(),
     new SourceCommand(),
     new TaskCommand(),
-    new McpCommand(),
+    new KnowledgeCommand(),
+    new RecallCommand(),
     new HostCommand(),
     new StatusCommand(),
     new DoctorCommand(),

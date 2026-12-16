@@ -30,15 +30,15 @@ _从原型、会议和文档等输入，到阶段说明书、Change、框架、�
 
 ## 核心能力
 
-| 能力             | 说明                                                                                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 阶段工作流       | 默认按 `requirements → system-analysis → framework → fill → verify` 推进；`framework` 始终先于 `fill`；verify 需要测分或用例；阶段具备门控，并支持从任意已完成阶段回灌。 |
-| Change 控制      | 以 `proposed → applied → verified → merged` 管理每次修改；计划按 Spec 拆分为可修订任务，验证后自动合并到规格；需求结束后归档整个 Delivery。                              |
-| 来源与 MCP       | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听，并通过只读 MCP 向宿主提供上下文。                                             |
-| 长期记忆         | 规格版本、事件日志、追溯链接和知识候选持续保存在 Core 中，供后续会话和后续交付复用。                                                                                     |
-| 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                              |
-| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，让代理直接驱动完整流程。                                                                            |
-| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录。                                                                                               |
+| 能力             | 说明                                                                                                                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 阶段工作流       | 默认按 `requirements → system-analysis → framework → fill → verify` 推进；`framework` 始终先于 `fill`；verify 需要测分或用例；阶段具备门控，可在开始前自定义计划，并支持从任意已完成阶段回灌。 |
+| Change 控制      | 以 `proposed → applied → verified → merged` 管理每次修改；计划按 Spec 拆分为可修订任务，可记录可选的验证证据，验证后自动合并到规格；需求结束后归档整个 Delivery。                              |
+| 来源             | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                                                    |
+| 长期记忆         | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                                                              |
+| 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                                                    |
+| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，让代理直接驱动完整流程。                                                                                                  |
+| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录。                                                                                                                     |
 
 ## 快速开始
 
@@ -58,7 +58,7 @@ umbraloom stage list
 umbraloom host install claude-code
 ```
 
-之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。阶段说明书的创建、Change 文件格式和完整工作流见 [Delivery、规格与 Change](docs/delivery-and-change.md) 与 [阶段工作流](docs/stage-workflow.md)；来源、快照与宿主接入见 [来源与 MCP](docs/sources-and-mcp.md)。
+之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。阶段说明书的创建、Change 文件格式和完整工作流见 [Delivery、规格与 Change](docs/delivery-and-change.md) 与 [阶段工作流](docs/stage-workflow.md)；来源与快照见 [来源](docs/sources.md)。
 
 ## 支持的宿主
 
@@ -69,7 +69,7 @@ umbraloom host install claude-code
 | Qoder            | `/umbraloom:<command>` | `/umbraloom:stage` |
 | DeepSeek Harness | `/umbraloom-<command>` | `/umbraloom-stage` |
 
-可用命令包括 `status`、`stage`、`advance`、`reopen`、`propose`、`apply`、`revise`、`verify`、`archive`。宿主可以用 `umbraloom mcp` 读取 Core 的上下文、计划、Spec、来源和快照；宿主文件布局和安装规则见 [宿主适配与语义 skill](docs/hosts-and-skills.md)。
+可用命令包括 `status`、`recall`、`stage`、`advance`、`reopen`、`propose`、`apply`、`revise`、`verify`、`archive`。宿主通过 CLI、语义 skill 和本地 Core 文件读取上下文、计划、Spec、来源、快照、知识和证据；宿主文件布局和安装规则见 [宿主适配与语义 skill](docs/hosts-and-skills.md)。
 
 ## 系统架构
 
@@ -77,7 +77,7 @@ umbraloom host install claude-code
 
 _CLI 与宿主命令通过结构化结果调用确定性引擎；端口层隔离存储、锁、宿主和来源适配；Core 保存交付状态与长期记忆。_
 
-- **Interaction**：CLI、宿主命令、MCP 和语义 skill 构成代理与 Umbraloom 的交互层。
+- **Interaction**：CLI、宿主命令和语义 skill 构成代理与 Umbraloom 的交互层。
 - **Engine**：确定性的核心引擎，不调用模型；负责 Core/Index、Delivery/Stage、Change、来源与快照、任务、Memory/Trace、模块系统和本地选择。
 - **Ports & adapters**：`StorageProvider`、`LockManager`、宿主与来源适配器提供稳定的扩展边界；远程来源由宿主现有工具访问。
 - **Runtime & storage**：本机 Home 保存 Index、上下文和锁；Folder Core 保存交付、规格、变更和日志，可与团队共享。
@@ -88,7 +88,8 @@ _CLI 与宿主命令通过结构化结果调用确定性引擎；端口层隔离
 - [Core、Index 与项目](docs/core-and-index.md)
 - [Delivery、规格与 Change](docs/delivery-and-change.md)
 - [阶段工作流](docs/stage-workflow.md)
-- [来源与 MCP](docs/sources-and-mcp.md)
+- [来源](docs/sources.md)
+- [知识、召回与证据](docs/memory-and-recall.md)
 - [项目加入与交付归档](docs/project-onboarding.md)
 - [模块、能力与版本固定](docs/modules.md)
 - [宿主适配与语义 skill](docs/hosts-and-skills.md)

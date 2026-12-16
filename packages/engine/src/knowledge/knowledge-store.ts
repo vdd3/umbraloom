@@ -6,7 +6,9 @@
 import type { Clock } from '../clock';
 import type { CoreHandle } from '../core/core-registry';
 import { EngineError } from '../errors';
+import type { EventLog } from '../events/event-log';
 import type { IdGenerator } from '../id-generator';
+import { ensureValidId } from '../ids';
 import { parseYamlWithSchema, stringifyYaml } from '../yaml';
 import {
   knowledgeEntrySchema,
@@ -18,12 +20,14 @@ import {
 export interface KnowledgeFilter {
   status?: KnowledgeStatus | undefined;
   deliveryId?: string | undefined;
+  kind?: string | undefined;
 }
 
 export class KnowledgeStore {
   constructor(
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly events?: EventLog,
   ) {}
 
   async add(core: CoreHandle, input: AddKnowledgeInput): Promise<KnowledgeEntry> {
@@ -43,7 +47,43 @@ export class KnowledgeStore {
       };
 
       await core.storage.write(this.pathFor(entry.id), stringifyYaml(entry));
+      await this.events?.append(core, {
+        type: 'knowledge.added',
+        deliveryId: entry.deliveryId ?? undefined,
+        payload: {
+          knowledgeId: entry.id,
+          kind: entry.kind,
+          status: entry.status,
+        },
+      });
       return entry;
+    });
+  }
+
+  async setStatus(core: CoreHandle, id: string, status: KnowledgeStatus): Promise<KnowledgeEntry> {
+    ensureValidId(id, 'Knowledge ID');
+    return core.locks.withLock('knowledge', async () => {
+      const current = await this.get(core, id);
+      if (current.status === status) {
+        return current;
+      }
+
+      const updated: KnowledgeEntry = {
+        ...current,
+        status,
+        updatedAt: this.clock.now().toISOString(),
+      };
+      await core.storage.write(this.pathFor(updated.id), stringifyYaml(updated));
+      await this.events?.append(core, {
+        type: 'knowledge.status-changed',
+        deliveryId: updated.deliveryId ?? undefined,
+        payload: {
+          knowledgeId: updated.id,
+          from: current.status,
+          to: updated.status,
+        },
+      });
+      return updated;
     });
   }
 
@@ -73,7 +113,8 @@ export class KnowledgeStore {
       const knowledge = await this.get(core, id);
       if (
         (filter.status === undefined || knowledge.status === filter.status) &&
-        (filter.deliveryId === undefined || knowledge.deliveryId === filter.deliveryId)
+        (filter.deliveryId === undefined || knowledge.deliveryId === filter.deliveryId) &&
+        (filter.kind === undefined || knowledge.kind === filter.kind)
       ) {
         result.push(knowledge);
       }

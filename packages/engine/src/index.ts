@@ -62,6 +62,18 @@ export type {
   KnowledgeEntry,
   KnowledgeStatus,
 } from './knowledge/knowledge-schema';
+export { EvidenceStore } from './evidence/evidence-store';
+export type { EvidenceFilter, EvidenceStoreOptions } from './evidence/evidence-store';
+export { evidencePath, evidenceSchema } from './evidence/evidence-schema';
+export type { AddEvidenceInput, Evidence } from './evidence/evidence-schema';
+export { RecallService } from './recall/recall-service';
+export type {
+  RecallHit,
+  RecallHitType,
+  RecallOptions,
+  RecallResult,
+  RecallServiceOptions,
+} from './recall/recall-service';
 export { DeliveryRegistry } from './delivery/delivery-registry';
 export type { DeliveryRegistryOptions, ListDeliveriesFilter } from './delivery/delivery-registry';
 export { DeliveryLifecycleService } from './delivery/delivery-lifecycle-service';
@@ -123,6 +135,7 @@ export {
   DEFAULT_STAGE_PLAN,
   defaultStageWorkflow,
   stageDefinitionSchema,
+  stagePlanSchema,
   stageSpecKindModeSchema,
   stageStatusSchema,
   stageWorkflowPath,
@@ -131,11 +144,13 @@ export {
 } from './stage/stage-schema';
 export type {
   StageDefinition,
+  StagePlan,
   StageSpecKindMode,
   StageStatus,
   StageWorkflow,
   StageWorkflowStage,
 } from './stage/stage-schema';
+export { parseStagePlan } from './stage/stage-schema';
 export { StageWorkflowService } from './stage/stage-workflow-service';
 export type {
   StageAdvanceResult,

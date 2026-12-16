@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { idSchema } from '../ids';
 import { specKindSchema } from '../spec/spec-schema';
+import { parseYamlWithSchema } from '../yaml';
 
 export const stageStatusSchema = z.enum(['pending', 'active', 'done']);
 export const stageSpecKindModeSchema = z.enum(['all', 'any']);
@@ -85,6 +86,32 @@ export type StageSpecKindMode = z.infer<typeof stageSpecKindModeSchema>;
 export type StageDefinition = z.infer<typeof stageDefinitionSchema>;
 export type StageWorkflowStage = z.infer<typeof stageWorkflowStageSchema>;
 export type StageWorkflow = z.infer<typeof stageWorkflowSchema>;
+
+export const stagePlanSchema = z
+  .object({
+    schemaVersion: z.literal(2),
+    stages: z.array(stageDefinitionSchema.strict()).min(1),
+  })
+  .strict()
+  .superRefine((plan, context) => {
+    const seenIds = new Set<string>();
+    plan.stages.forEach((stage, index) => {
+      if (seenIds.has(stage.id)) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['stages', index, 'id'],
+          message: `Stage ID "${stage.id}" is duplicated.`,
+        });
+      }
+      seenIds.add(stage.id);
+    });
+  });
+
+export type StagePlan = z.infer<typeof stagePlanSchema>;
+
+export function parseStagePlan(content: string, source: string): StagePlan {
+  return parseYamlWithSchema(content, stagePlanSchema, source, 'STAGE_INVALID');
+}
 
 export const DEFAULT_STAGE_PLAN: readonly StageDefinition[] = [
   {

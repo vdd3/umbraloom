@@ -86,6 +86,7 @@ export class DeliveryRegistry {
         name,
         projectIds: normalizedProjectIds,
         status: 'active',
+        archiveNote: '',
         createdAt: now,
         updatedAt: now,
         moduleVersions: {},
@@ -185,7 +186,7 @@ export class DeliveryRegistry {
     });
   }
 
-  async archive(core: CoreHandle, deliveryId: string): Promise<Delivery> {
+  async archive(core: CoreHandle, deliveryId: string, note?: string): Promise<Delivery> {
     return core.locks.withLock('deliveries', async () => {
       const current = await this.get(core, deliveryId);
       if (current.status === 'archived') {
@@ -195,13 +196,14 @@ export class DeliveryRegistry {
       const archived: Delivery = {
         ...current,
         status: 'archived',
+        archiveNote: note?.trim() ?? '',
         updatedAt: this.options.clock.now().toISOString(),
       };
       await core.storage.write(deliveryPath(deliveryId), stringifyYaml(archived));
       await this.options.events.append(core, {
         type: 'delivery.archived',
         deliveryId,
-        payload: {},
+        payload: { archiveNote: archived.archiveNote },
       });
 
       return archived;

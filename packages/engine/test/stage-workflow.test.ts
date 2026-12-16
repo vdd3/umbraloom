@@ -221,6 +221,67 @@ describe('Stage workflow', () => {
     expect(saved).not.toContain('status: active');
   });
 
+  it('replaces the stage plan before any stage is done', async () => {
+    const workspace = await createWorkspace();
+    const projectId = await attachProject(workspace, 'backend');
+    const delivery = await createDelivery(workspace, projectId);
+
+    const workflow = await workspace.runtime.stages.setPlan(workspace.core, delivery.id, {
+      schemaVersion: 2,
+      stages: [
+        {
+          id: 'discovery',
+          title: 'Discovery',
+          description: 'Understand the requirement.',
+          specKinds: ['requirement'],
+          specKindMode: 'all',
+        },
+        {
+          id: 'delivery',
+          title: 'Delivery',
+          description: 'Implement the requirement.',
+          specKinds: ['implementation'],
+          specKindMode: 'all',
+        },
+      ],
+    });
+    expect(workflow.stages.map((stage) => [stage.id, stage.status])).toEqual([
+      ['discovery', 'active'],
+      ['delivery', 'pending'],
+    ]);
+
+    await mergeChange(
+      workspace,
+      delivery.id,
+      {
+        title: 'Add discovery spec',
+        description: '',
+        targets: [
+          deliverySpec('req-refunds', 'Refund requirements', 'requirement', 'Refund requirements.'),
+        ],
+        tasks: [],
+      },
+      'add-discovery-spec',
+    );
+    const advanced = await workspace.runtime.stages.next(workspace.core, delivery.id);
+    expect(advanced.currentStageId).toBe('delivery');
+
+    await expect(
+      workspace.runtime.stages.setPlan(workspace.core, delivery.id, {
+        schemaVersion: 2,
+        stages: [
+          {
+            id: 'replacement',
+            title: 'Replacement',
+            description: '',
+            specKinds: ['implementation'],
+            specKindMode: 'all',
+          },
+        ],
+      }),
+    ).rejects.toMatchObject({ code: 'STAGE_PLAN_LOCKED' });
+  });
+
   it('requires test analysis or test cases for the verify stage', async () => {
     const workspace = await createWorkspace();
     const projectId = await attachProject(workspace, 'backend');
