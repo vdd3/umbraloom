@@ -1,5 +1,12 @@
 # @umbraloom/test-kit
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [a66d3ba]
+  - @umbraloom/engine@0.3.0
+
 ## 0.1.1
 
 ### Patch Changes
