@@ -153,6 +153,38 @@ export class DeliveryRegistry {
     );
   }
 
+  async addProject(core: CoreHandle, deliveryId: string, projectId: string): Promise<Delivery> {
+    ensureValidId(deliveryId, 'Delivery ID');
+    ensureValidId(projectId, 'Project ID');
+    await this.ensureProjectsExist(core, [projectId]);
+
+    return core.locks.withLock('deliveries', async () => {
+      const current = await this.get(core, deliveryId);
+      if (current.status !== 'active') {
+        throw new EngineError(
+          'DELIVERY_NOT_ACTIVE',
+          `Delivery "${current.id}" is ${current.status}; projects cannot be added.`,
+        );
+      }
+      if (current.projectIds.includes(projectId)) {
+        return current;
+      }
+
+      const updated: Delivery = {
+        ...current,
+        projectIds: [...current.projectIds, projectId],
+        updatedAt: this.options.clock.now().toISOString(),
+      };
+      await core.storage.write(deliveryPath(deliveryId), stringifyYaml(updated));
+      await this.options.events.append(core, {
+        type: 'delivery.project-added',
+        deliveryId,
+        payload: { projectId, projectIds: updated.projectIds },
+      });
+      return updated;
+    });
+  }
+
   async archive(core: CoreHandle, deliveryId: string): Promise<Delivery> {
     return core.locks.withLock('deliveries', async () => {
       const current = await this.get(core, deliveryId);

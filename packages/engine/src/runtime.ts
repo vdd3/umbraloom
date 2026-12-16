@@ -9,6 +9,7 @@ import { ChangeService } from './change/change-service';
 import { FileLocalContextStore, type LocalContextStore } from './context/local-context-store';
 import { DeliverySelectionService } from './context/delivery-selection';
 import { CoreRegistry } from './core/core-registry';
+import { DeliveryLifecycleService } from './delivery/delivery-lifecycle-service';
 import { DeliveryRegistry } from './delivery/delivery-registry';
 import { EventLog } from './events/event-log';
 import { UuidGenerator, type IdGenerator } from './id-generator';
@@ -19,8 +20,11 @@ import type { LockManager } from './locking/lock-manager';
 import { FolderModuleStore, type ModuleStore } from './module/module-store';
 import { FileProjectPointerStore } from './project/project-pointer-store';
 import { ProjectRegistry } from './project/project-registry';
+import { SourceImportService } from './source/source-import-service';
+import { SourceService } from './source/source-service';
 import { SpecStore } from './spec/spec-store';
 import { StageWorkflowService } from './stage/stage-workflow-service';
+import { TaskService } from './task/task-service';
 import { FolderStorageProvider } from './storage/folder-storage-provider';
 import { TraceStore } from './traces/trace-store';
 
@@ -39,6 +43,10 @@ export interface UmbraloomRuntime {
   readonly specs: SpecStore;
   readonly changes: ChangeService;
   readonly stages: StageWorkflowService;
+  readonly sources: SourceService;
+  readonly sourceImport: SourceImportService;
+  readonly tasks: TaskService;
+  readonly deliveryLifecycle: DeliveryLifecycleService;
   readonly events: EventLog;
   readonly traces: TraceStore;
   readonly knowledge: KnowledgeStore;
@@ -90,6 +98,27 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     changes,
     events,
   });
+  const tasks = new TaskService({
+    deliveries,
+    events,
+    clock: options.clock,
+  });
+  const sources = new SourceService({
+    deliveries,
+    events,
+    traces,
+    clock: options.clock,
+  });
+  const sourceImport = new SourceImportService(sources);
+  const deliveryLifecycle = new DeliveryLifecycleService({
+    deliveries,
+    stages,
+    specs,
+    changes,
+    tasks,
+    events,
+    clock: options.clock,
+  });
   const knowledge = new KnowledgeStore(ids, options.clock);
   const localContext = new FileLocalContextStore(homeStorage, homeLocks);
   const deliverySelection = new DeliverySelectionService(deliveries, localContext);
@@ -103,6 +132,10 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     specs,
     changes,
     stages,
+    sources,
+    sourceImport,
+    tasks,
+    deliveryLifecycle,
     events,
     traces,
     knowledge,

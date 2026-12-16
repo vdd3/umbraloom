@@ -109,6 +109,10 @@ describe('Host integration', () => {
     expect(proposeFile).toContain('argument-hint: "[request]"');
     expect(proposeFile).toContain('$ARGUMENTS');
 
+    const reviseFile = await readFile(join(commandsDirectory, 'revise.md'), 'utf8');
+    expect(reviseFile).toContain('umbraloom change revise');
+    expect(reviseFile).toContain('argument-hint: "[feedback]"');
+
     const stageFile = await readFile(join(commandsDirectory, 'stage.md'), 'utf8');
     expect(stageFile).toContain('umbraloom stage show');
     expect(await readFile(join(commandsDirectory, 'advance.md'), 'utf8')).toContain(

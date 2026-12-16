@@ -1,14 +1,14 @@
 # Deliveries, Specs, and Changes
 
-P2 adds a deterministic kernel for deliveries, versioned specifications, change proposals, events, knowledge candidates, trace links, and local delivery selection. It does not call a model; later host skills and stages use these primitives. P3 adds module version pins to deliveries; see [Modules, Capabilities, and Version Pinning](modules.md). P5 adds a stage workflow over these records; see [Stage Workflow](stage-workflow.md).
+The delivery kernel stores deliveries, versioned specifications, change proposals, tasks, events, knowledge candidates, trace links, and local delivery selection. It does not call a model. Hosts, stages, and sources use these deterministic primitives.
 
 Install the CLI with `npm install -g @umbraloom/cli`; from a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
 
-Unless a command says otherwise, delivery/change/spec/status commands operate on the Core resolved from the current project pointer, or on the default Core when run outside a project. A cross-Core picker and explicit Core arguments are deferred to the host-adapter phase.
+Unless a command says otherwise, delivery, change, spec, stage, source, and task commands operate on the Core resolved from the current project pointer, or on the default Core when run outside a project.
 
 ## Core layout
 
-A P2 Core stores delivery data alongside the P1 project records:
+A Core stores delivery data alongside project records:
 
 ```text
 <core>/
@@ -19,6 +19,10 @@ A P2 Core stores delivery data alongside the P1 project records:
     <delivery-id>/
       delivery.yaml
       workflow.yaml
+  sources/
+    <source-id>/
+      source.yaml
+      v0001.yaml
   specs/
     <spec-id>/
       meta.yaml
@@ -26,6 +30,8 @@ A P2 Core stores delivery data alongside the P1 project records:
       v0002.yaml
   changes/
     <change-id>/change.yaml
+  tasks/
+    <task-id>/task.yaml
   events/event-log.jsonl
   traces/links.jsonl
   knowledge/
@@ -33,11 +39,11 @@ A P2 Core stores delivery data alongside the P1 project records:
   .locks/
 ```
 
-Specs and changes are Core-level records. A spec's scope decides whether it belongs to a delivery or a project. A delivery's `workflow.yaml` is created by P5 when its stage workflow first changes; the stage plan and gates are documented in [Stage Workflow](stage-workflow.md).
+Specs, changes, sources, and tasks are Core-level records whose scope decides which delivery or project they belong to. A delivery's `workflow.yaml` is created when its stage workflow first changes. See [Stage Workflow](stage-workflow.md), [Sources and MCP](sources-and-mcp.md), and [Project Onboarding and Delivery Archive](project-onboarding.md).
 
 ## Deliveries
 
-A delivery is created for one or more projects that are already registered in the Core:
+A delivery is created for one or more projects registered in the Core:
 
 ```yaml
 schemaVersion: 1
@@ -53,6 +59,7 @@ moduleVersions: {}
 ```
 
 - Status is `active` or `archived`.
+- Projects can be added to an active delivery after creation; see [Project Onboarding and Delivery Archive](project-onboarding.md).
 - `moduleVersions` pins installed module versions for this delivery; see [Modules, Capabilities, and Version Pinning](modules.md).
 - A delivery name or explicit ID produces a lowercase slug. Derived ID collisions get a numeric suffix; explicit ID collisions are errors.
 - The Core stores project IDs, not local checkout paths.
@@ -65,12 +72,14 @@ umbraloom delivery create "Backend only"        # current project only
 umbraloom delivery list                         # current project's active deliveries
 umbraloom delivery list --all                   # include archived
 umbraloom delivery list --project backend       # explicit project filter
-umbraloom delivery use order-refunds            # select for current Core/project
 umbraloom delivery show order-refunds           # details and pinned modules
+umbraloom delivery add-project order-refunds analytics
 umbraloom delivery archive order-refunds
 ```
 
 When run inside a project, `delivery create` includes that project unless `--projects` is given. The new delivery is selected for the current context if the current project is part of it.
+
+`delivery archive` is the terminal completion action for a requirement. It requires all stages to be done, every change to be merged, and no open tasks. The delivery stays in the Core with all of its sources, snapshots, specs, changes, events, traces, and tasks preserved.
 
 ## Specs and requirements
 
@@ -78,58 +87,55 @@ A spec is a versioned document identified by a slug ID:
 
 - `title`, `kind`, and `scope`;
 - `scope` is either a delivery (`type: delivery`, `deliveryId`) or a project (`type: project`, `projectId`);
-- `kind` is a free-form string; use `requirement` for requirement items;
+- `kind` is a free-form string; common kinds include `requirement`, `system-analysis`, `framework`, `implementation`, `test-analysis`, and `test-case`;
 - every accepted version is stored as a complete snapshot under `specs/<id>/vNNNN.yaml`;
 - `meta.yaml` records the current version and scope.
 
-Requirements are therefore spec items with `kind: requirement`. A later phase can add more structured requirement operations without changing the identity of specs. P5's default stage plan also uses the kinds `design`, `framework`, `implementation`, and `verification`; a stage gate accepts any spec of the configured kind whose scope belongs to the delivery.
+Requirements are spec items with `kind: requirement`. Product requirements, system analysis, and test analysis are all ordinary specs under the same versioning and change rules. Stage plans declare which spec kinds each stage requires; see [Stage Workflow](stage-workflow.md).
 
-Specs are not created with a standalone command. A spec is created by archiving a change whose target has `action: add`, and it changes through `action: update` targets. Commands:
+Specs are not created with a standalone command. A spec is created by merging a change whose target has `action: add`, and it changes through `action: update` targets. Commands:
 
 ```bash
 umbraloom spec list
 umbraloom spec list --kind requirement
 umbraloom spec list --project backend
-umbraloom spec list --delivery order-refunds
 umbraloom spec show req-refunds
 umbraloom spec show req-refunds --version 1
 ```
 
-`spec show` prints the version's source change ID, which is the direct provenance link.
-
 ## Changes
 
-A change proposal belongs to one delivery. Its targets can cover delivery-scoped specs and specs of any project in that delivery. The status machine is:
+A change belongs to one delivery and moves through:
 
 ```text
-proposed → approved → applied → verified → archived
+proposed → applied → verified → merged
 ```
 
-- `proposed`: the change file has been recorded; implementation has not started.
-- `approved`: an approver recorded the approval and a content hash.
-- `applied`: implementation is reported as done.
-- `verified`: verification is reported as done.
-- `archived`: all spec targets have been merged into current specs.
+- `proposed`: the host or user created a change proposal.
+- `applied`: the user accepted the proposal and implementation started.
+- `verified`: the implementation was checked. Verification is normally followed immediately by merging.
+- `merged`: the spec targets were applied to the current specs. `merged` is the terminal state.
 
-Use:
+There is no separate approval step. The user controls when a proposal moves to `applied`; the host agent then carries out implementation with its own tools. The Core records timestamps, events, and traces for every transition.
+
+Commands:
 
 ```bash
 umbraloom change list
-umbraloom change list --delivery order-refunds
-umbraloom change show <change-id>
-umbraloom change approve <change-id> --by alice
-umbraloom change apply <change-id>
-umbraloom change verify <change-id>
-umbraloom change archive <change-id>
+umbraloom change show add-refund-days
+umbraloom change create --file change.yaml
+umbraloom change apply add-refund-days
+umbraloom change revise add-refund-days --file revision.yaml
+umbraloom change verify add-refund-days
 ```
 
-`change create` takes a YAML change file. `--delivery` is optional: without it, the selected delivery for the current Core/project context is used. P4 host adapters expose these operations as native host commands, and P5 adds stage commands; see [Host Adapters and Semantic Skills](hosts-and-skills.md).
+`change verify` marks an applied change as verified and then merges its targets into current specs in the same operation. A successful verification therefore ends with status `merged` and emits both `change.verified` and `change.merged`. If merging fails because an update target's `baseVersion` is stale, the change remains `verified`, the specs are untouched, and verification can be retried after the change is updated.
 
-### Change file
+A change can cover shared delivery specs and specs of multiple projects. Update targets include `baseVersion` and are checked when the change is created and again when it is merged. Add and update IDs must be unique. A change target or task cannot reference a project outside its delivery.
 
 ```yaml
-title: Add refund specs
-description: Initial refund specification set.
+title: Add refund days
+description: Customers should have 30 days to request a refund.
 targets:
   - action: add
     specId: req-refunds
@@ -138,50 +144,69 @@ targets:
     scope:
       type: delivery
       deliveryId: order-refunds
-    content: Customers can request a refund.
-  - action: add
-    specId: backend-contract
-    title: Backend refund contract
-    scope:
-      type: project
-      projectId: backend
-    content: Backend contract.
-tasks:
-  - id: task-backend
-    title: Implement refund API
-    projectId: backend
-    specIds:
-      - backend-contract
-    evidence:
-      - test:pnpm test
+    content: Customers can request a refund within 30 days.
+  - action: update
+    specId: req-refund-window
+    baseVersion: 1
+    content: Refund window is 30 calendar days.
 ```
 
-- `action: add` needs `specId`, `title`, `kind`, `scope`, and `content`.
-- `action: update` needs `specId`, `baseVersion`, and `content`. The new content replaces the old content for that spec; `baseVersion` prevents silently overwriting a newer version.
-- `kind` defaults to `requirement`.
-- Task fields `projectId`, `status`, `specIds`, and `evidence` have defaults. P2 stores and displays tasks and evidence references as kernel data; dedicated task-update commands are deferred to the execution/stage phases.
-- Targets must be unique and must stay inside the delivery's projects. Updates must match the current spec version at creation and again at archive time.
+### Living task plans and revisions
 
-### Approval hash
+A change's `tasks` are its implementation plan. Each task has `projectId`, `status` (`todo`, `doing`, `done`), `specIds`, and `evidence`. These tasks are stored with the change and displayed by `change show`. They are separate from project onboarding `task` records; onboarding tasks cover missing project specifications, while change tasks cover implementation of an active change.
 
-`change approve` stores:
+The plan is a living checklist, not a frozen contract. A host can create or refine it after `change apply` from the change's target specs and the current stage specs. The host reads the specs, uses its own reasoning to split work, references spec IDs on each task, and records the result through `change revise`.
+
+`change revise` accepts a YAML file with any subset of `title`, `description`, `targets`, or `tasks`. Targets and tasks are replaced as complete lists; omitted fields stay unchanged. A revision is allowed while the change is `proposed`, `applied`, or `verified`, and is rejected after merge. The Core records each revision as a `change.revised` event. It does not introduce a new lifecycle state and does not require re-applying the change.
 
 ```yaml
-approval:
-  contentHash: <sha-256>
-  approvedAt: '...'
-  approvedBy: alice
+tasks:
+  - id: refund-window
+    title: Implement the 30-day refund window
+    projectId: backend
+    status: doing
+    specIds:
+      - req-refunds
+      - system-refunds
+    evidence:
+      - test:refund-window
+  - id: refund-screen
+    title: Update the refund screen
+    projectId: frontend
+    status: todo
+    specIds:
+      - req-refunds
+    evidence: []
 ```
 
-The hash covers `deliveryId`, `title`, `description`, and the normalized spec targets. It excludes tasks, status, timestamps, and the approval record itself. Any later edit to the normative proposal content causes `apply`, `verify`, or `archive` to fail with an approval mismatch. Re-run `change approve` after reviewing the edited content.
+Plan completeness is diagnostic, not a hard gate. `change show` and the MCP context report:
 
-Events recorded for a change are visible in `change show`, and trace links from the archived change are displayed there as well.
+- target specs that are not referenced by any task;
+- tasks that are still `todo` or `doing`;
+- total and completed task counts.
+
+`change verify` prints these warnings but still verifies and merges the current targets. A user can accept an incomplete plan, revise it first, or create a new change later. The Core still enforces structural correctness: target scope, duplicate IDs, `baseVersion` validation, and merge conflicts. This follows the live-artifact model used by [OpenSpec](https://github.com/Fission-AI/OpenSpec/blob/main/docs/editing-changes.md): the plan can change while work is in progress, and after the change is merged, follow-up work belongs in a new change.
+
+## Project onboarding tasks
+
+Adding a project to an active delivery creates project-scoped onboarding tasks for required specs in the stages already reached. Tasks live under `tasks/<task-id>/task.yaml` and are managed with:
+
+```bash
+umbraloom task list
+umbraloom task list --status open
+umbraloom task show <task-id>
+umbraloom task complete <task-id>
+umbraloom task cancel <task-id>
+```
+
+The host agent uses the Core sources and specs to create proposals for those tasks; it does not apply them automatically. See [Project Onboarding and Delivery Archive](project-onboarding.md).
 
 ## Events, traces, and knowledge
 
 - `events/event-log.jsonl` is an append-only log. Events carry an ID, type, time, optional actor/delivery/change IDs, and a payload. The engine exposes filtering by delivery, change, and type.
-- `traces/links.jsonl` is an append-only link log. Archiving adds `change → spec` (`changes`), `change → delivery` (`belongs-to`), and `spec → project/delivery` (`scoped-to`) links.
-- `knowledge/<entry-id>.yaml` stores candidate/confirmed/superseded entries with source event IDs. The engine exposes add/get/list with status and delivery filters. A dedicated knowledge CLI is deferred.
+- `change.revised` events record changes to a change's title, targets, or task plan while it is still active.
+- `traces/links.jsonl` is an append-only link log. Merging adds `change → spec` (`changes`), `change → delivery` (`belongs-to`), and `spec → project/delivery` (`scoped-to`) links. Sources also add `source → project/delivery` links.
+- `knowledge/<entry-id>.yaml` stores candidate, confirmed, and superseded entries with source event IDs. The engine exposes add/get/list with status and delivery filters. A dedicated knowledge CLI is deferred.
 
 These records are queryable through the engine API. `change show` also prints the event timeline and outgoing trace links for a change.
 
@@ -209,25 +234,19 @@ Behavior:
 - `delivery use <id>` selects an active delivery that includes the current project, or any active delivery when at the Core root.
 - A newly created delivery is selected when it includes the current project (or at the Core root).
 - Selecting a delivery does not change other projects' selections.
-- If a selected delivery is archived, is missing, or no longer includes the project, the stale selection is cleared when it is next resolved.
+- If a selected delivery is archived, is missing, or no longer includes the project, the stale selection is cleared when resolved.
 - Archiving a delivery clears all local selections that point to it.
 
-The changes and specs of a selection are visible with:
-
-```bash
-umbraloom status
-```
-
-`status` prints the current Core, project, selected delivery, project membership, current stage, spec count, and change counts by status.
+`status` prints the current Core, project, selected delivery, project membership, stage, spec count, change counts by status, source count, and open task count.
 
 ## Locks and failure behavior
 
 - Change operations for an existing change use a delivery-level lock.
-- Stage transitions (`stage next` and `stage reopen`) use the same delivery-level lock, so a gate cannot race an archive.
-- Change creation also uses a short lock around unique change ID allocation.
-- Archiving checks all targets again under a spec lock before writing new spec versions.
+- Stage transitions use the same delivery-level lock, so a gate cannot race a change merge.
+- Verification merges targets under a spec lock; target validation runs again before version writes.
+- Change creation uses a short lock around unique change ID allocation.
 - Events and traces append under their own locks.
-- If an update target's `baseVersion` is stale at archive time, the archive fails with `SPEC_VERSION_CONFLICT` and leaves the change in `verified` status.
-- Approval hash failures leave the change in its current status.
+- If an update target's `baseVersion` is stale at merge time, the merge fails with `SPEC_VERSION_CONFLICT`, specs are untouched, and the change remains `verified`.
+- Task and source writes use their own record locks.
 
-See [ADR 0005](adr/0005-delivery-change-and-selection.md) for the storage and state-machine decisions, and [Stage Workflow](stage-workflow.md) for P5's stage layers.
+See [ADR 0005](adr/0005-delivery-change-and-selection.md), [ADR 0008](adr/0008-stage-workflow.md), [ADR 0009](adr/0009-sources-projects-and-mcp.md), [ADR 0010](adr/0010-live-plan-revisions.md), and [Stage Workflow](stage-workflow.md).

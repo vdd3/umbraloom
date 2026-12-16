@@ -27,9 +27,9 @@ export class ProjectCommand implements CliCommand {
     project
       .command('add [path]')
       .description('Attach a project to a Core.')
-      .option('--core <core>', 'Core ID or name')
-      .option('--name <name>', 'Project name')
-      .option('--id <id>', 'Project ID')
+      .option('-c, --core <core>', 'Core ID or name')
+      .option('-n, --name <name>', 'Project name')
+      .option('-i, --id <id>', 'Project ID')
       .action(async (path: string | undefined, options: AddOptions) => {
         const projectPath = resolve(context.cwd, path ?? '.');
         const attachment = await context.runtime.projectRegistry.attachProject({
@@ -58,7 +58,7 @@ export class ProjectCommand implements CliCommand {
     project
       .command('list')
       .description('List projects in a Core')
-      .option('--core <core>', 'Core ID or name')
+      .option('-c, --core <core>', 'Core ID or name')
       .action(async (options: ListOptions) => {
         const result = await context.runtime.projectRegistry.listProjects({
           projectPath: context.cwd,

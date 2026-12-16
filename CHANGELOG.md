@@ -36,6 +36,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Explicit stage advancement, re-entry from completed stages with downstream reset, stage state persistence, and `stage.completed` / `stage.reopened` events.
 - CLI commands `stage list/show/next/reopen`, stage status in `status`, and host commands `stage`, `advance`, and `reopen`.
 - Published `@umbraloom/engine`, `@umbraloom/hosts`, `@umbraloom/cli`, and `@umbraloom/test-kit` 0.1.0 to npm, with npm installation documentation.
+- P6 source links, access hints, metadata, and immutable text snapshots with Core, delivery, and project scopes.
+- Local source import and polling watch, plus CLI commands `source add/capture/import/watch/list/show`.
+- Project addition at any stage with generated onboarding tasks and `task list/show/complete/cancel` commands.
+- Delivery archive as the completed-requirement boundary, requiring all stages done, all changes merged, and no open tasks.
+- Typed stage specs with `specKinds` and `specKindMode`, including the `system-analysis` stage and test-analysis/test-case verification.
+- Minimal read-only MCP server via `umbraloom mcp`, exposing delivery context, spec summaries and content, sources, open changes with their task plans/diagnostics, and open tasks.
+- Live spec-referenced Change task plans: `change revise` updates title, targets, or tasks before merge; `change show`, MCP context, and `change verify` report plan diagnostics as non-blocking warnings.
+- Host `revise` command for user feedback during implementation, plus updated `apply` and `verify` prompts.
+- Short CLI options for common inputs, including `init -p/-t`, `-f` files, `-d` deliveries, `-p` projects, `-c` cores, and `-i` IDs.
+- Host `verify` prompts now check for test analysis or test cases, and host `archive` targets the completed delivery instead of a change.
+
+### Changed
+
+- Change lifecycle is now `proposed → applied → verified → merged`; approval and per-change archive were removed, and `change verify` merges spec targets as part of verification.
+- Stage workflow schema v2 stores `specKinds` arrays and `specKindMode`; stage gates count non-merged changes as open.
+- Delivery archive is now the only archive operation; completed deliveries remain in the Core as read-only requirements.
+- Removed CLI commands `change approve` and `change archive`; host command surfaces are reduced accordingly.
 
 ### Fixed
 

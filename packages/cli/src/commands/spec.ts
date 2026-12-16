@@ -28,9 +28,9 @@ export class SpecCommand implements CliCommand {
     spec
       .command('list')
       .description('List current specifications in the current Core.')
-      .option('--kind <kind>', 'Filter by spec kind')
-      .option('--project <id>', 'Filter by project scope')
-      .option('--delivery <id>', 'Filter by delivery membership')
+      .option('-k, --kind <kind>', 'Filter by spec kind')
+      .option('-p, --project <id>', 'Filter by project scope')
+      .option('-d, --delivery <id>', 'Filter by delivery membership')
       .action(async (options: ListOptions) => {
         const scope = await resolveCwdScope(context);
         let specs = await context.runtime.specs.list(scope.core);
@@ -67,7 +67,7 @@ export class SpecCommand implements CliCommand {
     spec
       .command('show <specId>')
       .description('Show a specification and a selected version.')
-      .option('--version <version>', 'Spec version number')
+      .option('-v, --version <version>', 'Spec version number')
       .action(async (specId: string, options: ShowOptions) => {
         const scope = await resolveCwdScope(context);
         const version = options.version === undefined ? undefined : parseVersion(options.version);

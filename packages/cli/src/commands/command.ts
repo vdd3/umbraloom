@@ -8,6 +8,7 @@ import type { Clock, IdGenerator, UmbraloomRuntime } from '@umbraloom/engine';
 import type { HostIntegrationService } from '@umbraloom/hosts';
 
 export interface CommandContext {
+  readonly version: string;
   readonly clock: Clock;
   readonly ids: IdGenerator;
   readonly cwd: string;

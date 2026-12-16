@@ -64,6 +64,11 @@ export type {
 } from './knowledge/knowledge-schema';
 export { DeliveryRegistry } from './delivery/delivery-registry';
 export type { DeliveryRegistryOptions, ListDeliveriesFilter } from './delivery/delivery-registry';
+export { DeliveryLifecycleService } from './delivery/delivery-lifecycle-service';
+export type {
+  AddProjectResult,
+  DeliveryLifecycleServiceOptions,
+} from './delivery/delivery-lifecycle-service';
 export { deliveryPath, deliverySchema, deliveryStatusSchema } from './delivery/delivery-schema';
 export type { CreateDeliveryInput, Delivery, DeliveryStatus } from './delivery/delivery-schema';
 export { SpecStore } from './spec/spec-store';
@@ -86,25 +91,27 @@ export type {
 } from './spec/spec-schema';
 export { ChangeService } from './change/change-service';
 export type { ChangeServiceOptions, ListChangesFilter } from './change/change-service';
+export { diagnoseChangePlan } from './change/change-diagnostics';
+export type { ChangePlanDiagnostics } from './change/change-diagnostics';
 export {
   addSpecTargetSchema,
-  changeApprovalSchema,
-  changeContentHash,
   changeDraftSchema,
   changePath,
+  changeRevisionSchema,
   changeSchema,
   changeStatusSchema,
   changeTargetSchema,
   changeTaskSchema,
   changeTaskStatusSchema,
   parseChangeDraft,
+  parseChangeRevision,
   updateSpecTargetSchema,
 } from './change/change-schema';
 export type {
   AddSpecTarget,
   Change,
-  ChangeApproval,
   ChangeDraft,
+  ChangeRevision,
   ChangeStatus,
   ChangeTarget,
   ChangeTask,
@@ -116,6 +123,7 @@ export {
   DEFAULT_STAGE_PLAN,
   defaultStageWorkflow,
   stageDefinitionSchema,
+  stageSpecKindModeSchema,
   stageStatusSchema,
   stageWorkflowPath,
   stageWorkflowSchema,
@@ -123,6 +131,7 @@ export {
 } from './stage/stage-schema';
 export type {
   StageDefinition,
+  StageSpecKindMode,
   StageStatus,
   StageWorkflow,
   StageWorkflowStage,
@@ -134,6 +143,32 @@ export type {
   StageReopenResult,
   StageWorkflowServiceOptions,
 } from './stage/stage-workflow-service';
+export { SourceService, sourceContentHash } from './source/source-service';
+export type { ListSourcesFilter, SourceServiceOptions } from './source/source-service';
+export { SourceImportService } from './source/source-import-service';
+export type {
+  ImportSourcesInput,
+  ImportSourcesResult,
+  ImportedSource,
+} from './source/source-import-service';
+export {
+  sourcePath,
+  sourceSchema,
+  sourceScopeSchema,
+  sourceSnapshotPath,
+  sourceSnapshotSchema,
+} from './source/source-schema';
+export type {
+  CaptureSourceInput,
+  CreateSourceInput,
+  Source,
+  SourceScope,
+  SourceSnapshot,
+} from './source/source-schema';
+export { TaskService } from './task/task-service';
+export type { ListTasksFilter, TaskServiceOptions } from './task/task-service';
+export { taskPath, taskSchema, taskStatusSchema } from './task/task-schema';
+export type { CreateTaskInput, Task, TaskStatus } from './task/task-schema';
 export { FileLocalContextStore } from './context/local-context-store';
 export type { LocalContextStore } from './context/local-context-store';
 export { DeliverySelectionService } from './context/delivery-selection';

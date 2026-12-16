@@ -8,7 +8,9 @@ import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import {
   EngineError,
+  diagnoseChangePlan,
   parseChangeDraft,
+  parseChangeRevision,
   type Change,
   type ChangeTarget,
   type TraceEntity,
@@ -26,13 +28,13 @@ interface ListOptions {
   delivery?: string;
 }
 
-interface ApproveOptions {
-  by: string;
+interface ReviseOptions {
+  file: string;
 }
 
 export class ChangeCommand implements CliCommand {
   readonly name = 'change';
-  readonly description = 'Manage change proposals.';
+  readonly description = 'Manage change proposals and implementation plans.';
 
   attach(program: Command, context: CommandContext): void {
     const change = program.command(this.name).description(this.description);
@@ -40,9 +42,9 @@ export class ChangeCommand implements CliCommand {
     change
       .command('create')
       .description('Create a proposed change from a YAML change file.')
-      .requiredOption('--file <path>', 'YAML change file')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
-      .option('--id <id>', 'Change ID')
+      .requiredOption('-f, --file <path>', 'YAML change file')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-i, --id <id>', 'Change ID')
       .action(async (options: CreateOptions) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -72,7 +74,7 @@ export class ChangeCommand implements CliCommand {
     change
       .command('list')
       .description('List changes.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (options: ListOptions) => {
         const scope = await resolveCwdScope(context);
         const selected = await context.runtime.deliverySelection.current(
@@ -98,7 +100,7 @@ export class ChangeCommand implements CliCommand {
 
     change
       .command('show <changeId>')
-      .description('Show a change and its specification targets.')
+      .description('Show a change, its specification targets, and its task plan.')
       .action(async (changeId: string) => {
         const scope = await resolveCwdScope(context);
         const item = await context.runtime.changes.get(scope.core, changeId);
@@ -116,18 +118,8 @@ export class ChangeCommand implements CliCommand {
       });
 
     change
-      .command('approve <changeId>')
-      .description('Approve the current content of a change.')
-      .option('--by <name>', 'Approver label', 'local')
-      .action(async (changeId: string, options: ApproveOptions) => {
-        const scope = await resolveCwdScope(context);
-        const approved = await context.runtime.changes.approve(scope.core, changeId, options.by);
-        console.log(`Approved change "${approved.id}" (${approved.title}).`);
-      });
-
-    change
       .command('apply <changeId>')
-      .description('Mark an approved change as applied.')
+      .description('Mark a proposed change as applied and ready for implementation.')
       .action(async (changeId: string) => {
         const scope = await resolveCwdScope(context);
         const applied = await context.runtime.changes.apply(scope.core, changeId);
@@ -135,21 +127,35 @@ export class ChangeCommand implements CliCommand {
       });
 
     change
-      .command('verify <changeId>')
-      .description('Mark an applied change as verified.')
-      .action(async (changeId: string) => {
+      .command('revise <changeId>')
+      .description('Revise the title, targets, or task plan of a non-merged change.')
+      .requiredOption('-f, --file <path>', 'YAML revision file')
+      .action(async (changeId: string, options: ReviseOptions) => {
         const scope = await resolveCwdScope(context);
-        const verified = await context.runtime.changes.verify(scope.core, changeId);
-        console.log(`Verified change "${verified.id}" (${verified.status}).`);
+        const filePath = resolve(context.cwd, options.file);
+        let content: string;
+        try {
+          content = await readFile(filePath, 'utf8');
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            throw new EngineError('INVALID_INPUT', `Revision file "${filePath}" was not found.`);
+          }
+          throw error;
+        }
+        const revision = parseChangeRevision(content, `Revision file at ${filePath}`);
+        const revised = await context.runtime.changes.revise(scope.core, changeId, revision);
+        console.log(`Revised change "${revised.id}" (${revised.status}).`);
+        printPlanWarnings(revised);
       });
 
     change
-      .command('archive <changeId>')
-      .description('Archive a verified change and merge its spec deltas.')
+      .command('verify <changeId>')
+      .description('Verify an applied change and merge its targets into the current specs.')
       .action(async (changeId: string) => {
         const scope = await resolveCwdScope(context);
-        const archived = await context.runtime.changes.archive(scope.core, changeId);
-        console.log(`Archived change "${archived.id}" (${archived.status}).`);
+        const verified = await context.runtime.changes.verify(scope.core, changeId);
+        console.log(`Verified and merged change "${verified.id}" (${verified.status}).`);
+        printPlanWarnings(verified);
       });
   }
 }
@@ -163,14 +169,6 @@ function printChange(change: Change): void {
     console.log(`Description: ${change.description}`);
   }
 
-  if (change.approval) {
-    console.log(
-      `Approval: ${change.approval.approvedBy} at ${change.approval.approvedAt} (hash ${change.approval.contentHash})`,
-    );
-  } else {
-    console.log('Approval: none');
-  }
-
   console.log('Targets:');
   for (const target of change.targets) {
     console.log(`  ${formatTarget(target)}`);
@@ -182,11 +180,13 @@ function printChange(change: Change): void {
   } else {
     for (const task of change.tasks) {
       const project = task.projectId ? `; project ${task.projectId}` : '';
+      const specs = task.specIds.length > 0 ? `; specs ${task.specIds.join(', ')}` : '';
       console.log(
-        `  ${task.id} [${task.status}] ${task.title}${project}${task.evidence.length > 0 ? `; evidence ${task.evidence.join(', ')}` : ''}`,
+        `  ${task.id} [${task.status}] ${task.title}${project}${specs}${task.evidence.length > 0 ? `; evidence ${task.evidence.join(', ')}` : ''}`,
       );
     }
   }
+  printPlanWarnings(change);
 
   console.log(`Created: ${change.createdAt}`);
   console.log(`Updated: ${change.updatedAt}`);
@@ -196,8 +196,19 @@ function printChange(change: Change): void {
   if (change.verifiedAt) {
     console.log(`Verified: ${change.verifiedAt}`);
   }
-  if (change.archivedAt) {
-    console.log(`Archived: ${change.archivedAt}`);
+  if (change.mergedAt) {
+    console.log(`Merged: ${change.mergedAt}`);
+  }
+}
+
+function printPlanWarnings(change: Change): void {
+  const diagnostics = diagnoseChangePlan(change);
+  if (diagnostics.warnings.length === 0) {
+    return;
+  }
+  console.log('Plan warnings (non-blocking):');
+  for (const warning of diagnostics.warnings) {
+    console.log(`  ${warning}`);
   }
 }
 

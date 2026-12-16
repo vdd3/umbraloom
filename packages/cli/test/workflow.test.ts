@@ -50,7 +50,7 @@ describe('CLI workflow without Git', () => {
     const project = join(temp.path, 'project-a');
     await mkdir(project);
 
-    await runCli(['init', '--mode', 'personal', '--name', 'Personal'], home, project);
+    await runCli(['init', '-p'], home, project);
 
     expect(await readFile(join(home, 'cores', 'personal', 'core.yaml'), 'utf8')).toContain(
       'type: personal',
@@ -73,11 +73,7 @@ describe('CLI workflow without Git', () => {
     const project = join(temp.path, 'service');
     await mkdir(project);
 
-    await runCli(
-      ['init', '--mode', 'team', '--name', 'Acme', '--location', shared],
-      homeA,
-      temp.path,
-    );
+    await runCli(['init', '-t', '-n', 'Acme', '-l', shared], homeA, temp.path);
 
     expect(await readFile(join(shared, 'core.yaml'), 'utf8')).toContain('id: acme');
 

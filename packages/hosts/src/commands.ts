@@ -11,12 +11,12 @@ export interface HostCommandDefinition {
 }
 
 const PROJECT_GUIDANCE =
-  'This project is managed by Umbraloom. Use the `umbraloom` CLI; the Core is the source of truth and must not be edited directly. If relevant semantic skills are available in this host, read and follow them before acting. Respect the lifecycle and approval gates in these instructions. Stage progression and re-entry are explicit user actions; do not advance or reopen a stage unless the user asks.';
+  'This project is managed by Umbraloom. Use the `umbraloom` CLI and its MCP interface; the Core is the source of truth and must not be edited directly. If relevant semantic skills are available in this host, read and follow them before acting. Use the host agent’s own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. Respect verification and stage gates; there is no approval step. Plans are living checklists: revise tasks and specification targets when the user gives feedback, and do not treat plan completeness as a hard gate. Stage progression and re-entry are explicit user actions; do not advance or reopen a stage unless the user asks.';
 
 export const HOST_COMMANDS: readonly HostCommandDefinition[] = [
   {
     id: 'status',
-    description: 'Inspect the current Umbraloom Core, delivery, stage, specs, and changes.',
+    description: 'Inspect the current Umbraloom Core, delivery, stage, specs, sources, and tasks.',
     argumentHint: null,
     instructions: `${PROJECT_GUIDANCE}
 
@@ -27,8 +27,12 @@ Run:
 - \`umbraloom stage list\`
 - \`umbraloom spec list\`
 - \`umbraloom change list\`
+- \`umbraloom source list\`
+- \`umbraloom task list\`
 
-Summarize the Core, project, selected delivery, current stage, specs, and changes. State clearly if no delivery is selected. Do not modify any records.`,
+For active changes, run \`umbraloom change show <change-id>\` to inspect the task plan and its non-blocking warnings.
+
+Summarize the Core, project, selected delivery, current stage, specs, sources, changes, and open tasks. State clearly if no delivery is selected. Do not modify any records.`,
   },
   {
     id: 'propose',
@@ -38,67 +42,72 @@ Summarize the Core, project, selected delivery, current stage, specs, and change
 
 Draft a new change proposal for the selected delivery.
 
-1. If no delivery is selected, stop and ask the user to select one. Read the current context with \`umbraloom status\`, \`umbraloom stage list\`, and \`umbraloom spec list\`; open the current stage gate with \`umbraloom stage show\`, then open relevant specs with \`umbraloom spec show <spec-id>\`.
-2. Use the current stage's \`specKind\` for new stage specs. If the user is deliberately supplementing another stage, target that stage's \`specKind\`; do not move or reopen the stage workflow automatically.
-3. Turn the user's request into a change file that follows the Change file format in the Umbraloom documentation. Use complete replacement content for \`update\` targets and include \`baseVersion\`.
-4. Save the draft as \`.umbraloom/drafts/<name>.yaml\` in the project.
-5. Create it with \`umbraloom change create --file <path>\`.
-6. Report the new change ID and summarize its targets. Do not approve, apply, verify, or archive it.`,
-  },
-  {
-    id: 'approve',
-    description: "Review a proposed change and record the user's approval.",
-    argumentHint: '[change-id]',
-    instructions: `${PROJECT_GUIDANCE}
-
-Review and approve a proposed change.
-
-1. Identify the change. If the user did not provide a change ID, run \`umbraloom change list\` and ask which proposed change to approve.
-2. Show the change with \`umbraloom change show <change-id>\` and summarize its normative targets.
-3. Request explicit user confirmation before approving. Do not treat this command invocation alone as approval.
-4. After confirmation, run \`umbraloom change approve <change-id>\`; pass \`--by <approver>\` when the user supplied an approver name.
-5. Report the approved change status.`,
+1. If no delivery is selected, stop and ask the user to select one. Read the current context with \`umbraloom status\`, \`umbraloom stage list\`, \`umbraloom source list\`, and \`umbraloom spec list\`; open the current stage gate with \`umbraloom stage show\`, then open relevant specs with \`umbraloom spec show <spec-id>\`.
+2. Use the current stage's required \`specKinds\` and \`specKindMode\` for new stage specs. If the user is deliberately supplementing another stage, target that stage's spec kinds; do not move or reopen the stage workflow automatically.
+3. Use the host's existing tools, MCP servers, CLI commands, and skills to inspect linked sources when needed. Do not invent source content that the host could not retrieve.
+4. Turn the user's request into a change file that follows the Change file format in the Umbraloom documentation. Use complete replacement content for \`update\` targets and include \`baseVersion\`. Include an initial task plan when the implementation is clear; each task should reference the spec IDs it implements. The plan can be revised later.
+5. Save the draft as \`.umbraloom/drafts/<name>.yaml\` in the project.
+6. Create it with \`umbraloom change create --file <path>\`.
+7. Report the new change ID and summarize its targets and plan. Do not apply or verify it.`,
   },
   {
     id: 'apply',
-    description: 'Apply an approved change and record it as applied.',
+    description: 'Start implementation for a proposed change and record it as applied.',
     argumentHint: '[change-id]',
     instructions: `${PROJECT_GUIDANCE}
 
-Apply an approved change.
+Start implementation for a proposed change.
 
-1. Identify the approved change. If the user did not provide a change ID, run \`umbraloom change list\` and ask which approved change to apply.
-2. Inspect it with \`umbraloom change show <change-id>\`. Stop if its status is not \`approved\`.
-3. Carry out the implementation work described by its targets and tasks, following project conventions and any stage instructions available in this project.
-4. When the implementation work is complete, run \`umbraloom change apply <change-id>\`.
-5. Report what changed and the new status. Do not verify or archive the change.`,
+1. Identify the proposed change. If the user did not provide a change ID, run \`umbraloom change list\` and ask which proposed change to apply.
+2. Inspect it with \`umbraloom change show <change-id>\`. Stop if its status is not \`proposed\`.
+3. Run \`umbraloom change apply <change-id>\` to accept the proposal and mark it applied.
+4. After applying, derive or refine the implementation task plan from the change's target specs and the current stage specs. Each task should reference the spec IDs it implements. Save a revision file and run \`umbraloom change revise <change-id> --file <path>\` when the plan is created or changed. Plan completeness is advisory; do not block work on full target coverage.
+5. Carry out the implementation described by its targets and tasks using the host's own tools and skills, following project conventions and the current stage instructions. Build the framework and interfaces first when working in the framework stage; fill content in the fill stage.
+6. Report what changed and the applied status. Do not run verification or merge the change automatically.`,
+  },
+  {
+    id: 'revise',
+    description: 'Revise an active change plan or specification targets from user feedback.',
+    argumentHint: '[feedback]',
+    instructions: `${PROJECT_GUIDANCE}
+
+Revise an active change from user feedback.
+
+1. Identify the active (non-merged) change. If the user did not provide a change ID, run \`umbraloom change list\` and ask which change to revise. If the feedback concerns a merged change, use the normal proposal flow to create a new change instead.
+2. Read the current plan with \`umbraloom change show <change-id>\` and the relevant specifications with \`umbraloom spec show <spec-id>\`. Treat plan warnings as feedback, not as a hard gate.
+3. If the goal or scope fundamentally changed, propose a new change. For the same work with a better plan, revise the existing change.
+4. Prepare a revision file with only the fields that change: \`title\`, \`description\`, \`targets\`, or \`tasks\`. Targets and tasks are replaced as complete lists. Each task should reference the spec IDs it implements. Keep existing task status and evidence unless the revision changes them.
+5. Summarize the concrete revision and ask the user to confirm it. Then save the revision as \`.umbraloom/drafts/<name>.revise.yaml\` and run \`umbraloom change revise <change-id> --file <path>\`.
+6. If implementation has already started, continue or adjust only the work affected by the revision. Do not verify or merge automatically.`,
   },
   {
     id: 'verify',
-    description: 'Verify an applied change and record the result.',
+    description: 'Verify an applied change and merge its targets into the current specs.',
     argumentHint: '[change-id]',
     instructions: `${PROJECT_GUIDANCE}
 
 Verify an applied change.
 
 1. Identify the applied change. If the user did not provide a change ID, run \`umbraloom change list\` and ask which applied change to verify.
-2. Inspect it with \`umbraloom change show <change-id>\`. Stop if its status is not \`applied\`.
-3. Check the relevant verification evidence and run the project's verification commands when safe.
-4. When verification passes, run \`umbraloom change verify <change-id>\`.
-5. Report the verification result and the new status. Do not archive the change.`,
+2. Inspect it with \`umbraloom change show <change-id>\`. Stop if its status is not \`applied\`. Report any plan warnings (missing task coverage or unfinished tasks); they are advisory and do not block verification. If the warnings are material, ask whether the user wants to revise before verifying.
+3. Check the Core for test analysis or test cases for this delivery using \`umbraloom spec list --kind test-analysis --delivery <delivery-id>\` and \`umbraloom spec list --kind test-case --delivery <delivery-id>\`. If neither exists, stop and generate a test-analysis proposal from the requirements or system-analysis specs using the host's tools; the user must apply that proposal before verification can proceed.
+4. Run the project's verification commands and checks when safe, following the test analysis or cases. Use the host's own toolchain.
+5. When verification passes, run \`umbraloom change verify <change-id>\`. This marks the change verified and merges its targets into the current specs. If the merge fails, report the blocker and stop.
+6. Report the merged status. Do not archive the delivery automatically.`,
   },
   {
     id: 'archive',
-    description: 'Archive a verified change and merge its spec targets into the current specs.',
-    argumentHint: '[change-id]',
+    description:
+      'Archive a completed delivery and preserve it as a completed requirement in the Core.',
+    argumentHint: '[delivery-id]',
     instructions: `${PROJECT_GUIDANCE}
 
-Archive a verified change.
+Archive a completed delivery.
 
-1. Identify the verified change. If the user did not provide a change ID, run \`umbraloom change list\` and ask which verified change to archive.
-2. Inspect it with \`umbraloom change show <change-id>\`. Stop if its status is not \`verified\`.
-3. Run \`umbraloom change archive <change-id>\` to merge its targets into versioned specs.
-4. Report the archived change and the resulting spec versions.`,
+1. Identify the delivery. If the user did not provide a delivery ID, run \`umbraloom delivery list\` and ask which completed delivery to archive.
+2. Inspect it with \`umbraloom status\`, \`umbraloom stage list\`, \`umbraloom change list\`, and \`umbraloom task list\`. Explain that archiving requires every stage to be done, every change to be merged, and no open tasks. Ask for explicit confirmation.
+3. After confirmation, run \`umbraloom delivery archive <delivery-id>\`.
+4. Report the archived delivery and the preserved Core records. Do not delete Core data.`,
   },
   {
     id: 'stage',
@@ -112,7 +121,7 @@ Run:
 - \`umbraloom stage list\`
 - \`umbraloom stage show\` (or \`umbraloom stage show <stage-id>\` for a specific stage)
 
-Summarize the current stage, completed stages, and gate readiness. Explain any blockers: missing stage specs, open changes, or earlier stages that are not done. Do not advance or reopen a stage.`,
+Summarize the current stage, completed stages, required spec kinds, and gate readiness. Explain any blockers: missing stage specs, open changes, or earlier stages that are not done. Do not advance or reopen a stage.`,
   },
   {
     id: 'advance',

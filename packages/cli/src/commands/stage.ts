@@ -22,7 +22,7 @@ export class StageCommand implements CliCommand {
     stage
       .command('list')
       .description('List the delivery stage workflow and current stage.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -33,7 +33,7 @@ export class StageCommand implements CliCommand {
     stage
       .command('show [stageId]')
       .description('Show a stage and its gate readiness. Defaults to the current stage.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (stageId: string | undefined, options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -58,7 +58,7 @@ export class StageCommand implements CliCommand {
     stage
       .command('next')
       .description('Complete the current stage if its gate is ready and advance.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -75,7 +75,7 @@ export class StageCommand implements CliCommand {
     stage
       .command('reopen <stageId>')
       .description('Re-enter a stage and reset its later stages.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (stageId: string, options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -104,7 +104,7 @@ function printStageList(workflow: StageWorkflow): void {
   workflow.stages.forEach((stage, index) => {
     const marker = stage.status === 'active' ? '>' : ' ';
     console.log(
-      `${marker} ${index + 1}. ${stage.id}  ${stage.title}  [${stage.status}]  spec kind: ${stage.specKind}`,
+      `${marker} ${index + 1}. ${stage.id}  ${stage.title}  [${stage.status}]  spec kinds: ${stage.specKinds.join(' | ')} (${stage.specKindMode})`,
     );
   });
 }
@@ -121,7 +121,7 @@ function printStage(
     console.log(`Description: ${stage.description}`);
   }
   console.log(`Status: ${stage.status}`);
-  console.log(`Spec kind: ${stage.specKind}`);
+  console.log(`Spec kinds: ${stage.specKinds.join(' | ')} (${stage.specKindMode})`);
   console.log(`Specs: ${gate.specIds.length > 0 ? gate.specIds.join(', ') : '(none)'}`);
   console.log(
     `Open changes: ${gate.openChangeIds.length > 0 ? gate.openChangeIds.join(', ') : '(none)'}`,
@@ -135,8 +135,13 @@ function printStage(
   if (gate.previousStageIdsNotDone.length > 0) {
     console.log(`- Earlier stages are not done: ${gate.previousStageIdsNotDone.join(', ')}`);
   }
-  if (gate.specIds.length === 0) {
-    console.log(`- No spec of kind "${gate.specKind}" exists for this delivery`);
+  if (gate.missingSpecKinds.length > 0) {
+    const kinds = gate.missingSpecKinds.join(', ');
+    console.log(
+      gate.specKindMode === 'all'
+        ? `- Missing specs for kinds: ${kinds}`
+        : `- No spec exists for any required kind: ${kinds}`,
+    );
   }
   if (gate.openChangeIds.length > 0) {
     console.log(`- Open changes: ${gate.openChangeIds.join(', ')}`);

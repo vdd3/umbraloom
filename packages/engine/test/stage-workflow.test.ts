@@ -91,7 +91,7 @@ function deliverySpec(
   };
 }
 
-async function archiveChange(
+async function mergeChange(
   workspace: Workspace,
   deliveryId: string,
   draft: ChangeDraft,
@@ -102,10 +102,8 @@ async function archiveChange(
     draft,
     id,
   });
-  await workspace.runtime.changes.approve(workspace.core, created.id, 'tester');
   await workspace.runtime.changes.apply(workspace.core, created.id);
   await workspace.runtime.changes.verify(workspace.core, created.id);
-  await workspace.runtime.changes.archive(workspace.core, created.id);
   return created.id;
 }
 
@@ -115,10 +113,20 @@ function allStageSpecs(): ChangeDraft {
     description: '',
     targets: [
       deliverySpec('req-refunds', 'Refund requirements', 'requirement', 'Refund requirements.'),
-      deliverySpec('design-refunds', 'Refund design', 'design', 'Refund design.'),
+      deliverySpec(
+        'system-refunds',
+        'Refund system analysis',
+        'system-analysis',
+        'Refund system analysis.',
+      ),
       deliverySpec('framework-refunds', 'Refund framework', 'framework', 'Refund framework.'),
       deliverySpec('fill-refunds', 'Refund fill', 'implementation', 'Refund fill.'),
-      deliverySpec('verify-refunds', 'Refund verification', 'verification', 'Refund verification.'),
+      deliverySpec(
+        'test-refunds',
+        'Refund test analysis',
+        'test-analysis',
+        'Refund test analysis.',
+      ),
     ],
     tasks: [],
   };
@@ -131,12 +139,14 @@ describe('Stage workflow', () => {
     const delivery = await createDelivery(workspace, projectId);
 
     const initial = await workspace.runtime.stages.get(workspace.core, delivery.id);
-    expect(initial.stages.map((stage) => [stage.id, stage.specKind, stage.status])).toEqual([
+    expect(
+      initial.stages.map((stage) => [stage.id, stage.specKinds.join('|'), stage.status]),
+    ).toEqual([
       ['requirements', 'requirement', 'active'],
-      ['design', 'design', 'pending'],
+      ['system-analysis', 'system-analysis', 'pending'],
       ['framework', 'framework', 'pending'],
       ['fill', 'implementation', 'pending'],
-      ['verify', 'verification', 'pending'],
+      ['verify', 'test-analysis|test-case', 'pending'],
     ]);
     expect(await workspace.core.storage.read(stageWorkflowPath(delivery.id))).toBeNull();
 
@@ -151,7 +161,7 @@ describe('Stage workflow', () => {
       openChangeIds: [],
     });
 
-    await archiveChange(workspace, delivery.id, allStageSpecs(), 'add-stage-specs');
+    await mergeChange(workspace, delivery.id, allStageSpecs(), 'add-stage-specs');
 
     const ready = await workspace.runtime.stages.gate(workspace.core, delivery.id, 'requirements');
     expect(ready.ready).toBe(true);
@@ -163,10 +173,10 @@ describe('Stage workflow', () => {
 
     const requirements = await workspace.runtime.stages.next(workspace.core, delivery.id);
     expect(requirements.completedStageId).toBe('requirements');
-    expect(requirements.currentStageId).toBe('design');
+    expect(requirements.currentStageId).toBe('system-analysis');
 
     const design = await workspace.runtime.stages.next(workspace.core, delivery.id);
-    expect(design.completedStageId).toBe('design');
+    expect(design.completedStageId).toBe('system-analysis');
     expect(design.currentStageId).toBe('framework');
 
     expect(
@@ -199,8 +209,8 @@ describe('Stage workflow', () => {
       type: 'stage.completed',
     });
     expect(completedEvents.map((event) => event.payload)).toEqual([
-      { stageId: 'requirements', nextStageId: 'design' },
-      { stageId: 'design', nextStageId: 'framework' },
+      { stageId: 'requirements', nextStageId: 'system-analysis' },
+      { stageId: 'system-analysis', nextStageId: 'framework' },
       { stageId: 'framework', nextStageId: 'fill' },
       { stageId: 'fill', nextStageId: 'verify' },
       { stageId: 'verify', nextStageId: null },
@@ -211,12 +221,68 @@ describe('Stage workflow', () => {
     expect(saved).not.toContain('status: active');
   });
 
+  it('requires test analysis or test cases for the verify stage', async () => {
+    const workspace = await createWorkspace();
+    const projectId = await attachProject(workspace, 'backend');
+    const delivery = await createDelivery(workspace, projectId);
+
+    await mergeChange(
+      workspace,
+      delivery.id,
+      {
+        title: 'Add delivery specs without test analysis',
+        description: '',
+        targets: [
+          deliverySpec('req-refunds', 'Refund requirements', 'requirement', 'Refund requirements.'),
+          deliverySpec(
+            'system-refunds',
+            'Refund system analysis',
+            'system-analysis',
+            'Refund system analysis.',
+          ),
+          deliverySpec('framework-refunds', 'Refund framework', 'framework', 'Refund framework.'),
+          deliverySpec('fill-refunds', 'Refund fill', 'implementation', 'Refund fill.'),
+        ],
+        tasks: [],
+      },
+      'add-specs-without-tests',
+    );
+
+    for (let index = 0; index < 4; index += 1) {
+      await workspace.runtime.stages.next(workspace.core, delivery.id);
+    }
+
+    const blocked = await workspace.runtime.stages.gate(workspace.core, delivery.id, 'verify');
+    expect(blocked.ready).toBe(false);
+    expect(blocked.missingSpecKinds).toEqual(['test-analysis', 'test-case']);
+
+    await mergeChange(
+      workspace,
+      delivery.id,
+      {
+        title: 'Add refund test case',
+        description: '',
+        targets: [
+          deliverySpec('test-case-refunds', 'Refund test case', 'test-case', 'Refund test case.'),
+        ],
+        tasks: [],
+      },
+      'add-test-case',
+    );
+
+    const ready = await workspace.runtime.stages.gate(workspace.core, delivery.id, 'verify');
+    expect(ready.ready).toBe(true);
+    expect(ready.specIds).toEqual(['test-case-refunds']);
+    const completed = await workspace.runtime.stages.next(workspace.core, delivery.id);
+    expect(completed.currentStageId).toBeNull();
+  });
+
   it('blocks a gate while changes for the stage are still open', async () => {
     const workspace = await createWorkspace();
     const projectId = await attachProject(workspace, 'backend');
     const delivery = await createDelivery(workspace, projectId);
 
-    await archiveChange(
+    await mergeChange(
       workspace,
       delivery.id,
       {
@@ -291,9 +357,9 @@ describe('Stage workflow', () => {
     const workspace = await createWorkspace();
     const projectId = await attachProject(workspace, 'backend');
     const delivery = await createDelivery(workspace, projectId);
-    await archiveChange(workspace, delivery.id, allStageSpecs(), 'add-stage-specs');
+    await mergeChange(workspace, delivery.id, allStageSpecs(), 'add-stage-specs');
 
-    for (const expected of ['requirements', 'design', 'framework', 'fill', 'verify']) {
+    for (const expected of ['requirements', 'system-analysis', 'framework', 'fill', 'verify']) {
       const result = await workspace.runtime.stages.next(workspace.core, delivery.id);
       expect(result.completedStageId).toBe(expected);
     }
@@ -304,9 +370,13 @@ describe('Stage workflow', () => {
       ),
     ).toBe(true);
 
-    const reopened = await workspace.runtime.stages.reopen(workspace.core, delivery.id, 'design');
+    const reopened = await workspace.runtime.stages.reopen(
+      workspace.core,
+      delivery.id,
+      'system-analysis',
+    );
     expect(reopened.changed).toBe(true);
-    expect(reopened.resetStageIds).toEqual(['design', 'framework', 'fill', 'verify']);
+    expect(reopened.resetStageIds).toEqual(['system-analysis', 'framework', 'fill', 'verify']);
     expect(reopened.workflow.stages.map((stage) => stage.status)).toEqual([
       'done',
       'active',
@@ -318,7 +388,7 @@ describe('Stage workflow', () => {
     const reopenedAgain = await workspace.runtime.stages.reopen(
       workspace.core,
       delivery.id,
-      'design',
+      'system-analysis',
     );
     expect(reopenedAgain.changed).toBe(false);
     expect(reopenedAgain.resetStageIds).toEqual([]);
@@ -340,8 +410,8 @@ describe('Stage workflow', () => {
     });
     expect(reopenEvents).toHaveLength(1);
     expect(reopenEvents[0]?.payload).toEqual({
-      stageId: 'design',
-      resetStageIds: ['design', 'framework', 'fill', 'verify'],
+      stageId: 'system-analysis',
+      resetStageIds: ['system-analysis', 'framework', 'fill', 'verify'],
     });
   });
 
@@ -353,20 +423,23 @@ describe('Stage workflow', () => {
     await workspace.core.storage.write(
       stageWorkflowPath(delivery.id),
       [
-        'schemaVersion: 1',
+        'schemaVersion: 2',
         `deliveryId: ${delivery.id}`,
         'stages:',
         '  - id: requirements',
         '    title: Requirements',
-        '    specKind: requirement',
+        '    specKinds:',
+        '      - requirement',
         '    status: done',
-        '  - id: design',
-        '    title: Design',
-        '    specKind: design',
+        '  - id: system-analysis',
+        '    title: System Analysis',
+        '    specKinds:',
+        '      - system-analysis',
         '    status: active',
         '  - id: fill',
         '    title: Fill',
-        '    specKind: implementation',
+        '    specKinds:',
+        '      - implementation',
         '    status: done',
         '',
       ].join('\n'),

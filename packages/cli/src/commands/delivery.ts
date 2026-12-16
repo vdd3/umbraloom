@@ -28,8 +28,8 @@ export class DeliveryCommand implements CliCommand {
     delivery
       .command('create <name>')
       .description('Create a delivery for one or more projects.')
-      .option('--projects <ids>', 'Comma-separated project IDs')
-      .option('--id <id>', 'Delivery ID')
+      .option('-p, --projects <ids>', 'Comma-separated project IDs')
+      .option('-i, --id <id>', 'Delivery ID')
       .action(async (name: string, options: CreateOptions) => {
         const scope = await resolveCwdScope(context);
         const projectIds =
@@ -69,8 +69,8 @@ export class DeliveryCommand implements CliCommand {
     delivery
       .command('list')
       .description('List deliveries in the current Core and project context.')
-      .option('--all', 'Include archived deliveries')
-      .option('--project <id>', 'Filter by project ID')
+      .option('-a, --all', 'Include archived deliveries')
+      .option('-p, --project <id>', 'Filter by project ID')
       .action(async (options: ListOptions) => {
         const scope = await resolveCwdScope(context);
         const projectFilter = options.project ?? scope.projectId ?? undefined;
@@ -135,11 +135,32 @@ export class DeliveryCommand implements CliCommand {
       });
 
     delivery
+      .command('add-project <deliveryId> <projectId>')
+      .description('Add a project to an active delivery and generate onboarding tasks.')
+      .action(async (deliveryId: string, projectId: string) => {
+        const scope = await resolveCwdScope(context);
+        const result = await context.runtime.deliveryLifecycle.addProject(
+          scope.core,
+          deliveryId,
+          projectId,
+        );
+        console.log(`Added project "${projectId}" to delivery "${result.delivery.id}".`);
+        if (result.tasks.length === 0) {
+          console.log('No onboarding tasks were needed.');
+          return;
+        }
+        console.log(`Created ${result.tasks.length} onboarding task(s):`);
+        for (const task of result.tasks) {
+          console.log(`  ${task.id}  [${task.status}]  ${task.title}`);
+        }
+      });
+
+    delivery
       .command('archive <deliveryId>')
-      .description('Archive a delivery and clear local selections for it.')
+      .description('Archive a completed delivery and clear local selections for it.')
       .action(async (deliveryId: string) => {
         const scope = await resolveCwdScope(context);
-        const archived = await context.runtime.deliveries.archive(scope.core, deliveryId);
+        const archived = await context.runtime.deliveryLifecycle.archive(scope.core, deliveryId);
         await context.runtime.deliverySelection.forgetDelivery(archived.id);
         console.log(`Archived delivery "${archived.name}" (${archived.id}).`);
       });

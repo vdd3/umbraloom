@@ -15,12 +15,12 @@ import type { SpecStore } from '../spec/spec-store';
 import type { TraceStore } from '../traces/trace-store';
 import { parseYamlWithSchema, stringifyYaml } from '../yaml';
 import {
-  changeContentHash,
   changeDraftSchema,
   changePath,
   changeSchema,
   type Change,
   type ChangeDraft,
+  type ChangeRevision,
   type ChangeStatus,
   type ChangeTarget,
   type CreateChangeInput,
@@ -104,12 +104,11 @@ export class ChangeService {
           status: 'proposed',
           targets: draft.targets,
           tasks: draft.tasks,
-          approval: null,
           createdAt: now,
           updatedAt: now,
           appliedAt: null,
           verifiedAt: null,
-          archivedAt: null,
+          mergedAt: null,
         };
 
         await core.storage.write(changePath(changeId), stringifyYaml(change));
@@ -176,50 +175,11 @@ export class ChangeService {
     );
   }
 
-  async approve(core: CoreHandle, changeId: string, approvedBy: string): Promise<Change> {
-    const approver = approvedBy.trim();
-    if (!approver) {
-      throw new EngineError('INVALID_INPUT', 'The approver must not be empty.');
-    }
-
-    return this.withChangeLock(core, changeId, async (change) => {
-      if (change.status !== 'proposed' && change.status !== 'approved') {
-        throw this.invalidState(change, 'approve', 'proposed or approved');
-      }
-
-      const now = this.options.clock.now().toISOString();
-      const approved: Change = {
-        ...change,
-        status: 'approved',
-        approval: {
-          contentHash: changeContentHash(change),
-          approvedAt: now,
-          approvedBy: approver,
-        },
-        updatedAt: now,
-        appliedAt: null,
-        verifiedAt: null,
-        archivedAt: null,
-      };
-      await core.storage.write(changePath(changeId), stringifyYaml(approved));
-      await this.options.events.append(core, {
-        type: 'change.approved',
-        deliveryId: approved.deliveryId,
-        changeId: approved.id,
-        actor: approver,
-        payload: { contentHash: approved.approval?.contentHash ?? '' },
-      });
-
-      return approved;
-    });
-  }
-
   async apply(core: CoreHandle, changeId: string): Promise<Change> {
     return this.withChangeLock(core, changeId, async (change) => {
-      if (change.status !== 'approved') {
-        throw this.invalidState(change, 'apply', 'approved');
+      if (change.status !== 'proposed') {
+        throw this.invalidState(change, 'apply', 'proposed');
       }
-      this.assertApproved(change);
 
       const now = this.options.clock.now().toISOString();
       const applied: Change = {
@@ -240,46 +200,93 @@ export class ChangeService {
     });
   }
 
-  async verify(core: CoreHandle, changeId: string): Promise<Change> {
+  async revise(core: CoreHandle, changeId: string, revision: ChangeRevision): Promise<Change> {
     return this.withChangeLock(core, changeId, async (change) => {
-      if (change.status !== 'applied') {
-        throw this.invalidState(change, 'verify', 'applied');
+      if (change.status === 'merged') {
+        throw new EngineError(
+          'CHANGE_INVALID_STATE',
+          `Change "${change.id}" is merged and can no longer be revised.`,
+          'Create a new change for follow-up work.',
+        );
       }
-      this.assertApproved(change);
 
-      const now = this.options.clock.now().toISOString();
-      const verified: Change = {
+      const delivery = await this.options.deliveries.get(core, change.deliveryId);
+      if (revision.targets !== undefined) {
+        await this.validateTargets(core, delivery, revision.targets);
+      }
+      if (revision.tasks !== undefined) {
+        this.validateTasks(delivery, revision.tasks);
+      }
+
+      const changedFields: string[] = [];
+      if (revision.title !== undefined) {
+        changedFields.push('title');
+      }
+      if (revision.description !== undefined) {
+        changedFields.push('description');
+      }
+      if (revision.targets !== undefined) {
+        changedFields.push('targets');
+      }
+      if (revision.tasks !== undefined) {
+        changedFields.push('tasks');
+      }
+
+      const revised: Change = {
         ...change,
-        status: 'verified',
-        verifiedAt: now,
-        updatedAt: now,
+        ...(revision.title !== undefined ? { title: revision.title } : {}),
+        ...(revision.description !== undefined ? { description: revision.description } : {}),
+        ...(revision.targets !== undefined ? { targets: revision.targets } : {}),
+        ...(revision.tasks !== undefined ? { tasks: revision.tasks } : {}),
+        updatedAt: this.options.clock.now().toISOString(),
       };
-      await core.storage.write(changePath(changeId), stringifyYaml(verified));
+      await core.storage.write(changePath(changeId), stringifyYaml(revised));
       await this.options.events.append(core, {
-        type: 'change.verified',
-        deliveryId: verified.deliveryId,
-        changeId: verified.id,
-        payload: {},
+        type: 'change.revised',
+        deliveryId: revised.deliveryId,
+        changeId: revised.id,
+        payload: {
+          fields: changedFields,
+          targetCount: revised.targets.length,
+          taskCount: revised.tasks.length,
+        },
       });
 
-      return verified;
+      return revised;
     });
   }
 
-  async archive(core: CoreHandle, changeId: string): Promise<Change> {
+  async verify(core: CoreHandle, changeId: string): Promise<Change> {
     return this.withChangeLock(core, changeId, async (change) => {
-      if (change.status !== 'verified') {
-        throw this.invalidState(change, 'archive', 'verified');
+      if (change.status !== 'applied' && change.status !== 'verified') {
+        throw this.invalidState(change, 'verify', 'applied or verified');
       }
-      this.assertApproved(change);
 
-      const delivery = await this.options.deliveries.get(core, change.deliveryId);
+      let current = change;
+      if (current.status === 'applied') {
+        const verifiedAt = this.options.clock.now().toISOString();
+        current = {
+          ...current,
+          status: 'verified',
+          verifiedAt,
+          updatedAt: verifiedAt,
+        };
+        await core.storage.write(changePath(changeId), stringifyYaml(current));
+        await this.options.events.append(core, {
+          type: 'change.verified',
+          deliveryId: current.deliveryId,
+          changeId: current.id,
+          payload: {},
+        });
+      }
+
+      const delivery = await this.options.deliveries.get(core, current.deliveryId);
       const appliedTargets: AppliedTarget[] = [];
 
       await core.locks.withLock('specs', async () => {
-        await this.validateTargets(core, delivery, change.targets);
+        await this.validateTargets(core, delivery, current.targets);
 
-        for (const target of change.targets) {
+        for (const target of current.targets) {
           if (target.action === 'add') {
             const document = await this.options.specs.add(core, {
               id: target.specId,
@@ -287,7 +294,7 @@ export class ChangeService {
               kind: target.kind,
               scope: target.scope,
               content: target.content,
-              changeId: change.id,
+              changeId: current.id,
             });
             appliedTargets.push({
               target,
@@ -301,7 +308,7 @@ export class ChangeService {
           const document = await this.options.specs.update(core, {
             id: target.specId,
             content: target.content,
-            changeId: change.id,
+            changeId: current.id,
           });
           appliedTargets.push({
             target,
@@ -312,19 +319,19 @@ export class ChangeService {
         }
       });
 
-      const now = this.options.clock.now().toISOString();
-      const archived: Change = {
-        ...change,
-        status: 'archived',
-        archivedAt: now,
-        updatedAt: now,
+      const mergedAt = this.options.clock.now().toISOString();
+      const merged: Change = {
+        ...current,
+        status: 'merged',
+        mergedAt,
+        updatedAt: mergedAt,
       };
-      await core.storage.write(changePath(changeId), stringifyYaml(archived));
+      await core.storage.write(changePath(changeId), stringifyYaml(merged));
 
       await this.options.events.append(core, {
-        type: 'change.archived',
-        deliveryId: archived.deliveryId,
-        changeId: archived.id,
+        type: 'change.merged',
+        deliveryId: merged.deliveryId,
+        changeId: merged.id,
         payload: {
           specs: appliedTargets.map(({ specId, target, version }) => ({
             specId,
@@ -337,21 +344,21 @@ export class ChangeService {
       for (const { specId, target, version } of appliedTargets) {
         await this.options.events.append(core, {
           type: 'spec.version.created',
-          deliveryId: archived.deliveryId,
-          changeId: archived.id,
+          deliveryId: merged.deliveryId,
+          changeId: merged.id,
           payload: { specId, action: target.action, version },
         });
       }
 
       const links = [
         {
-          from: { kind: 'change' as const, id: archived.id },
+          from: { kind: 'change' as const, id: merged.id },
           relation: 'belongs-to',
-          to: { kind: 'delivery' as const, id: archived.deliveryId },
+          to: { kind: 'delivery' as const, id: merged.deliveryId },
         },
         ...appliedTargets.flatMap(({ specId, scope }) => [
           {
-            from: { kind: 'change' as const, id: archived.id },
+            from: { kind: 'change' as const, id: merged.id },
             relation: 'changes',
             to: { kind: 'spec' as const, id: specId },
           },
@@ -367,7 +374,7 @@ export class ChangeService {
       ];
       await this.options.traces.append(core, links);
 
-      return archived;
+      return merged;
     });
   }
 
@@ -381,24 +388,6 @@ export class ChangeService {
       const change = await this.get(core, changeId);
       return operation(change);
     });
-  }
-
-  private assertApproved(change: Change): void {
-    if (!change.approval) {
-      throw new EngineError(
-        'CHANGE_APPROVAL_REQUIRED',
-        `Change "${change.id}" has not been approved.`,
-        'Run `umbraloom change approve <change-id>` first.',
-      );
-    }
-
-    if (change.approval.contentHash !== changeContentHash(change)) {
-      throw new EngineError(
-        'CHANGE_APPROVAL_MISMATCH',
-        `Change "${change.id}" changed after approval.`,
-        'Re-run `umbraloom change approve <change-id>` after reviewing the updated change.',
-      );
-    }
   }
 
   private invalidState(change: Change, action: string, expected: string): EngineError {
@@ -447,7 +436,7 @@ export class ChangeService {
         throw new EngineError(
           'SPEC_VERSION_CONFLICT',
           `Spec "${target.specId}" is at version ${meta.currentVersion}, but this change is based on version ${target.baseVersion}.`,
-          'Rebase the change on the current spec version and re-approve it.',
+          'Rebase the change on the current spec version and retry verification.',
         );
       }
     }
