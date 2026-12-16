@@ -81,7 +81,7 @@ createdAt: '2026-02-03T04:05:06.000Z'
 
 - `type` is `personal` or `team`.
 - A personal Core defaults to `<UMBRALOOM_HOME>/cores/<id>` when created with `umbraloom init`.
-- A team Core requires an explicit shared `--location`.
+- A team Core requires an explicit shared `-l/--location`.
 - The Core does not store local checkout paths. Those belong to the local index and the project pointer, so a team Core can be shared by machines with different folder layouts.
 
 ## Project pointer
@@ -113,10 +113,10 @@ From a built checkout, use `node packages/cli/dist/index.js` in place of `umbral
 
 ```bash
 # Personal Core (default location under UMBRALOOM_HOME)
-umbraloom init --mode personal --name Personal
+umbraloom init -p
 
 # Team Core in a shared directory
-umbraloom init --mode team --name Acme --location /path/to/shared-core
+umbraloom init -t -n Acme -l /path/to/shared-core
 
 # Another machine joins the same team Core
 umbraloom core join /path/to/shared-core
@@ -127,7 +127,7 @@ umbraloom core use acme
 # Attach the current project to the default Core, or to a specific Core
 umbraloom project add
 umbraloom project add --core acme
-umbraloom project add --core acme --id backend --name "Order backend"
+umbraloom project add -c acme -i backend -n "Order backend"
 
 # Inspect state and detach a pointer
 umbraloom core list

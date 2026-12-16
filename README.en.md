@@ -51,14 +51,14 @@ npm install -g @umbraloom/cli
 Initialize a personal Core and create a delivery:
 
 ```bash
-umbraloom init --mode personal --name Personal
+umbraloom init -p
 umbraloom project add
 umbraloom delivery create "Order refunds"
 umbraloom stage list
 umbraloom host install claude-code
 ```
 
-Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. See [Deliveries, Specs, and Changes](docs/delivery-and-change.md) and [Stage Workflow](docs/stage-workflow.md) for stage specification creation, Change files, and the complete workflow; see [Sources and MCP](docs/sources-and-mcp.md) for sources, snapshots, and host access.
+Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. Common arguments have short forms, such as `init -p/-t`, `change create -f <path>`, and `spec list -d <delivery-id>`; run `umbraloom <command> --help` for the full list. See [Deliveries, Specs, and Changes](docs/delivery-and-change.md) and [Stage Workflow](docs/stage-workflow.md) for stage specification creation, Change files, and the complete workflow; see [Sources and MCP](docs/sources-and-mcp.md) for sources, snapshots, and host access.
 
 ## Supported hosts
 

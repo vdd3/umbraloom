@@ -28,8 +28,8 @@ export class DeliveryCommand implements CliCommand {
     delivery
       .command('create <name>')
       .description('Create a delivery for one or more projects.')
-      .option('--projects <ids>', 'Comma-separated project IDs')
-      .option('--id <id>', 'Delivery ID')
+      .option('-p, --projects <ids>', 'Comma-separated project IDs')
+      .option('-i, --id <id>', 'Delivery ID')
       .action(async (name: string, options: CreateOptions) => {
         const scope = await resolveCwdScope(context);
         const projectIds =
@@ -69,8 +69,8 @@ export class DeliveryCommand implements CliCommand {
     delivery
       .command('list')
       .description('List deliveries in the current Core and project context.')
-      .option('--all', 'Include archived deliveries')
-      .option('--project <id>', 'Filter by project ID')
+      .option('-a, --all', 'Include archived deliveries')
+      .option('-p, --project <id>', 'Filter by project ID')
       .action(async (options: ListOptions) => {
         const scope = await resolveCwdScope(context);
         const projectFilter = options.project ?? scope.projectId ?? undefined;

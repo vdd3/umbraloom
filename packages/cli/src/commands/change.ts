@@ -42,9 +42,9 @@ export class ChangeCommand implements CliCommand {
     change
       .command('create')
       .description('Create a proposed change from a YAML change file.')
-      .requiredOption('--file <path>', 'YAML change file')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
-      .option('--id <id>', 'Change ID')
+      .requiredOption('-f, --file <path>', 'YAML change file')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-i, --id <id>', 'Change ID')
       .action(async (options: CreateOptions) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -74,7 +74,7 @@ export class ChangeCommand implements CliCommand {
     change
       .command('list')
       .description('List changes.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (options: ListOptions) => {
         const scope = await resolveCwdScope(context);
         const selected = await context.runtime.deliverySelection.current(
@@ -129,7 +129,7 @@ export class ChangeCommand implements CliCommand {
     change
       .command('revise <changeId>')
       .description('Revise the title, targets, or task plan of a non-merged change.')
-      .requiredOption('--file <path>', 'YAML revision file')
+      .requiredOption('-f, --file <path>', 'YAML revision file')
       .action(async (changeId: string, options: ReviseOptions) => {
         const scope = await resolveCwdScope(context);
         const filePath = resolve(context.cwd, options.file);

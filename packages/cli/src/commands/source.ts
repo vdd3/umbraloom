@@ -70,16 +70,16 @@ export class SourceCommand implements CliCommand {
     source
       .command('add <title>')
       .description('Register a source link or reference.')
-      .requiredOption('--locator <value>', 'URL, file path, or resource identifier')
-      .option('--kind <kind>', 'Source kind (document, meeting, prototype, ...)', 'document')
+      .requiredOption('-l, --locator <value>', 'URL, file path, or resource identifier')
+      .option('-k, --kind <kind>', 'Source kind (document, meeting, prototype, ...)', 'document')
       .option('--provider <provider>', 'Source provider (manual, yuque, git, local, ...)', 'manual')
-      .option('--access-hint <text>', 'Hint for hosts about how to fetch this source')
+      .option('-a, --access-hint <text>', 'Hint for hosts about how to fetch this source')
       .option('--description <text>', 'Source description')
-      .option('--metadata <json>', 'JSON metadata object')
-      .option('--delivery <id>', 'Delivery scope (defaults to the selected delivery)')
-      .option('--project <id>', 'Project scope')
-      .option('--core', 'Core-wide source')
-      .option('--id <id>', 'Source ID')
+      .option('-m, --metadata <json>', 'JSON metadata object')
+      .option('-d, --delivery <id>', 'Delivery scope (defaults to the selected delivery)')
+      .option('-p, --project <id>', 'Project scope')
+      .option('-c, --core', 'Core-wide source')
+      .option('-i, --id <id>', 'Source ID')
       .action(async (title: string, options: AddOptions) => {
         const cwdScope = await resolveCwdScope(context);
         const scope = await resolveSourceScope(context, cwdScope, options);
@@ -103,10 +103,10 @@ export class SourceCommand implements CliCommand {
     source
       .command('capture <sourceId>')
       .description('Capture a text snapshot into a source.')
-      .requiredOption('--file <path>', 'Text or Markdown file to capture')
-      .option('--title <title>', 'Snapshot title')
+      .requiredOption('-f, --file <path>', 'Text or Markdown file to capture')
+      .option('-t, --title <title>', 'Snapshot title')
       .option('--mime-type <type>', 'Snapshot MIME type', 'text/markdown')
-      .option('--metadata <json>', 'JSON metadata object')
+      .option('-m, --metadata <json>', 'JSON metadata object')
       .action(async (sourceId: string, options: CaptureOptions) => {
         const cwdScope = await resolveCwdScope(context);
         const filePath = resolve(context.cwd, options.file);
@@ -125,10 +125,10 @@ export class SourceCommand implements CliCommand {
     source
       .command('list')
       .description('List sources.')
-      .option('--delivery <id>', 'Delivery ID')
-      .option('--project <id>', 'Project ID')
-      .option('--core', 'Core-wide sources only')
-      .option('--kind <kind>', 'Filter by source kind')
+      .option('-d, --delivery <id>', 'Delivery ID')
+      .option('-p, --project <id>', 'Project ID')
+      .option('-c, --core', 'Core-wide sources only')
+      .option('-k, --kind <kind>', 'Filter by source kind')
       .option('--provider <provider>', 'Filter by source provider')
       .action(async (options: ListOptions) => {
         const cwdScope = await resolveCwdScope(context);
@@ -172,10 +172,10 @@ export class SourceCommand implements CliCommand {
     source
       .command('import <path>')
       .description('Import text files from a local file or directory as sources.')
-      .option('--delivery <id>', 'Delivery scope (defaults to the selected delivery)')
-      .option('--project <id>', 'Project scope')
-      .option('--core', 'Core-wide sources')
-      .option('--kind <kind>', 'Source kind', 'document')
+      .option('-d, --delivery <id>', 'Delivery scope (defaults to the selected delivery)')
+      .option('-p, --project <id>', 'Project scope')
+      .option('-c, --core', 'Core-wide sources')
+      .option('-k, --kind <kind>', 'Source kind', 'document')
       .option('--provider <provider>', 'Source provider', 'local')
       .action(async (path: string, options: ImportOptions) => {
         const cwdScope = await resolveCwdScope(context);
@@ -194,12 +194,12 @@ export class SourceCommand implements CliCommand {
     source
       .command('watch <path>')
       .description('Poll a local directory or file and capture changed source snapshots.')
-      .option('--delivery <id>', 'Delivery scope (defaults to the selected delivery)')
-      .option('--project <id>', 'Project scope')
-      .option('--core', 'Core-wide sources')
-      .option('--kind <kind>', 'Source kind', 'document')
+      .option('-d, --delivery <id>', 'Delivery scope (defaults to the selected delivery)')
+      .option('-p, --project <id>', 'Project scope')
+      .option('-c, --core', 'Core-wide sources')
+      .option('-k, --kind <kind>', 'Source kind', 'document')
       .option('--provider <provider>', 'Source provider', 'local')
-      .option('--interval <seconds>', 'Polling interval in seconds', '2')
+      .option('-i, --interval <seconds>', 'Polling interval in seconds', '2')
       .action(async (path: string, options: WatchOptions) => {
         const cwdScope = await resolveCwdScope(context);
         const scope = await resolveSourceScope(context, cwdScope, options);
@@ -240,8 +240,8 @@ export class SourceCommand implements CliCommand {
     source
       .command('show <sourceId>')
       .description('Show source metadata and captured snapshots.')
-      .option('--version <number>', 'Snapshot version to display')
-      .option('--content', 'Print the snapshot content')
+      .option('-v, --version <number>', 'Snapshot version to display')
+      .option('-c, --content', 'Print the snapshot content')
       .action(async (sourceId: string, options: ShowOptions) => {
         const cwdScope = await resolveCwdScope(context);
         const item = await context.runtime.sources.get(cwdScope.core, sourceId);

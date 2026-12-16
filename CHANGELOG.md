@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Minimal read-only MCP server via `umbraloom mcp`, exposing delivery context, spec summaries and content, sources, open changes with their task plans/diagnostics, and open tasks.
 - Live spec-referenced Change task plans: `change revise` updates title, targets, or tasks before merge; `change show`, MCP context, and `change verify` report plan diagnostics as non-blocking warnings.
 - Host `revise` command for user feedback during implementation, plus updated `apply` and `verify` prompts.
+- Short CLI options for common inputs, including `init -p/-t`, `-f` files, `-d` deliveries, `-p` projects, `-c` cores, and `-i` IDs.
 - Host `verify` prompts now check for test analysis or test cases, and host `archive` targets the completed delivery instead of a change.
 
 ### Changed

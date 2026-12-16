@@ -129,7 +129,7 @@ export class ModuleCommand implements CliCommand {
     module
       .command('pin <moduleId> <version>')
       .description('Pin an installed module version on a delivery.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (moduleId: string, version: string, options: PinOptions) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -146,7 +146,7 @@ export class ModuleCommand implements CliCommand {
     module
       .command('unpin <moduleId>')
       .description('Remove a module pin from a delivery.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (moduleId: string, options: PinOptions) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);

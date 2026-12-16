@@ -9,7 +9,9 @@ import { EngineError, ensureValidId, slugify, type CoreType } from '@umbraloom/e
 import type { CliCommand, CommandContext } from './command';
 
 interface InitOptions {
-  mode: string;
+  mode?: string;
+  personal?: boolean;
+  team?: boolean;
   name?: string;
   id?: string;
   location?: string;
@@ -23,17 +25,19 @@ export class InitCommand implements CliCommand {
     program
       .command(this.name)
       .description(this.description)
-      .option('--mode <mode>', 'Core mode: personal or team', 'personal')
-      .option('--name <name>', 'Core name')
-      .option('--id <id>', 'Core ID')
-      .option('--location <path>', 'Core directory')
+      .option('-m, --mode <mode>', 'Core mode: personal or team (default: personal)')
+      .option('-p, --personal', 'Initialize a personal Core')
+      .option('-t, --team', 'Initialize a team Core')
+      .option('-n, --name <name>', 'Core name')
+      .option('-i, --id <id>', 'Core ID')
+      .option('-l, --location <path>', 'Core directory')
       .action(async (options: InitOptions) => {
-        const mode = parseMode(options.mode);
+        const mode = resolveMode(options);
         if (mode === 'team' && !options.location) {
           throw new EngineError(
             'INVALID_INPUT',
             'Team cores require --location.',
-            'Provide a shared directory path with --location <path>.',
+            'Provide a shared directory path with -l/--location <path>.',
           );
         }
 
@@ -60,6 +64,20 @@ export class InitCommand implements CliCommand {
         );
       });
   }
+}
+
+function resolveMode(options: InitOptions): CoreType {
+  if (options.personal && options.team) {
+    throw new EngineError('INVALID_INPUT', 'Choose either --personal/-p or --team/-t, not both.');
+  }
+  const selected = options.personal ? 'personal' : options.team ? 'team' : undefined;
+  if (options.mode && selected && options.mode !== selected) {
+    throw new EngineError(
+      'INVALID_INPUT',
+      `Core mode "${options.mode}" conflicts with the selected ${selected} mode.`,
+    );
+  }
+  return parseMode(selected ?? options.mode ?? 'personal');
 }
 
 function parseMode(value: string): CoreType {

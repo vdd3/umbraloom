@@ -22,7 +22,7 @@ export class StageCommand implements CliCommand {
     stage
       .command('list')
       .description('List the delivery stage workflow and current stage.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -33,7 +33,7 @@ export class StageCommand implements CliCommand {
     stage
       .command('show [stageId]')
       .description('Show a stage and its gate readiness. Defaults to the current stage.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (stageId: string | undefined, options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -58,7 +58,7 @@ export class StageCommand implements CliCommand {
     stage
       .command('next')
       .description('Complete the current stage if its gate is ready and advance.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
@@ -75,7 +75,7 @@ export class StageCommand implements CliCommand {
     stage
       .command('reopen <stageId>')
       .description('Re-enter a stage and reset its later stages.')
-      .option('--delivery <id>', 'Delivery ID (defaults to the selected delivery)')
+      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (stageId: string, options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);

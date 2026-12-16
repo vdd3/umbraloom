@@ -51,14 +51,14 @@ npm install -g @umbraloom/cli
 初始化个人 Core 并创建一个交付：
 
 ```bash
-umbraloom init --mode personal --name Personal
+umbraloom init -p
 umbraloom project add
 umbraloom delivery create "Order refunds"
 umbraloom stage list
 umbraloom host install claude-code
 ```
 
-之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。阶段说明书的创建、Change 文件格式和完整工作流见 [Delivery、规格与 Change](docs/delivery-and-change.md) 与 [阶段工作流](docs/stage-workflow.md)；来源、快照与宿主接入见 [来源与 MCP](docs/sources-and-mcp.md)。
+之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。阶段说明书的创建、Change 文件格式和完整工作流见 [Delivery、规格与 Change](docs/delivery-and-change.md) 与 [阶段工作流](docs/stage-workflow.md)；来源、快照与宿主接入见 [来源与 MCP](docs/sources-and-mcp.md)。
 
 ## 支持的宿主
 

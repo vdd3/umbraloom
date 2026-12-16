@@ -26,11 +26,11 @@ export class TaskCommand implements CliCommand {
     task
       .command('list')
       .description('List delivery tasks.')
-      .option('--delivery <id>', 'Delivery ID')
-      .option('--project <id>', 'Project ID')
-      .option('--status <status>', 'Task status: open, done, cancelled')
+      .option('-d, --delivery <id>', 'Delivery ID')
+      .option('-p, --project <id>', 'Project ID')
+      .option('-s, --status <status>', 'Task status: open, done, cancelled')
       .option('--stage <id>', 'Stage ID')
-      .option('--kind <kind>', 'Task kind')
+      .option('-k, --kind <kind>', 'Task kind')
       .action(async (options: ListOptions) => {
         const scope = await resolveCwdScope(context);
         const selected = await context.runtime.deliverySelection.current(
