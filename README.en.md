@@ -37,7 +37,7 @@ _From prototypes, meetings, and documents through stage specs, changes, framewor
 | Sources                     | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching.                                                                                                      |
 | Long-lived memory           | Spec versions, event logs, trace links, and knowledge entries persist in the Core; `knowledge` supports candidate, confirmed, and superseded states, and `recall` searches archived deliveries for reuse.                                   |
 | Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                                                       |
-| Host integration            | Project-local native commands for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                                                                                                          |
+| Host integration            | Project-local native commands plus local Core access, memory, and delivery capability skills for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                                           |
 | Local-first                 | Personal and team Cores use a folder backend without requiring Git; a Core can be shared as a directory.                                                                                                                                    |
 
 ## Quick start

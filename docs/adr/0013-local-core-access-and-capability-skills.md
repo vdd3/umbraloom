@@ -1,0 +1,32 @@
+# ADR 0013: Local Core access and built-in capability skills
+
+- Status: accepted
+- Date: 2026-12-16
+- Related: [ADR 0007](0007-host-adapters-and-semantic-skills.md), [ADR 0012](0012-remove-mcp-and-use-local-core.md)
+
+## Context
+
+With the Umbraloom MCP server removed, hosts need a clear, lightweight way to read the local Core. The Core is intentionally folder-based, and a host with filesystem access can read it with its own tools. At the same time, one broad "do everything" skill would have a wide trigger, load unnecessary instructions, and mix concerns such as Core reading, memory, delivery workflow, and future synchronization.
+
+The Core also needs to stay protected from accidental direct writes. The CLI must remain the validation and write boundary.
+
+## Decision
+
+- Add `umbraloom core path` to print the local Core directory for the current project context.
+- Hosts may read local Core files directly as read-only data. They must use the CLI for derived state, validation, and all writes.
+- Add three built-in, command-independent capability skills:
+  - `umbraloom-core-access`: local Core discovery, layout, selection, direct-read rules, and derived CLI queries;
+  - `umbraloom-memory`: recall, knowledge, sources/snapshots, and evidence;
+  - `umbraloom-delivery`: stage, spec, Change, plan, verification, and archive guidance.
+- Keep the workflow commands/command skills as explicit user-invoked actions. Do not duplicate every command as another capability skill.
+- Install the capability skills through `host install` as generated host skills, not as user module packages. Track them separately from semantic skills and user-managed files.
+- Add a future `umbraloom-sync` capability skill when the local-replica synchronization workflow is implemented. It is not shipped before the command surface exists.
+- Do not re-add an Umbraloom MCP server. Hosts may still use their own external MCP servers as tools for remote sources.
+
+## Consequences
+
+- Hosts can use local file reads for straightforward Core inspection and CLI queries for computed or validated state.
+- Skill responsibilities are separated and host-selectable; command prompts stay action-oriented.
+- `host install`, `host status`, and `host remove` manage capability skills alongside commands and semantic skills.
+- Direct read is a trust boundary based on host filesystem permissions. Core writes remain CLI-only by convention and tool guidance.
+- Synchronization remains a separate design and implementation; this ADR only establishes local access and capability-skill generation.

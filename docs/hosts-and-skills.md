@@ -68,6 +68,25 @@ The generated prompts preserve the lifecycle, verification, and stage gates:
 
 Stage progression remains explicit. The host prompts do not advance or reopen a stage without a user request, and they do not edit Core files. The host uses its own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. See [Stage Workflow](stage-workflow.md) for the default plan, gates, and re-entry semantics, and [Sources](sources.md) for the source interface.
 
+## Built-in capability skills
+
+`host install` also installs three built-in capability skills. They are command-independent instructions that host agents can load when relevant; the workflow commands remain the explicit user-invoked actions.
+
+| Skill                   | Use for                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `umbraloom-core-access` | Locating the local Core with `umbraloom core path`, reading its layout, and read-only rules |
+| `umbraloom-memory`      | Recall, knowledge curation, source/snapshot access, and verification evidence               |
+| `umbraloom-delivery`    | Stage/spec semantics, live Change plans, revisions, verification, and delivery archive      |
+
+The capability skills are generated as ordinary host skill directories:
+
+- Claude Code: `.claude/skills/<skill-name>/SKILL.md`
+- Codex: `.agents/skills/<skill-name>/SKILL.md`
+- Qoder: `.qoder/skills/<skill-name>/SKILL.md`
+- DeepSeek Harness: `.dsh/skills/<skill-name>/SKILL.md`
+
+`host status` lists both capability skills and user semantic skills. They can be accessed directly, and compatible hosts may select them automatically from their descriptions. The built-in Core access skill tells the host to read local Core files read-only and to use the CLI for derived state and all writes.
+
 ## Semantic skills
 
 A semantic skill is a P3 module with `type: semantic-skill` and a valid `SKILL.md`. P4 installs enabled semantic skills into each host at the versions selected for the current delivery:
@@ -123,7 +142,7 @@ The actual state file is `.umbraloom/hosts/claude-code.yaml`.
 
 ## Boundaries
 
-P4–P7 do not include:
+P4–P8 do not include:
 
 - the execution, sandboxing, or dynamic loading of module code;
 - loading installable host-adapter modules from the P3 module store;

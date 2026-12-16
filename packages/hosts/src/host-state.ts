@@ -20,8 +20,14 @@ export const hostSemanticSkillDirectorySchema = z.object({
   moduleVersion: moduleVersionSchema,
 });
 
+export const hostBuiltinSkillDirectorySchema = z.object({
+  kind: z.literal('builtin-skill'),
+  path: z.string().min(1),
+});
+
 export const hostStateDirectorySchema = z.discriminatedUnion('kind', [
   hostCommandDirectorySchema,
+  hostBuiltinSkillDirectorySchema,
   hostSemanticSkillDirectorySchema,
 ]);
 

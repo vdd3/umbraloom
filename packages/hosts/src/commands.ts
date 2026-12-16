@@ -11,7 +11,7 @@ export interface HostCommandDefinition {
 }
 
 const PROJECT_GUIDANCE =
-  'This project is managed by Umbraloom. Use the `umbraloom` CLI; the Core is the source of truth and must not be edited directly. If relevant semantic skills are available in this host, read and follow them before acting. Use the host agent’s own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. Respect verification and stage gates; there is no approval step. Plans are living checklists: revise tasks and specification targets when the user gives feedback, and do not treat plan completeness as a hard gate. Stage progression and re-entry are explicit user actions; do not advance or reopen a stage unless the user asks.';
+  'This project is managed by Umbraloom. Use the `umbraloom` CLI and the installed Umbraloom capability skills (`umbraloom-core-access`, `umbraloom-memory`, `umbraloom-delivery`) when relevant; the Core is the source of truth and must not be edited directly. If relevant semantic skills are available in this host, read and follow them before acting. Use the host agent’s own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. Respect verification and stage gates; there is no approval step. Plans are living checklists: revise tasks and specification targets when the user gives feedback, and do not treat plan completeness as a hard gate. Stage progression and re-entry are explicit user actions; do not advance or reopen a stage unless the user asks.';
 
 export const HOST_COMMANDS: readonly HostCommandDefinition[] = [
   {

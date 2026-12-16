@@ -5,7 +5,8 @@
 
 import type { HostCommandDefinition } from './commands';
 import type { HostAdapter, HostCommandArtifact } from './host-adapter';
-import { yamlString } from './rendering';
+import { renderSkill, yamlString } from './rendering';
+import type { HostSkillDefinition } from './skills';
 
 export class ClaudeCodeHostAdapter implements HostAdapter {
   readonly id = 'claude-code';
@@ -22,6 +23,15 @@ export class ClaudeCodeHostAdapter implements HostAdapter {
         ),
       },
     ];
+  }
+
+  renderSkills(skills: readonly HostSkillDefinition[]): readonly HostCommandArtifact[] {
+    return skills.map((skill) => ({
+      path: `.claude/skills/${skill.name}`,
+      files: {
+        'SKILL.md': renderSkill(skill),
+      },
+    }));
   }
 
   semanticSkillDirectory(moduleId: string): string {

@@ -42,7 +42,9 @@ export class HostCommand implements CliCommand {
 
     host
       .command('install <hostId>')
-      .description('Install or refresh host-native commands and semantic skills in this project.')
+      .description(
+        'Install or refresh host-native commands, capability skills, and semantic skills in this project.',
+      )
       .action(async (hostId: string) => {
         const project = await resolveAttachedProject(context);
         const adapter = context.hosts.getHost(hostId);
@@ -58,7 +60,11 @@ export class HostCommand implements CliCommand {
         });
 
         const semanticSkills = state.directories.filter((entry) => entry.kind === 'semantic-skill');
+        const capabilitySkills = state.directories.filter(
+          (entry) => entry.kind === 'builtin-skill',
+        );
         console.log(`Installed ${adapter.name} integration for this project.`);
+        console.log(`Capability skills: ${capabilitySkills.length}`);
         console.log(
           semanticSkills.length > 0
             ? `Semantic skills: ${semanticSkills.map((entry) => `${entry.moduleId}@${entry.moduleVersion}`).join(', ')}`
@@ -117,6 +123,16 @@ function printHostState(state: HostState, adapter: HostAdapter): void {
     console.log('  (none)');
   } else {
     for (const entry of commands) {
+      console.log(`  ${entry.path}`);
+    }
+  }
+
+  console.log('Capability skills:');
+  const builtins = state.directories.filter((entry) => entry.kind === 'builtin-skill');
+  if (builtins.length === 0) {
+    console.log('  (none)');
+  } else {
+    for (const entry of builtins) {
       console.log(`  ${entry.path}`);
     }
   }

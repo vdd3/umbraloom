@@ -13,7 +13,7 @@ import {
   stringifyYaml,
 } from '@umbraloom/engine';
 import { createTempDirectory, type TempDirectory } from '@umbraloom/test-kit';
-import { HOST_COMMANDS, HostIntegrationService } from '../src';
+import { HOST_COMMANDS, HOST_SKILLS, HostIntegrationService } from '../src';
 
 const directories: TempDirectory[] = [];
 
@@ -124,7 +124,19 @@ describe('Host integration', () => {
     expect(await readFile(join(commandsDirectory, 'reopen.md'), 'utf8')).toContain(
       'umbraloom stage reopen',
     );
-    expect(claude.directories).toEqual([{ kind: 'commands', path: '.claude/commands/umbraloom' }]);
+    expect(claude.directories).toEqual([
+      { kind: 'commands', path: '.claude/commands/umbraloom' },
+      ...HOST_SKILLS.map((skill) => ({
+        kind: 'builtin-skill',
+        path: `.claude/skills/${skill.name}`,
+      })),
+    ]);
+    expect(
+      await readFile(
+        join(fixture.projectPath, '.claude', 'skills', 'umbraloom-core-access', 'SKILL.md'),
+        'utf8',
+      ),
+    ).toContain('umbraloom core path');
 
     const codex = await fixture.service.install({
       host: 'codex',
@@ -136,9 +148,12 @@ describe('Host integration', () => {
     );
     const codexSkill = parseSemanticSkillDocument(codexStatus, 'generated Codex command skill');
     expect(codexSkill.frontmatter).toMatchObject({ name: 'umbraloom-status' });
-    expect(codex.directories).toHaveLength(HOST_COMMANDS.length);
+    expect(codex.directories).toHaveLength(HOST_COMMANDS.length + HOST_SKILLS.length);
     expect((await readdir(join(fixture.projectPath, '.agents', 'skills'))).sort()).toEqual(
-      HOST_COMMANDS.map((command) => `umbraloom-${command.id}`).sort(),
+      [
+        ...HOST_COMMANDS.map((command) => `umbraloom-${command.id}`),
+        ...HOST_SKILLS.map((skill) => skill.name),
+      ].sort(),
     );
 
     expect(
@@ -177,6 +192,10 @@ describe('Host integration', () => {
     ).toContain('Order skill instructions.');
     expect(qoder.directories).toEqual([
       { kind: 'commands', path: '.qoder/commands/umbraloom' },
+      ...HOST_SKILLS.map((skill) => ({
+        kind: 'builtin-skill',
+        path: `.qoder/skills/${skill.name}`,
+      })),
       {
         kind: 'semantic-skill',
         path: '.qoder/skills/order-skill',
@@ -200,7 +219,7 @@ describe('Host integration', () => {
     });
     expect(deepseekCommand).toContain('disable-model-invocation: true');
     expect(deepseekCommand).toContain('user-invocable: true');
-    expect(deepseek.directories).toHaveLength(HOST_COMMANDS.length + 1);
+    expect(deepseek.directories).toHaveLength(HOST_COMMANDS.length + HOST_SKILLS.length + 1);
     expect(deepseek.directories).toContainEqual({
       kind: 'semantic-skill',
       path: '.dsh/skills/order-skill',

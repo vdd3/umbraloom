@@ -5,7 +5,8 @@
 
 import type { HostCommandDefinition } from './commands';
 import type { HostAdapter, HostCommandArtifact } from './host-adapter';
-import { commandSkillName, yamlString } from './rendering';
+import { commandSkillName, renderSkill, yamlString } from './rendering';
+import type { HostSkillDefinition } from './skills';
 
 export class QoderHostAdapter implements HostAdapter {
   readonly id = 'qoder';
@@ -22,6 +23,15 @@ export class QoderHostAdapter implements HostAdapter {
         ),
       },
     ];
+  }
+
+  renderSkills(skills: readonly HostSkillDefinition[]): readonly HostCommandArtifact[] {
+    return skills.map((skill) => ({
+      path: `.qoder/skills/${skill.name}`,
+      files: {
+        'SKILL.md': renderSkill(skill),
+      },
+    }));
   }
 
   semanticSkillDirectory(moduleId: string): string {
