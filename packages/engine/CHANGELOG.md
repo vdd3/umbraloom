@@ -1,5 +1,12 @@
 # @umbraloom/engine
 
+## 0.4.0
+
+### Minor Changes
+
+- 40fa617: Add durable knowledge status management, deterministic cross-archived recall, optional verification evidence, custom per-delivery stage plans, and optional delivery completion notes. Expose knowledge, recall, evidence, and plan context through the CLI and host prompts; keep evidence and plan completeness non-blocking. Remove the Umbraloom MCP server, its SDK dependency, and MCP-specific host instructions; hosts use local Core access, the CLI, and skills.
+- 7c6874e: Add local Core replicas and whole-Core synchronization with `core clone` and `core sync`. Support shared-folder and Git transports, `--pull`/`--push`/`--status`, conflict workspaces resolved by a host agent, and the `umbraloom-sync` capability skill.
+
 ## 0.3.0
 
 ### Minor Changes
