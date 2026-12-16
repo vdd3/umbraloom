@@ -28,6 +28,7 @@ import { SpecStore } from './spec/spec-store';
 import { StageWorkflowService } from './stage/stage-workflow-service';
 import { TaskService } from './task/task-service';
 import { FolderStorageProvider } from './storage/folder-storage-provider';
+import { CoreSyncService } from './sync/core-sync-service';
 import { TraceStore } from './traces/trace-store';
 
 export interface UmbraloomRuntimeOptions {
@@ -57,6 +58,7 @@ export interface UmbraloomRuntime {
   readonly localContext: LocalContextStore;
   readonly deliverySelection: DeliverySelectionService;
   readonly moduleStore: ModuleStore;
+  readonly coreSync: CoreSyncService;
 }
 
 export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): UmbraloomRuntime {
@@ -140,6 +142,13 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
   const localContext = new FileLocalContextStore(homeStorage, homeLocks);
   const deliverySelection = new DeliverySelectionService(deliveries, localContext);
   const moduleStore = new FolderModuleStore(join(home, 'modules'), homeLocks);
+  const coreSync = new CoreSyncService({
+    coreRegistry,
+    home,
+    locks: homeLocks,
+    clock: options.clock,
+    ids,
+  });
 
   return {
     home,
@@ -161,5 +170,6 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     localContext,
     deliverySelection,
     moduleStore,
+    coreSync,
   };
 }

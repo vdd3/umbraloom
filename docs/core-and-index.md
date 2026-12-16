@@ -120,8 +120,15 @@ umbraloom init -p
 # Team Core in a shared directory
 umbraloom init -t -n Acme -l /path/to/shared-core
 
-# Another machine joins the same team Core
+# Another machine joins the same team Core directly
 umbraloom core join /path/to/shared-core
+
+# Or keep a local replica of the team Core for explicit whole-Core sync
+umbraloom core clone /path/to/shared-core
+umbraloom core clone git@github.com:example/team-core.git --transport git
+umbraloom core sync
+umbraloom core sync --pull
+umbraloom core sync --status
 
 # Switch the default Core
 umbraloom core use acme
@@ -140,6 +147,8 @@ umbraloom doctor
 ```
 
 `core path` prints the local directory of the Core associated with the current project. Hosts can use that path with their file tools to read local Core records read-only; the CLI remains the write surface. The installed `umbraloom-core-access` capability skill explains the layout and boundaries.
+
+`core clone` creates a local replica with the same logical Core ID. `core sync` keeps it synchronized with a shared-directory or Git remote; see [Core Synchronization](core-sync.md) for the three-way model and conflict workflow.
 
 ## IDs
 

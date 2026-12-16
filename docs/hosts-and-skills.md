@@ -70,13 +70,14 @@ Stage progression remains explicit. The host prompts do not advance or reopen a 
 
 ## Built-in capability skills
 
-`host install` also installs three built-in capability skills. They are command-independent instructions that host agents can load when relevant; the workflow commands remain the explicit user-invoked actions.
+`host install` also installs four built-in capability skills. They are command-independent instructions that host agents can load when relevant; the workflow commands remain the explicit user-invoked actions.
 
 | Skill                   | Use for                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------- |
 | `umbraloom-core-access` | Locating the local Core with `umbraloom core path`, reading its layout, and read-only rules |
 | `umbraloom-memory`      | Recall, knowledge curation, source/snapshot access, and verification evidence               |
 | `umbraloom-delivery`    | Stage/spec semantics, live Change plans, revisions, verification, and delivery archive      |
+| `umbraloom-sync`        | Refreshing or pushing a local Core replica and resolving sync conflict workspaces           |
 
 The capability skills are generated as ordinary host skill directories:
 
@@ -85,7 +86,7 @@ The capability skills are generated as ordinary host skill directories:
 - Qoder: `.qoder/skills/<skill-name>/SKILL.md`
 - DeepSeek Harness: `.dsh/skills/<skill-name>/SKILL.md`
 
-`host status` lists both capability skills and user semantic skills. They can be accessed directly, and compatible hosts may select them automatically from their descriptions. The built-in Core access skill tells the host to read local Core files read-only and to use the CLI for derived state and all writes.
+`host status` lists both capability skills and user semantic skills. They can be accessed directly, and compatible hosts may select them automatically from their descriptions. The built-in Core access skill tells the host to read local Core files read-only and to use the CLI for derived state and all writes. The sync skill points the host at the conflict workspace and keeps conflict merging out of the Core directory; see [Core Synchronization](core-sync.md).
 
 ## Semantic skills
 

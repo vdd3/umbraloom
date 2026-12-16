@@ -9,5 +9,6 @@
 - Learn about memory, recall, and evidence: [Knowledge, Recall, and Evidence](memory-and-recall.md).
 - Learn about modules and semantic skills: [Modules, Capabilities, and Version Pinning](modules.md).
 - Learn about host integration: [Host Adapters and Semantic Skills](hosts-and-skills.md).
+- Learn about local replicas and team sync: [Core Synchronization](core-sync.md).
 - Read the [architecture decision records](adr/) for accepted design decisions.
 - See [CONTRIBUTING](../CONTRIBUTING.md), [SECURITY](../SECURITY.md), and [SUPPORT](../SUPPORT.md) for project processes.
