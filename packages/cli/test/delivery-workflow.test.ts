@@ -59,6 +59,32 @@ async function setupProject(run: (args: string[], cwd: string) => Promise<string
   await run(['project', 'add'], path);
 }
 
+async function markWorkflowComplete(home: string, deliveryId: string): Promise<void> {
+  const directory = join(home, 'cores', 'personal', 'deliveries', deliveryId);
+  await mkdir(directory, { recursive: true });
+  await writeFile(
+    join(directory, 'workflow.yaml'),
+    [
+      'schemaVersion: 2',
+      `deliveryId: ${deliveryId}`,
+      'stages:',
+      '  - id: requirements',
+      '    title: Requirements',
+      '    specKinds:',
+      '      - requirement',
+      '    status: done',
+      '  - id: verify',
+      '    title: Verify',
+      '    specKinds:',
+      '      - test-analysis',
+      '      - test-case',
+      '    specKindMode: any',
+      '    status: done',
+      '',
+    ].join('\n'),
+  );
+}
+
 describe('CLI delivery workflow', () => {
   it('runs the delivery change lifecycle with CLI commands only', async () => {
     const temp = await createTemp();
@@ -119,11 +145,9 @@ describe('CLI delivery workflow', () => {
     expect(createOutput.join('\n')).toContain('add-refund-specs');
     expect(createOutput.join('\n')).toContain('proposed');
 
-    await run(['change', 'approve', 'add-refund-specs'], backend);
     await run(['change', 'apply', 'add-refund-specs'], backend);
-    await run(['change', 'verify', 'add-refund-specs'], backend);
-    const archiveOutput = await run(['change', 'archive', 'add-refund-specs'], backend);
-    expect(archiveOutput.join('\n')).toContain('archived');
+    const verifyOutput = await run(['change', 'verify', 'add-refund-specs'], backend);
+    expect(verifyOutput.join('\n')).toContain('merged');
 
     const listOutput = await run(['delivery', 'list'], backend);
     expect(listOutput.join('\n')).toContain('* order-refunds');
@@ -140,9 +164,9 @@ describe('CLI delivery workflow', () => {
 
     const changeShowOutput = await run(['change', 'show', 'add-refund-specs'], backend);
     const shownChange = changeShowOutput.join('\n');
-    expect(shownChange).toContain('Status: archived');
+    expect(shownChange).toContain('Status: merged');
     expect(shownChange).toContain('Events:');
-    expect(shownChange).toContain('change.archived');
+    expect(shownChange).toContain('change.merged');
     expect(shownChange).toContain('Trace:');
     expect(shownChange).toContain('changes -> spec:req-refunds');
 
@@ -150,7 +174,7 @@ describe('CLI delivery workflow', () => {
     const backendStatusOutput = backendStatus.join('\n');
     expect(backendStatusOutput).toContain('Selected delivery: order-refunds');
     expect(backendStatusOutput).toContain('Specs: 3');
-    expect(backendStatusOutput).toContain('archived 1');
+    expect(backendStatusOutput).toContain('merged 1');
 
     const frontendStatus = await run(['status'], frontend);
     expect(frontendStatus.join('\n')).toContain('Selected delivery: none');
@@ -196,6 +220,7 @@ describe('CLI delivery workflow', () => {
     const backendStillSelected = (await run(['status'], backend)).join('\n');
     expect(backendStillSelected).toContain('Selected delivery: backend-only');
 
+    await markWorkflowComplete(home, 'backend-only');
     await run(['delivery', 'archive', 'backend-only'], backend);
     const backendAfterArchive = (await run(['status'], backend)).join('\n');
     expect(backendAfterArchive).toContain('Selected delivery: none');

@@ -54,7 +54,7 @@ function createRunner(home: string) {
   };
 }
 
-async function archiveStageSpecs(
+async function mergeStageSpecs(
   run: (args: string[], cwd: string) => Promise<string[]>,
   temp: TempDirectory,
   cwd: string,
@@ -74,13 +74,13 @@ async function archiveStageSpecs(
       '      deliveryId: order-refunds',
       '    content: Refund requirements.',
       '  - action: add',
-      '    specId: design-refunds',
-      '    title: Refund design',
-      '    kind: design',
+      '    specId: system-refunds',
+      '    title: Refund system analysis',
+      '    kind: system-analysis',
       '    scope:',
       '      type: delivery',
       '      deliveryId: order-refunds',
-      '    content: Refund design.',
+      '    content: Refund system analysis.',
       '  - action: add',
       '    specId: framework-refunds',
       '    title: Refund framework',
@@ -98,20 +98,20 @@ async function archiveStageSpecs(
       '      deliveryId: order-refunds',
       '    content: Refund fill.',
       '  - action: add',
-      '    specId: verify-refunds',
-      '    title: Refund verification',
-      '    kind: verification',
+      '    specId: test-refunds',
+      '    title: Refund test analysis',
+      '    kind: test-analysis',
       '    scope:',
       '      type: delivery',
       '      deliveryId: order-refunds',
-      '    content: Refund verification.',
+      '    content: Refund test analysis.',
       '',
     ].join('\n'),
   );
 
   const created = await run(['change', 'create', '--file', changeFile], cwd);
   expect(created.join('\n')).toContain('add-delivery-stage-specs');
-  for (const action of ['approve', 'apply', 'verify', 'archive']) {
+  for (const action of ['apply', 'verify']) {
     await run(['change', action, 'add-delivery-stage-specs'], cwd);
   }
 }
@@ -136,7 +136,7 @@ describe('CLI stage workflow', () => {
     lines = await run(['stage', 'show'], backend);
     expect(lines.join('\n')).toContain('Stage: requirements (1/5)');
     expect(lines.join('\n')).toContain('Gate: blocked');
-    expect(lines.join('\n')).toContain('No spec of kind "requirement" exists for this delivery');
+    expect(lines.join('\n')).toContain('Missing specs for kinds: requirement');
 
     lines = await run(['status'], backend);
     expect(lines.join('\n')).toContain('Stage: requirements (1/5) [active]');
@@ -145,7 +145,7 @@ describe('CLI stage workflow', () => {
       code: 'STAGE_GATE_BLOCKED',
     });
 
-    await archiveStageSpecs(run, temp, backend);
+    await mergeStageSpecs(run, temp, backend);
 
     lines = await run(['stage', 'show'], backend);
     expect(lines.join('\n')).toContain('Gate: ready');
@@ -153,7 +153,7 @@ describe('CLI stage workflow', () => {
 
     lines = await run(['stage', 'next'], backend);
     expect(lines.join('\n')).toContain(
-      'Completed stage "requirements"; current stage is "design".',
+      'Completed stage "requirements"; current stage is "system-analysis".',
     );
 
     await expect(run(['stage', 'reopen', 'fill'], backend)).rejects.toMatchObject({
@@ -170,17 +170,17 @@ describe('CLI stage workflow', () => {
     lines = await run(['stage', 'show'], backend);
     expect(lines.join('\n')).toContain('All stages are done for delivery "order-refunds".');
 
-    lines = await run(['stage', 'reopen', 'design'], backend);
+    lines = await run(['stage', 'reopen', 'system-analysis'], backend);
     expect(lines.join('\n')).toContain(
-      'Reopened stage "design"; reset stages: design, framework, fill, verify.',
+      'Reopened stage "system-analysis"; reset stages: system-analysis, framework, fill, verify.',
     );
 
     lines = await run(['stage', 'list'], backend);
-    expect(lines.join('\n')).toContain('Current stage: design (2/5)');
-    expect(lines.join('\n')).toContain('> 2. design  Design  [active]');
+    expect(lines.join('\n')).toContain('Current stage: system-analysis (2/5)');
+    expect(lines.join('\n')).toContain('> 2. system-analysis  System Analysis  [active]');
     expect(lines.join('\n')).toContain('3. framework  Framework  [pending]');
 
-    lines = await run(['stage', 'show', 'design'], backend);
+    lines = await run(['stage', 'show', 'system-analysis'], backend);
     expect(lines.join('\n')).toContain('Status: active');
     expect(lines.join('\n')).toContain('Gate: ready');
   });

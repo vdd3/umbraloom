@@ -1,6 +1,6 @@
 # ADR 0005: Delivery, specification, change, and selection model
 
-- Status: accepted
+- Status: accepted; change approval, archive, and merge semantics superseded by [ADR 0009](0009-sources-projects-and-mcp.md)
 - Date: 2026-12-14
 - Related: [ADR 0006](0006-module-store-and-pinning.md) (module version pinning)
 

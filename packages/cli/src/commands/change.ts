@@ -26,10 +26,6 @@ interface ListOptions {
   delivery?: string;
 }
 
-interface ApproveOptions {
-  by: string;
-}
-
 export class ChangeCommand implements CliCommand {
   readonly name = 'change';
   readonly description = 'Manage change proposals.';
@@ -116,18 +112,8 @@ export class ChangeCommand implements CliCommand {
       });
 
     change
-      .command('approve <changeId>')
-      .description('Approve the current content of a change.')
-      .option('--by <name>', 'Approver label', 'local')
-      .action(async (changeId: string, options: ApproveOptions) => {
-        const scope = await resolveCwdScope(context);
-        const approved = await context.runtime.changes.approve(scope.core, changeId, options.by);
-        console.log(`Approved change "${approved.id}" (${approved.title}).`);
-      });
-
-    change
       .command('apply <changeId>')
-      .description('Mark an approved change as applied.')
+      .description('Mark a proposed change as applied and ready for implementation.')
       .action(async (changeId: string) => {
         const scope = await resolveCwdScope(context);
         const applied = await context.runtime.changes.apply(scope.core, changeId);
@@ -136,20 +122,11 @@ export class ChangeCommand implements CliCommand {
 
     change
       .command('verify <changeId>')
-      .description('Mark an applied change as verified.')
+      .description('Verify an applied change and merge its targets into the current specs.')
       .action(async (changeId: string) => {
         const scope = await resolveCwdScope(context);
         const verified = await context.runtime.changes.verify(scope.core, changeId);
-        console.log(`Verified change "${verified.id}" (${verified.status}).`);
-      });
-
-    change
-      .command('archive <changeId>')
-      .description('Archive a verified change and merge its spec deltas.')
-      .action(async (changeId: string) => {
-        const scope = await resolveCwdScope(context);
-        const archived = await context.runtime.changes.archive(scope.core, changeId);
-        console.log(`Archived change "${archived.id}" (${archived.status}).`);
+        console.log(`Verified and merged change "${verified.id}" (${verified.status}).`);
       });
   }
 }
@@ -161,14 +138,6 @@ function printChange(change: Change): void {
   console.log(`Status: ${change.status}`);
   if (change.description) {
     console.log(`Description: ${change.description}`);
-  }
-
-  if (change.approval) {
-    console.log(
-      `Approval: ${change.approval.approvedBy} at ${change.approval.approvedAt} (hash ${change.approval.contentHash})`,
-    );
-  } else {
-    console.log('Approval: none');
   }
 
   console.log('Targets:');
@@ -196,8 +165,8 @@ function printChange(change: Change): void {
   if (change.verifiedAt) {
     console.log(`Verified: ${change.verifiedAt}`);
   }
-  if (change.archivedAt) {
-    console.log(`Archived: ${change.archivedAt}`);
+  if (change.mergedAt) {
+    console.log(`Merged: ${change.mergedAt}`);
   }
 }
 

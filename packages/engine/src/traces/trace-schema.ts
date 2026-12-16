@@ -12,6 +12,7 @@ export const traceEntityKindSchema = z.enum([
   'change',
   'task',
   'requirement',
+  'source',
 ]);
 
 export const traceEntitySchema = z.object({

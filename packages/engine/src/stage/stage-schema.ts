@@ -8,12 +8,14 @@ import { idSchema } from '../ids';
 import { specKindSchema } from '../spec/spec-schema';
 
 export const stageStatusSchema = z.enum(['pending', 'active', 'done']);
+export const stageSpecKindModeSchema = z.enum(['all', 'any']);
 
 export const stageDefinitionSchema = z.object({
   id: idSchema,
   title: z.string().min(1),
   description: z.string().default(''),
-  specKind: specKindSchema,
+  specKinds: z.array(specKindSchema).min(1),
+  specKindMode: stageSpecKindModeSchema.default('all'),
 });
 
 export const stageWorkflowStageSchema = stageDefinitionSchema.extend({
@@ -22,7 +24,7 @@ export const stageWorkflowStageSchema = stageDefinitionSchema.extend({
 
 export const stageWorkflowSchema = z
   .object({
-    schemaVersion: z.literal(1),
+    schemaVersion: z.literal(2),
     deliveryId: idSchema,
     stages: z.array(stageWorkflowStageSchema).min(1),
   })
@@ -79,6 +81,7 @@ export const stageWorkflowSchema = z
   });
 
 export type StageStatus = z.infer<typeof stageStatusSchema>;
+export type StageSpecKindMode = z.infer<typeof stageSpecKindModeSchema>;
 export type StageDefinition = z.infer<typeof stageDefinitionSchema>;
 export type StageWorkflowStage = z.infer<typeof stageWorkflowStageSchema>;
 export type StageWorkflow = z.infer<typeof stageWorkflowSchema>;
@@ -88,37 +91,42 @@ export const DEFAULT_STAGE_PLAN: readonly StageDefinition[] = [
     id: 'requirements',
     title: 'Requirements',
     description: 'Capture product intent and acceptance criteria.',
-    specKind: 'requirement',
+    specKinds: ['requirement'],
+    specKindMode: 'all',
   },
   {
-    id: 'design',
-    title: 'Design',
-    description: 'Define the architecture, contracts, and constraints.',
-    specKind: 'design',
+    id: 'system-analysis',
+    title: 'System Analysis',
+    description: 'Analyze the system, contracts, and implementation constraints.',
+    specKinds: ['system-analysis'],
+    specKindMode: 'all',
   },
   {
     id: 'framework',
     title: 'Framework',
     description: 'Create the structural skeleton and interfaces before filling content.',
-    specKind: 'framework',
+    specKinds: ['framework'],
+    specKindMode: 'all',
   },
   {
     id: 'fill',
     title: 'Fill',
     description: 'Fill the framework with behavior and content.',
-    specKind: 'implementation',
+    specKinds: ['implementation'],
+    specKindMode: 'all',
   },
   {
     id: 'verify',
     title: 'Verify',
-    description: 'Verify the delivered behavior and record evidence.',
-    specKind: 'verification',
+    description: 'Verify the delivered behavior using test analysis or test cases.',
+    specKinds: ['test-analysis', 'test-case'],
+    specKindMode: 'any',
   },
 ];
 
 export function defaultStageWorkflow(deliveryId: string): StageWorkflow {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     deliveryId,
     stages: DEFAULT_STAGE_PLAN.map((stage, index) => ({
       ...stage,

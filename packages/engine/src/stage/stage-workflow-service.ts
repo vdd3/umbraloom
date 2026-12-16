@@ -17,6 +17,7 @@ import {
   defaultStageWorkflow,
   stageWorkflowPath,
   stageWorkflowSchema,
+  type StageSpecKindMode,
   type StageWorkflow,
 } from './stage-schema';
 
@@ -29,9 +30,11 @@ export interface StageWorkflowServiceOptions {
 
 export interface StageGateResult {
   stageId: string;
-  specKind: string;
+  specKinds: string[];
+  specKindMode: StageSpecKindMode;
   ready: boolean;
   specIds: string[];
+  missingSpecKinds: string[];
   openChangeIds: string[];
   previousStageIdsNotDone: string[];
 }
@@ -243,14 +246,23 @@ export class StageWorkflowService {
       .filter((item) => item.status !== 'done')
       .map((item) => item.id);
 
-    const specs = await this.options.specs.list(core, { kind: stage.specKind });
-    const scopedSpecs = specs.filter((spec) => scopeBelongsToDelivery(spec.scope, delivery));
-    const specIds = scopedSpecs.map((spec) => spec.id).sort();
+    const requiredKinds = new Set(stage.specKinds);
+    const specs = (await this.options.specs.list(core)).filter(
+      (spec) => requiredKinds.has(spec.kind) && scopeBelongsToDelivery(spec.scope, delivery),
+    );
+    const specIds = specs.map((spec) => spec.id).sort();
     const relevantSpecIds = new Set(specIds);
+    const availableKinds = new Set(specs.map((spec) => spec.kind));
+    const missingSpecKinds =
+      stage.specKindMode === 'all'
+        ? stage.specKinds.filter((kind) => !availableKinds.has(kind))
+        : stage.specKinds.every((kind) => !availableKinds.has(kind))
+          ? [...stage.specKinds]
+          : [];
 
     const changes = await this.options.changes.list(core, { deliveryId: delivery.id });
     const openChangeIds = changes
-      .filter((change) => change.status !== 'archived')
+      .filter((change) => change.status !== 'merged')
       .filter((change) =>
         change.targets.some((target) => {
           if (relevantSpecIds.has(target.specId)) {
@@ -258,7 +270,7 @@ export class StageWorkflowService {
           }
           return (
             target.action === 'add' &&
-            target.kind === stage.specKind &&
+            requiredKinds.has(target.kind) &&
             scopeBelongsToDelivery(target.scope, delivery)
           );
         }),
@@ -268,12 +280,14 @@ export class StageWorkflowService {
 
     return {
       stageId,
-      specKind: stage.specKind,
+      specKinds: [...stage.specKinds],
+      specKindMode: stage.specKindMode,
       ready:
         previousStageIdsNotDone.length === 0 &&
-        relevantSpecIds.size > 0 &&
+        missingSpecKinds.length === 0 &&
         openChangeIds.length === 0,
       specIds,
+      missingSpecKinds,
       openChangeIds,
       previousStageIdsNotDone,
     };
@@ -291,8 +305,13 @@ function formatGateBlockers(gate: StageGateResult): string {
   if (gate.previousStageIdsNotDone.length > 0) {
     blockers.push(`Earlier stages are not done: ${gate.previousStageIdsNotDone.join(', ')}.`);
   }
-  if (gate.specIds.length === 0) {
-    blockers.push(`No spec of kind "${gate.specKind}" exists for this delivery.`);
+  if (gate.missingSpecKinds.length > 0) {
+    const kinds = gate.missingSpecKinds.map((kind) => `"${kind}"`).join(', ');
+    blockers.push(
+      gate.specKindMode === 'all'
+        ? `Missing specs for required kinds: ${kinds}.`
+        : `No spec exists for any required kind: ${kinds}.`,
+    );
   }
   if (gate.openChangeIds.length > 0) {
     blockers.push(`Open changes target this stage's specs: ${gate.openChangeIds.join(', ')}.`);

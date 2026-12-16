@@ -9,35 +9,36 @@
 
 简体中文 | [English](README.en.md)
 
-Umbraloom 是一个本地优先的开源工具，为编码代理提供从需求到交付的持续工作流与长期记忆。它把原型、会议和文档中的上下文整理为每个阶段的说明书，用 Change 管理每一次修改，按“先框架、后填充”的顺序完成代码交付，并将规格版本、事件、追溯关系和候选知识持续保存在 Core 中。
+Umbraloom 是一个本地优先的开源工具，为编码代理提供从需求到交付的持续工作流与长期记忆。它把原型、会议和文档等来源记录为链接、元数据与快照，整理为每个阶段的说明书，用 Change 管理每一次修改，按“先框架、后填充”的顺序完成代码交付，并将规格版本、事件、追溯关系和候选知识持续保存在 Core 中。
 
 编码代理负责理解、生成与实现；Umbraloom 负责结构、门控和记忆。
 
 ## 它解决什么问题
 
 - 上下文随会话结束而丢失，关键决策难以跨天、跨会话延续。
-- 需求、设计、实现和验证分散在不同文档或对话中，变更缺少审批和追溯。
+- 需求、系统分析、实现和验证分散在不同文档或对话中，变更缺少明确状态和追溯。
 - 阶段之间容易跳步，难以稳定地坚持“先框架、后填充”。
 - 不同编码代理各自维护流程，团队缺少统一的交付基线。
 
 ## 如何工作
 
-一次交付围绕阶段说明书推进：输入被整理为当前阶段的说明书，每次修改都以 Change 提出并经过审批；代码先完成框架和接口，再填充内容并验证；归档后的规格版本、事件和追溯链接回到 Core，成为下一轮补充的基线。
+一次交付围绕阶段说明书推进：输入被整理为当前阶段的说明书，每次修改都以 Change 提出，由用户启动实现，验证后合并；代码先完成框架和接口，再填充内容并验证；需求结束后归档整个交付，规格版本、事件和追溯链接留在 Core，成为下一轮补充的基线。
 
 ![Umbraloom 交付闭环](docs/assets/readme/delivery-loop.png)
 
-_从原型、会议和文档等输入，到阶段说明书、Change、框架、填充、验证与归档，最终沉淀为 Core 长期记忆。_
+_从原型、会议和文档等输入，到阶段说明书、Change、框架、填充与验证，最终在整个交付归档后沉淀为 Core 长期记忆。_
 
 ## 核心能力
 
-| 能力             | 说明                                                                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 阶段工作流       | 默认按 `requirements → design → framework → fill → verify` 推进；`framework` 始终先于 `fill`；阶段具备门控，并支持从任意已完成阶段回灌。 |
-| Change 控制      | 以 `proposed → approved → applied → verified → archived` 管理每次修改，审批绑定内容哈希，归档校验 `baseVersion` 并保留完整来源。         |
-| 长期记忆         | 规格版本、事件日志、追溯链接和知识候选持续保存在 Core 中，供后续会话和后续交付复用。                                                     |
-| 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                              |
-| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，让代理直接驱动完整流程。                                            |
-| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录。                                                               |
+| 能力             | 说明                                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 阶段工作流       | 默认按 `requirements → system-analysis → framework → fill → verify` 推进；`framework` 始终先于 `fill`；verify 需要测分或用例；阶段具备门控，并支持从任意已完成阶段回灌。 |
+| Change 控制      | 以 `proposed → applied → verified → merged` 管理每次修改；验证后自动合并到规格，`baseVersion` 冲突可重试；需求结束后归档整个 Delivery。                                  |
+| 来源与 MCP       | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听，并通过只读 MCP 向宿主提供上下文。                                             |
+| 长期记忆         | 规格版本、事件日志、追溯链接和知识候选持续保存在 Core 中，供后续会话和后续交付复用。                                                                                     |
+| 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                              |
+| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，让代理直接驱动完整流程。                                                                            |
+| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录。                                                                                               |
 
 ## 快速开始
 
@@ -57,7 +58,7 @@ umbraloom stage list
 umbraloom host install claude-code
 ```
 
-之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。阶段说明书的创建、Change 文件格式和完整工作流见 [Delivery、规格与 Change](docs/delivery-and-change.md) 与 [阶段工作流](docs/stage-workflow.md)。
+之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。阶段说明书的创建、Change 文件格式和完整工作流见 [Delivery、规格与 Change](docs/delivery-and-change.md) 与 [阶段工作流](docs/stage-workflow.md)；来源、快照与宿主接入见 [来源与 MCP](docs/sources-and-mcp.md)。
 
 ## 支持的宿主
 
@@ -68,7 +69,7 @@ umbraloom host install claude-code
 | Qoder            | `/umbraloom:<command>` | `/umbraloom:stage` |
 | DeepSeek Harness | `/umbraloom-<command>` | `/umbraloom-stage` |
 
-可用命令包括 `status`、`stage`、`advance`、`reopen`、`propose`、`approve`、`apply`、`verify`、`archive`。宿主文件布局和安装规则见 [宿主适配与语义 skill](docs/hosts-and-skills.md)。
+可用命令包括 `status`、`stage`、`advance`、`reopen`、`propose`、`apply`、`verify`、`archive`。宿主可以用 `umbraloom mcp` 读取 Core 的上下文、来源和快照；宿主文件布局和安装规则见 [宿主适配与语义 skill](docs/hosts-and-skills.md)。
 
 ## 系统架构
 
@@ -76,9 +77,9 @@ umbraloom host install claude-code
 
 _CLI 与宿主命令通过结构化结果调用确定性引擎；端口层隔离存储、锁、宿主和来源适配；Core 保存交付状态与长期记忆。_
 
-- **Interaction**：CLI、宿主命令和语义 skill 构成代理与 Umbraloom 的交互层。
-- **Engine**：确定性的核心引擎，不调用模型；负责 Core/Index、Delivery/Stage、Change、Memory/Trace、模块系统和本地选择。
-- **Ports & adapters**：`StorageProvider`、`LockManager`、宿主与来源适配器提供稳定的扩展边界。
+- **Interaction**：CLI、宿主命令、MCP 和语义 skill 构成代理与 Umbraloom 的交互层。
+- **Engine**：确定性的核心引擎，不调用模型；负责 Core/Index、Delivery/Stage、Change、来源与快照、任务、Memory/Trace、模块系统和本地选择。
+- **Ports & adapters**：`StorageProvider`、`LockManager`、宿主与来源适配器提供稳定的扩展边界；远程来源由宿主现有工具访问。
 - **Runtime & storage**：本机 Home 保存 Index、上下文和锁；Folder Core 保存交付、规格、变更和日志，可与团队共享。
 
 ## 文档
@@ -87,6 +88,8 @@ _CLI 与宿主命令通过结构化结果调用确定性引擎；端口层隔离
 - [Core、Index 与项目](docs/core-and-index.md)
 - [Delivery、规格与 Change](docs/delivery-and-change.md)
 - [阶段工作流](docs/stage-workflow.md)
+- [来源与 MCP](docs/sources-and-mcp.md)
+- [项目加入与交付归档](docs/project-onboarding.md)
 - [模块、能力与版本固定](docs/modules.md)
 - [宿主适配与语义 skill](docs/hosts-and-skills.md)
 - [架构决策记录](docs/adr/)

@@ -104,7 +104,7 @@ function printStageList(workflow: StageWorkflow): void {
   workflow.stages.forEach((stage, index) => {
     const marker = stage.status === 'active' ? '>' : ' ';
     console.log(
-      `${marker} ${index + 1}. ${stage.id}  ${stage.title}  [${stage.status}]  spec kind: ${stage.specKind}`,
+      `${marker} ${index + 1}. ${stage.id}  ${stage.title}  [${stage.status}]  spec kinds: ${stage.specKinds.join(' | ')} (${stage.specKindMode})`,
     );
   });
 }
@@ -121,7 +121,7 @@ function printStage(
     console.log(`Description: ${stage.description}`);
   }
   console.log(`Status: ${stage.status}`);
-  console.log(`Spec kind: ${stage.specKind}`);
+  console.log(`Spec kinds: ${stage.specKinds.join(' | ')} (${stage.specKindMode})`);
   console.log(`Specs: ${gate.specIds.length > 0 ? gate.specIds.join(', ') : '(none)'}`);
   console.log(
     `Open changes: ${gate.openChangeIds.length > 0 ? gate.openChangeIds.join(', ') : '(none)'}`,
@@ -135,8 +135,13 @@ function printStage(
   if (gate.previousStageIdsNotDone.length > 0) {
     console.log(`- Earlier stages are not done: ${gate.previousStageIdsNotDone.join(', ')}`);
   }
-  if (gate.specIds.length === 0) {
-    console.log(`- No spec of kind "${gate.specKind}" exists for this delivery`);
+  if (gate.missingSpecKinds.length > 0) {
+    const kinds = gate.missingSpecKinds.join(', ');
+    console.log(
+      gate.specKindMode === 'all'
+        ? `- Missing specs for kinds: ${kinds}`
+        : `- No spec exists for any required kind: ${kinds}`,
+    );
   }
   if (gate.openChangeIds.length > 0) {
     console.log(`- Open changes: ${gate.openChangeIds.join(', ')}`);

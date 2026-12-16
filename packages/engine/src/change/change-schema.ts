@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { idSchema } from '../ids';
-import { specScopeSchema, type SpecScope } from '../spec/spec-schema';
+import { specScopeSchema } from '../spec/spec-schema';
 import { parseYamlWithSchema } from '../yaml';
 
 export const changeTaskStatusSchema = z.enum(['todo', 'doing', 'done']);
@@ -48,19 +47,7 @@ export const changeDraftSchema = z.object({
   tasks: z.array(changeTaskSchema).default([]),
 });
 
-export const changeApprovalSchema = z.object({
-  contentHash: z.string().min(1),
-  approvedAt: z.string().min(1),
-  approvedBy: z.string().min(1),
-});
-
-export const changeStatusSchema = z.enum([
-  'proposed',
-  'approved',
-  'applied',
-  'verified',
-  'archived',
-]);
+export const changeStatusSchema = z.enum(['proposed', 'applied', 'verified', 'merged']);
 
 export const changeSchema = z.object({
   schemaVersion: z.literal(1),
@@ -71,12 +58,11 @@ export const changeSchema = z.object({
   status: changeStatusSchema,
   targets: z.array(changeTargetSchema).min(1),
   tasks: z.array(changeTaskSchema).default([]),
-  approval: changeApprovalSchema.nullable().default(null),
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
   appliedAt: z.string().min(1).nullable().default(null),
   verifiedAt: z.string().min(1).nullable().default(null),
-  archivedAt: z.string().min(1).nullable().default(null),
+  mergedAt: z.string().min(1).nullable().default(null),
 });
 
 export type ChangeTaskStatus = z.infer<typeof changeTaskStatusSchema>;
@@ -85,7 +71,6 @@ export type AddSpecTarget = z.infer<typeof addSpecTargetSchema>;
 export type UpdateSpecTarget = z.infer<typeof updateSpecTargetSchema>;
 export type ChangeTarget = z.infer<typeof changeTargetSchema>;
 export type ChangeDraft = z.infer<typeof changeDraftSchema>;
-export type ChangeApproval = z.infer<typeof changeApprovalSchema>;
 export type ChangeStatus = z.infer<typeof changeStatusSchema>;
 export type Change = z.infer<typeof changeSchema>;
 
@@ -101,41 +86,4 @@ export function changePath(changeId: string): string {
 
 export function parseChangeDraft(content: string, source: string): ChangeDraft {
   return parseYamlWithSchema(content, changeDraftSchema, source, 'CHANGE_INVALID');
-}
-
-export function changeContentHash(
-  change: Pick<Change, 'deliveryId' | 'title' | 'description' | 'targets'>,
-): string {
-  const targets = change.targets.map((target) =>
-    target.action === 'add'
-      ? {
-          action: 'add' as const,
-          specId: target.specId,
-          title: target.title,
-          kind: target.kind,
-          scope: normalizeScope(target.scope),
-          content: target.content,
-        }
-      : {
-          action: 'update' as const,
-          specId: target.specId,
-          baseVersion: target.baseVersion,
-          content: target.content,
-        },
-  );
-
-  const canonical = {
-    deliveryId: change.deliveryId,
-    title: change.title,
-    description: change.description,
-    targets,
-  };
-
-  return createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
-}
-
-function normalizeScope(scope: SpecScope): SpecScope {
-  return scope.type === 'delivery'
-    ? { type: 'delivery', deliveryId: scope.deliveryId }
-    : { type: 'project', projectId: scope.projectId };
 }

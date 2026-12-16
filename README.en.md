@@ -9,35 +9,36 @@
 
 English | [简体中文](README.md)
 
-Umbraloom is a local-first open-source tool that gives coding agents a continuous delivery workflow and long-lived memory. It turns context from prototypes, meetings, and documents into a specification for each delivery stage, manages every change through the Change lifecycle, delivers code framework-first, and keeps spec versions, events, trace links, and knowledge candidates in a Core.
+Umbraloom is a local-first open-source tool that gives coding agents a continuous delivery workflow and long-lived memory. It records sources such as prototypes, meetings, and documents as links, metadata, and snapshots, turns them into a specification for each delivery stage, manages every change through the Change lifecycle, delivers code framework-first, and keeps spec versions, events, trace links, and knowledge candidates in a Core.
 
 Coding agents do the understanding, generation, and implementation. Umbraloom provides the structure, gates, and memory.
 
 ## What it solves
 
 - Context disappears when a session ends, so important decisions do not survive across sessions.
-- Requirements, design, implementation, and verification live in different documents or conversations without approval history or traceability.
+- Requirements, system analysis, implementation, and verification live in different documents or conversations without clear state or traceability.
 - Teams need a repeatable delivery baseline across projects and agents, not a set of one-off prompts.
 - Framework-first delivery is difficult to sustain without explicit stages and gates.
 
 ## How it works
 
-A delivery moves through stage specifications. Inputs become the specification for the current stage, every modification is proposed as a Change and passes review, frameworks and interfaces come before content and verification, and archived spec versions, events, and trace links return to the Core as the baseline for the next round.
+A delivery moves through stage specifications. Inputs become the specification for the current stage, every modification is proposed as a Change, the user starts implementation, and verification merges the result; frameworks and interfaces come before content and verification, and the whole delivery is archived once the requirement ends, leaving spec versions, events, and trace links in the Core as the baseline for the next round.
 
 ![The Umbraloom delivery loop](docs/assets/readme/delivery-loop.png)
 
-_From prototypes, meetings, and documents through stage specs, changes, framework, fill, verification, and archive into persistent Core memory._
+_From prototypes, meetings, and documents through stage specs, changes, framework, fill, and verification; the whole delivery is archived into persistent Core memory when the requirement ends._
 
 ## Core capabilities
 
-| Capability                  | Description                                                                                                                                                 |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stage workflow              | Default `requirements → design → framework → fill → verify`; `framework` always precedes `fill`; deterministic gates and re-entry from any completed stage. |
-| Change control              | `proposed → approved → applied → verified → archived`, with content-hash approval, `baseVersion` checks, and full provenance.                               |
-| Long-lived memory           | Spec versions, event logs, trace links, and knowledge candidates persist in the Core for later sessions and deliveries.                                     |
-| Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                       |
-| Host integration            | Project-local native commands for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                          |
-| Local-first                 | Personal and team Cores use a folder backend without requiring Git; a Core can be shared as a directory.                                                    |
+| Capability                  | Description                                                                                                                                                                                               |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage workflow              | Default `requirements → system-analysis → framework → fill → verify`; `framework` always precedes `fill`; verify needs test analysis or cases; deterministic gates and re-entry from any completed stage. |
+| Change control              | `proposed → applied → verified → merged`, with automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive.                                                       |
+| Sources and MCP             | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching; a read-only MCP context for hosts.                                 |
+| Long-lived memory           | Spec versions, event logs, trace links, and knowledge candidates persist in the Core for later sessions and deliveries.                                                                                   |
+| Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                     |
+| Host integration            | Project-local native commands for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                                                                        |
+| Local-first                 | Personal and team Cores use a folder backend without requiring Git; a Core can be shared as a directory.                                                                                                  |
 
 ## Quick start
 
@@ -57,7 +58,7 @@ umbraloom stage list
 umbraloom host install claude-code
 ```
 
-Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. See [Deliveries, Specs, and Changes](docs/delivery-and-change.md) and [Stage Workflow](docs/stage-workflow.md) for stage specification creation, Change files, and the complete workflow.
+Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. See [Deliveries, Specs, and Changes](docs/delivery-and-change.md) and [Stage Workflow](docs/stage-workflow.md) for stage specification creation, Change files, and the complete workflow; see [Sources and MCP](docs/sources-and-mcp.md) for sources, snapshots, and host access.
 
 ## Supported hosts
 
@@ -68,7 +69,7 @@ Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. See [Delive
 | Qoder            | `/umbraloom:<command>` | `/umbraloom:stage` |
 | DeepSeek Harness | `/umbraloom-<command>` | `/umbraloom-stage` |
 
-Available commands include `status`, `stage`, `advance`, `reopen`, `propose`, `approve`, `apply`, `verify`, and `archive`. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
+Available commands include `status`, `stage`, `advance`, `reopen`, `propose`, `apply`, `verify`, and `archive`. Hosts can read Core context, sources, and snapshots through `umbraloom mcp`. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
 
 ## Architecture
 
@@ -76,9 +77,9 @@ Available commands include `status`, `stage`, `advance`, `reopen`, `propose`, `a
 
 _CLI and host commands call the deterministic engine through structured results; the ports layer isolates storage, locks, hosts, and sources; the Core persists delivery state and long-lived memory._
 
-- **Interaction**: CLI, host commands, and semantic skills connect agents to Umbraloom.
-- **Engine**: deterministic and model-free; it owns Core/Index, Delivery/Stage, Change, Memory/Trace, modules, and local selection.
-- **Ports & adapters**: `StorageProvider`, `LockManager`, host adapters, and source adapters provide stable extension boundaries.
+- **Interaction**: CLI, host commands, MCP, and semantic skills connect agents to Umbraloom.
+- **Engine**: deterministic and model-free; it owns Core/Index, Delivery/Stage, Change, sources and snapshots, tasks, Memory/Trace, modules, and local selection.
+- **Ports & adapters**: `StorageProvider`, `LockManager`, host adapters, and source adapters provide stable extension boundaries; remote sources are accessed through the host's existing tools.
 - **Runtime & storage**: the local Home stores the Index, context, and locks; the Folder Core stores deliveries, specs, changes, and logs and can be shared by a team.
 
 ## Documentation
@@ -87,6 +88,8 @@ _CLI and host commands call the deterministic engine through structured results;
 - [Cores, Index, and Projects](docs/core-and-index.md)
 - [Deliveries, Specs, and Changes](docs/delivery-and-change.md)
 - [Stage Workflow](docs/stage-workflow.md)
+- [Sources and MCP](docs/sources-and-mcp.md)
+- [Project Onboarding and Delivery Archive](docs/project-onboarding.md)
 - [Modules, Capabilities, and Version Pinning](docs/modules.md)
 - [Host Adapters and Semantic Skills](docs/hosts-and-skills.md)
 - [Architecture decision records](docs/adr/)

@@ -13,7 +13,6 @@ import {
   type TempDirectory,
 } from '@umbraloom/test-kit';
 import {
-  changeContentHash,
   changePath,
   createUmbraloomRuntime,
   type ChangeDraft,
@@ -151,25 +150,20 @@ describe('Delivery, spec, and change lifecycle', () => {
       ),
     ).toEqual(['change.created']);
 
-    await expect(workspace.runtime.changes.apply(workspace.core, change.id)).rejects.toMatchObject({
-      code: 'CHANGE_INVALID_STATE',
-    });
-
-    const approved = await workspace.runtime.changes.approve(workspace.core, change.id, 'reviewer');
-    expect(approved.status).toBe('approved');
-    expect(approved.approval?.approvedBy).toBe('reviewer');
-    expect(approved.approval?.contentHash).toBe(changeContentHash(approved));
+    await expect(workspace.runtime.changes.verify(workspace.core, change.id)).rejects.toMatchObject(
+      {
+        code: 'CHANGE_INVALID_STATE',
+      },
+    );
 
     const applied = await workspace.runtime.changes.apply(workspace.core, change.id);
     expect(applied.status).toBe('applied');
     expect(applied.appliedAt).toBe(applied.updatedAt);
 
     const verified = await workspace.runtime.changes.verify(workspace.core, change.id);
-    expect(verified.status).toBe('verified');
-
-    const archived = await workspace.runtime.changes.archive(workspace.core, change.id);
-    expect(archived.status).toBe('archived');
-    expect(archived.archivedAt).toBe(archived.updatedAt);
+    expect(verified.status).toBe('merged');
+    expect(verified.verifiedAt).not.toBeNull();
+    expect(verified.mergedAt).toBe(verified.updatedAt);
 
     const specs = await workspace.runtime.specs.list(workspace.core);
     expect(specs.map((spec) => spec.id)).toEqual([
@@ -194,10 +188,9 @@ describe('Delivery, spec, and change lifecycle', () => {
       expect.arrayContaining([
         'delivery.created',
         'change.created',
-        'change.approved',
         'change.applied',
         'change.verified',
-        'change.archived',
+        'change.merged',
         'spec.version.created',
       ]),
     );
@@ -227,7 +220,7 @@ describe('Delivery, spec, and change lifecycle', () => {
       ids: new SequentialIdGenerator(),
     });
     const reloadedCore = await reloaded.coreRegistry.resolveCore('personal');
-    expect((await reloaded.changes.get(reloadedCore, change.id)).status).toBe('archived');
+    expect((await reloaded.changes.get(reloadedCore, change.id)).status).toBe('merged');
     expect((await reloaded.specs.get(reloadedCore, 'req-refunds')).version.content).toBe(
       'Customers can request a refund.',
     );
@@ -247,10 +240,8 @@ describe('Delivery, spec, and change lifecycle', () => {
         tasks: [],
       },
     });
-    await workspace.runtime.changes.approve(workspace.core, first.id, 'reviewer');
     await workspace.runtime.changes.apply(workspace.core, first.id);
     await workspace.runtime.changes.verify(workspace.core, first.id);
-    await workspace.runtime.changes.archive(workspace.core, first.id);
 
     const updateA = await workspace.runtime.changes.create(workspace.core, {
       deliveryId: delivery.id,
@@ -286,14 +277,11 @@ describe('Delivery, spec, and change lifecycle', () => {
     });
 
     for (const change of [updateA, updateB]) {
-      await workspace.runtime.changes.approve(workspace.core, change.id, 'reviewer');
       await workspace.runtime.changes.apply(workspace.core, change.id);
-      await workspace.runtime.changes.verify(workspace.core, change.id);
     }
-
-    await workspace.runtime.changes.archive(workspace.core, updateA.id);
+    await workspace.runtime.changes.verify(workspace.core, updateA.id);
     await expect(
-      workspace.runtime.changes.archive(workspace.core, updateB.id),
+      workspace.runtime.changes.verify(workspace.core, updateB.id),
     ).rejects.toMatchObject({ code: 'SPEC_VERSION_CONFLICT' });
 
     const current = await workspace.runtime.specs.get(workspace.core, 'req-refunds');
@@ -323,7 +311,7 @@ describe('Delivery, spec, and change lifecycle', () => {
     ).rejects.toMatchObject({ code: 'SPEC_VERSION_CONFLICT' });
   });
 
-  it('detects unapproved edits after approval', async () => {
+  it('verifies the current change content without an approval gate', async () => {
     const workspace = await createWorkspace();
     const backend = await attachProject(workspace, 'backend');
     const delivery = await createDelivery(workspace, [backend.id]);
@@ -331,32 +319,25 @@ describe('Delivery, spec, and change lifecycle', () => {
     const change = await workspace.runtime.changes.create(workspace.core, {
       deliveryId: delivery.id,
       draft: {
-        title: 'Approval check',
+        title: 'Current content check',
         description: '',
-        targets: [addSpec('Approval content v1.')],
+        targets: [addSpec('Current content v1.')],
         tasks: [],
       },
     });
-    await workspace.runtime.changes.approve(workspace.core, change.id, 'reviewer');
 
     const path = changePath(change.id);
     const original = await workspace.core.storage.read(path);
     expect(original).not.toBeNull();
-    const tampered = original!.replace('Approval content v1.', 'Approval content tampered.');
+    const tampered = original!.replace('Current content v1.', 'Current content edited.');
     expect(tampered).not.toBe(original);
     await workspace.core.storage.write(path, tampered);
 
-    await expect(workspace.runtime.changes.apply(workspace.core, change.id)).rejects.toMatchObject({
-      code: 'CHANGE_APPROVAL_MISMATCH',
-    });
-
-    await workspace.runtime.changes.approve(workspace.core, change.id, 'reviewer');
     await workspace.runtime.changes.apply(workspace.core, change.id);
     await workspace.runtime.changes.verify(workspace.core, change.id);
-    await workspace.runtime.changes.archive(workspace.core, change.id);
 
     expect((await workspace.runtime.specs.get(workspace.core, 'req-refunds')).version.content).toBe(
-      'Approval content tampered.',
+      'Current content edited.',
     );
   });
 

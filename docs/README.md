@@ -4,6 +4,8 @@
 - Learn about the storage model: [Cores, Index, and Projects](core-and-index.md).
 - Learn about deliveries and changes: [Deliveries, Specs, and Changes](delivery-and-change.md).
 - Learn about the delivery flow: [Stage Workflow](stage-workflow.md).
+- Learn about sources and host access: [Sources and MCP](sources-and-mcp.md).
+- Learn about adding projects and archiving: [Project Onboarding and Delivery Archive](project-onboarding.md).
 - Learn about modules and semantic skills: [Modules, Capabilities, and Version Pinning](modules.md).
 - Learn about host integration: [Host Adapters and Semantic Skills](hosts-and-skills.md).
 - Read the [architecture decision records](adr/) for accepted design decisions.

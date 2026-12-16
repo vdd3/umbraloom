@@ -32,6 +32,7 @@ export function createCli(dependencies: CliDependencies): Command {
   });
 
   const context: CommandContext = {
+    version: dependencies.version,
     clock: dependencies.clock,
     ids: dependencies.ids,
     cwd: dependencies.cwd ?? process.cwd(),

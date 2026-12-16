@@ -71,17 +71,23 @@ export class StatusCommand implements CliCommand {
         });
         const counts: Record<ChangeStatus, number> = {
           proposed: 0,
-          approved: 0,
           applied: 0,
           verified: 0,
-          archived: 0,
+          merged: 0,
         };
         for (const change of changes) {
           counts[change.status] += 1;
         }
         console.log(
-          `Changes: proposed ${counts.proposed}, approved ${counts.approved}, applied ${counts.applied}, verified ${counts.verified}, archived ${counts.archived}`,
+          `Changes: proposed ${counts.proposed}, applied ${counts.applied}, verified ${counts.verified}, merged ${counts.merged}`,
         );
+        const sourceCount = (await context.runtime.sources.listForDelivery(scope.core, selected.id))
+          .length;
+        const openTaskCount = (
+          await context.runtime.tasks.list(scope.core, { deliveryId: selected.id, status: 'open' })
+        ).length;
+        console.log(`Sources: ${sourceCount}`);
+        console.log(`Open tasks: ${openTaskCount}`);
       });
   }
 }
