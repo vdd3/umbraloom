@@ -41,17 +41,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Project addition at any stage with generated onboarding tasks and `task list/show/complete/cancel` commands.
 - Delivery archive as the completed-requirement boundary, requiring all stages done, all changes merged, and no open tasks.
 - Typed stage specs with `specKinds` and `specKindMode`, including the `system-analysis` stage and test-analysis/test-case verification.
-- Minimal read-only MCP server via `umbraloom mcp`, exposing delivery context, spec summaries and content, sources, open changes with their task plans/diagnostics, and open tasks.
-- Live spec-referenced Change task plans: `change revise` updates title, targets, or tasks before merge; `change show`, MCP context, and `change verify` report plan diagnostics as non-blocking warnings.
+- Live spec-referenced Change task plans: `change revise` updates title, targets, or tasks before merge; `change show` and `change verify` report plan diagnostics as non-blocking warnings.
 - Host `revise` command for user feedback during implementation, plus updated `apply` and `verify` prompts.
 - Short CLI options for common inputs, including `init -p/-t`, `-f` files, `-d` deliveries, `-p` projects, `-c` cores, and `-i` IDs.
 - Host `verify` prompts now check for test analysis or test cases, and host `archive` targets the completed delivery instead of a change.
-- P7 knowledge lifecycle with `knowledge add/list/show/confirm/supersede`, status events, and MCP knowledge browsing.
-- Deterministic cross-archived `recall` across deliveries, specs, sources, and confirmed knowledge, with active/candidate options and CLI/MCP/host entry points.
-- Optional verification evidence via `change evidence`, exposed in `change show` and MCP context; evidence remains non-blocking.
+- P7 knowledge lifecycle with `knowledge add/list/show/confirm/supersede`, status events, and CLI knowledge browsing.
+- Deterministic cross-archived `recall` across deliveries, specs, sources, and confirmed knowledge, with active/candidate options and CLI/host entry points.
+- Optional verification evidence via `change evidence`, exposed in `change show`; evidence remains non-blocking.
 - Custom per-delivery stage plans before any stage is done, with `stage plan show/set`, validation, and `stage.plan-set`; replacement after completion is rejected.
 - Optional delivery completion notes on `delivery archive`.
 - Host `recall` command plus updated host `propose`, `verify`, `archive`, and `stage` prompts for memory, evidence, notes, and custom plans.
+- Removed the read-only MCP server, its CLI dependency, and MCP-specific host instructions; terminal host access uses the CLI, local Core files, and skills.
 
 ### Changed
 

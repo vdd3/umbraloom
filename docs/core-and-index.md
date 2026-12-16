@@ -69,7 +69,7 @@ A Core is a directory at the location registered in the index. Its layout is:
   .locks/
 ```
 
-The delivery, spec, change, source, task, evidence, event, trace, and knowledge directories hold the shared delivery records. See [Deliveries, Specs, and Changes](delivery-and-change.md), [Stage Workflow](stage-workflow.md), [Sources and MCP](sources-and-mcp.md), [Knowledge, Recall, and Evidence](memory-and-recall.md), and [Project Onboarding and Delivery Archive](project-onboarding.md) for their formats and lifecycle.
+The delivery, spec, change, source, task, evidence, event, trace, and knowledge directories hold the shared delivery records. See [Deliveries, Specs, and Changes](delivery-and-change.md), [Stage Workflow](stage-workflow.md), [Sources](sources.md), [Knowledge, Recall, and Evidence](memory-and-recall.md), and [Project Onboarding and Delivery Archive](project-onboarding.md) for their formats and lifecycle.
 
 `core.yaml`:
 

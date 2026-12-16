@@ -1,6 +1,6 @@
 # ADR 0009: Sources, typed stage specs, project onboarding, and the MCP boundary
 
-- Status: accepted
+- Status: accepted; MCP boundary superseded by [ADR 0012](0012-remove-mcp-and-use-local-core.md)
 - Date: 2026-12-16
 - Related: [ADR 0005](0005-delivery-change-and-selection.md), [ADR 0007](0007-host-adapters-and-semantic-skills.md), [ADR 0008](0008-stage-workflow.md), [ADR 0010](0010-live-plan-revisions.md), [ADR 0011](0011-memory-recall-evidence-and-custom-plans.md)
 

@@ -1,6 +1,6 @@
-# Sources and MCP
+# Sources
 
-P6 adds a source layer to the Core and a minimal MCP interface for hosts. The source layer records links, metadata, optional access hints, and immutable text snapshots. It is deliberately provider-neutral: a team can keep its primary content in Yuque, a self-hosted Git repository, local directories, or another host tool, while the Core keeps the reference and the evidence used during delivery.
+The source layer records links, metadata, optional access hints, and immutable text snapshots. It is deliberately provider-neutral: a team can keep its primary content in Yuque, a self-hosted Git repository, local directories, or another host tool, while the Core keeps the reference and the evidence used during delivery.
 
 The Core does not store provider credentials and does not implement permissions. The host agent uses its own tools, MCP servers, CLI commands, and skills to access remote systems. The host then records the source reference and any captured snapshot in the Core.
 
@@ -52,7 +52,7 @@ capturedAt: '2026-03-01T10:05:00.000Z'
 metadata: {}
 ```
 
-Snapshots are text-based in P6. New content creates a new version with a content hash; earlier versions are preserved. A source can also exist before any snapshot has been captured. The source's `currentVersion` tracks the newest snapshot.
+Snapshots are text-based. New content creates a new version with a content hash; earlier versions are preserved. A source can also exist before any snapshot has been captured. The source's `currentVersion` tracks the newest snapshot.
 
 The snapshot is evidence, not the canonical remote document. When the remote document changes, capture a new snapshot or let a local watcher capture it. Core history is never overwritten.
 
@@ -86,55 +86,27 @@ Local imports use the file path as the locator and are intended for local or tea
 
 Sources add `source.created` and `source.snapshot-created` events. Delivery- and project-scoped sources also add `source → scope` trace links.
 
-## MCP interface
+## Host access
 
-`umbraloom mcp` starts a stdio MCP server for the current project. It uses the nearest project pointer and the selected delivery, just like other CLI commands. The server exposes six read-oriented tools:
+Hosts use the CLI for source metadata, snapshots, and writes:
 
-- `umbraloom_context`: Core, project, selected delivery, current stage, required spec kinds, spec summaries, sources, knowledge summaries, evidence, open changes with their task plans and plan diagnostics, and open tasks;
-- `umbraloom_get_spec`: a specification's metadata and selected version content;
-- `umbraloom_recall`: cross-delivery requirement memory search with active/candidate options;
-- `umbraloom_get_knowledge`: a durable knowledge entry;
-- `umbraloom_list_sources`: source links, metadata, locators, access hints, snapshot availability, and scope;
-- `umbraloom_get_source`: one source with snapshot metadata and optional snapshot content.
-
-The MCP interface does not perform writes. Hosts use the CLI for source creation, snapshot capture, proposals, plan revisions, knowledge curation, evidence recording, tasks, and lifecycle actions. This keeps the MCP surface read-oriented while allowing the host to use its own tools to fetch remote content.
-
-A host can configure the server with a stdio command such as:
-
-```json
-{
-  "mcpServers": {
-    "umbraloom": {
-      "command": "umbraloom",
-      "args": ["mcp"]
-    }
-  }
-}
+```bash
+umbraloom source list
+umbraloom source show refund-brief --content
+umbraloom source capture refund-brief -f refund-brief.md
 ```
 
-The exact configuration file and syntax depend on the host. Automatic host-specific MCP configuration is not generated in P6.
-
-### How a host uses the interface
-
-1. Call `umbraloom_context` to learn the selected delivery, current stage, required spec kinds, open changes with their task plans, related sources, knowledge, and evidence.
-2. Call `umbraloom_recall` before starting a new requirement to find relevant archived deliveries, specs, sources, and confirmed knowledge.
-3. Call `umbraloom_get_spec` to read a target specification before splitting its work into tasks; call `umbraloom_get_knowledge` for full knowledge content.
-4. Call `umbraloom_list_sources` or `umbraloom_get_source` to obtain each source's `provider`, `locator`, `accessHint`, and any stored snapshot.
-5. Use the host's existing tools, MCP servers, CLI commands, or skills to retrieve the remote content.
-6. Record the source reference and a normalized snapshot in the Core with `umbraloom source add` and `umbraloom source capture`.
-7. Generate a proposal, plan, and code using the host's own capabilities; record plan changes with `umbraloom change revise`. Never apply a proposal automatically without the user's action.
+When a host can read the local Core directory, it can inspect `sources/` directly as read-only data. Its own tools, MCP servers, CLI commands, and skills remain responsible for fetching remote content; the Core does not store provider credentials or implement permissions. Source records include `provider`, `locator`, and `accessHint` so the host can resolve the content in its own environment. A local replica and sync model for team Cores is planned separately.
 
 The host agent is responsible for resolving remote systems and producing content. The Core is responsible for references, hashes, scopes, versions, events, and trace links.
 
 ## Boundaries
 
-P6 source and MCP support does not include:
+Source support does not include:
 
 - built-in Yuque, Feishu, DingTalk, Tencent Meeting, or Git authentication;
 - provider-specific API clients or background remote synchronization;
 - permission or member management;
-- binary snapshots or attachment storage;
-- MCP write tools;
-- automatic host-specific MCP configuration files.
+- binary snapshots or attachment storage.
 
 The `source-connector` module type remains available for future installable adapters. The current design intentionally leaves provider access to the host and deployment environment.

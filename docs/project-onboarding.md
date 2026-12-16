@@ -38,7 +38,7 @@ The Core emits `delivery.project-onboarded` with the project, the current stage,
 
 Onboarding tasks are prompts for the host agent, not generated specifications:
 
-1. The host reads `umbraloom_context` through MCP or runs `umbraloom task list`, `umbraloom source list`, and `umbraloom spec list`.
+1. The host runs `umbraloom task list`, `umbraloom source list`, and `umbraloom spec list`.
 2. It uses the existing sources and specs to understand the new project and drafts a proposal for the missing specification.
 3. The user applies the proposal.
 4. The host implements or records the required result using its own tools.

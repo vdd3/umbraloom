@@ -34,7 +34,7 @@ _From prototypes, meetings, and documents through stage specs, changes, framewor
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stage workflow              | Default `requirements → system-analysis → framework → fill → verify`; `framework` always precedes `fill`; verify needs test analysis or cases; deterministic gates, custom plans before work starts, and re-entry from any completed stage. |
 | Change control              | `proposed → applied → verified → merged`, with spec-derived live task plans that can be revised, optional verification evidence, automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive.       |
-| Sources and MCP             | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching; a read-only MCP context for hosts with plans, knowledge, and evidence.                               |
+| Sources                     | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching.                                                                                                      |
 | Long-lived memory           | Spec versions, event logs, trace links, and knowledge entries persist in the Core; `knowledge` supports candidate, confirmed, and superseded states, and `recall` searches archived deliveries for reuse.                                   |
 | Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                                                       |
 | Host integration            | Project-local native commands for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                                                                                                          |
@@ -58,7 +58,7 @@ umbraloom stage list
 umbraloom host install claude-code
 ```
 
-Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. Common arguments have short forms, such as `init -p/-t`, `change create -f <path>`, and `spec list -d <delivery-id>`; run `umbraloom <command> --help` for the full list. See [Deliveries, Specs, and Changes](docs/delivery-and-change.md) and [Stage Workflow](docs/stage-workflow.md) for stage specification creation, Change files, and the complete workflow; see [Sources and MCP](docs/sources-and-mcp.md) for sources, snapshots, and host access.
+Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. Common arguments have short forms, such as `init -p/-t`, `change create -f <path>`, and `spec list -d <delivery-id>`; run `umbraloom <command> --help` for the full list. See [Deliveries, Specs, and Changes](docs/delivery-and-change.md) and [Stage Workflow](docs/stage-workflow.md) for stage specification creation, Change files, and the complete workflow; see [Sources](docs/sources.md) for sources and snapshots.
 
 ## Supported hosts
 
@@ -69,7 +69,7 @@ Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. Common argu
 | Qoder            | `/umbraloom:<command>` | `/umbraloom:stage` |
 | DeepSeek Harness | `/umbraloom-<command>` | `/umbraloom-stage` |
 
-Available commands include `status`, `recall`, `stage`, `advance`, `reopen`, `propose`, `apply`, `revise`, `verify`, and `archive`. Hosts can read Core context, plans, specs, sources, snapshots, knowledge, and evidence through `umbraloom mcp`. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
+Available commands include `status`, `recall`, `stage`, `advance`, `reopen`, `propose`, `apply`, `revise`, `verify`, and `archive`. Hosts read Core context, plans, specs, sources, snapshots, knowledge, and evidence through the CLI, semantic skills, and local Core files. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
 
 ## Architecture
 
@@ -77,7 +77,7 @@ Available commands include `status`, `recall`, `stage`, `advance`, `reopen`, `pr
 
 _CLI and host commands call the deterministic engine through structured results; the ports layer isolates storage, locks, hosts, and sources; the Core persists delivery state and long-lived memory._
 
-- **Interaction**: CLI, host commands, MCP, and semantic skills connect agents to Umbraloom.
+- **Interaction**: CLI, host commands, and semantic skills connect agents to Umbraloom.
 - **Engine**: deterministic and model-free; it owns Core/Index, Delivery/Stage, Change, sources and snapshots, tasks, Memory/Trace, modules, and local selection.
 - **Ports & adapters**: `StorageProvider`, `LockManager`, host adapters, and source adapters provide stable extension boundaries; remote sources are accessed through the host's existing tools.
 - **Runtime & storage**: the local Home stores the Index, context, and locks; the Folder Core stores deliveries, specs, changes, and logs and can be shared by a team.
@@ -88,7 +88,7 @@ _CLI and host commands call the deterministic engine through structured results;
 - [Cores, Index, and Projects](docs/core-and-index.md)
 - [Deliveries, Specs, and Changes](docs/delivery-and-change.md)
 - [Stage Workflow](docs/stage-workflow.md)
-- [Sources and MCP](docs/sources-and-mcp.md)
+- [Sources](docs/sources.md)
 - [Knowledge, Recall, and Evidence](docs/memory-and-recall.md)
 - [Project Onboarding and Delivery Archive](docs/project-onboarding.md)
 - [Modules, Capabilities, and Version Pinning](docs/modules.md)

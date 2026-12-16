@@ -41,7 +41,7 @@ A Core stores delivery data alongside project records:
   .locks/
 ```
 
-Specs, changes, sources, and tasks are Core-level records whose scope decides which delivery or project they belong to. A delivery's `workflow.yaml` is created when its stage workflow first changes. See [Stage Workflow](stage-workflow.md), [Sources and MCP](sources-and-mcp.md), and [Project Onboarding and Delivery Archive](project-onboarding.md).
+Specs, changes, sources, and tasks are Core-level records whose scope decides which delivery or project they belong to. A delivery's `workflow.yaml` is created when its stage workflow first changes. See [Stage Workflow](stage-workflow.md), [Sources](sources.md), and [Project Onboarding and Delivery Archive](project-onboarding.md).
 
 ## Deliveries
 
@@ -182,7 +182,7 @@ tasks:
     evidence: []
 ```
 
-Plan completeness is diagnostic, not a hard gate. `change show` and the MCP context report:
+Plan completeness is diagnostic, not a hard gate. `change show` reports:
 
 - target specs that are not referenced by any task;
 - tasks that are still `todo` or `doing`;
@@ -225,7 +225,7 @@ The host agent uses the Core sources and specs to create proposals for those tas
 - `change.revised` events record changes to a change's title, targets, or task plan while it is still active.
 - Knowledge events are `knowledge.added` and `knowledge.status-changed`; verification evidence emits `evidence.recorded`.
 - `traces/links.jsonl` is an append-only link log. Merging adds `change → spec` (`changes`), `change → delivery` (`belongs-to`), and `spec → project/delivery` (`scoped-to`) links. Sources also add `source → project/delivery` links.
-- `knowledge/<entry-id>.yaml` stores candidate, confirmed, and superseded entries with source event IDs. The engine and CLI expose add/get/list/status changes, and the MCP interface can browse and recall knowledge.
+- `knowledge/<entry-id>.yaml` stores candidate, confirmed, and superseded entries with source event IDs. The engine and CLI expose add/get/list/status changes, knowledge browsing, and recall.
 
 These records are queryable through the engine API. `change show` also prints the event timeline and outgoing trace links for a change.
 
@@ -268,4 +268,4 @@ Behavior:
 - If an update target's `baseVersion` is stale at merge time, the merge fails with `SPEC_VERSION_CONFLICT`, specs are untouched, and the change remains `verified`.
 - Task and source writes use their own record locks.
 
-See [ADR 0005](adr/0005-delivery-change-and-selection.md), [ADR 0008](adr/0008-stage-workflow.md), [ADR 0009](adr/0009-sources-projects-and-mcp.md), [ADR 0010](adr/0010-live-plan-revisions.md), [ADR 0011](adr/0011-memory-recall-evidence-and-custom-plans.md), and [Stage Workflow](stage-workflow.md).
+See [ADR 0005](adr/0005-delivery-change-and-selection.md), [ADR 0008](adr/0008-stage-workflow.md), [ADR 0009](adr/0009-sources-projects-and-mcp.md), [ADR 0010](adr/0010-live-plan-revisions.md), [ADR 0011](adr/0011-memory-recall-evidence-and-custom-plans.md), [ADR 0012](adr/0012-remove-mcp-and-use-local-core.md), and [Stage Workflow](stage-workflow.md).

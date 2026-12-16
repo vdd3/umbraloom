@@ -11,7 +11,6 @@ import { DoctorCommand } from './doctor';
 import { HostCommand } from './host';
 import { InitCommand } from './init';
 import { KnowledgeCommand } from './knowledge';
-import { McpCommand } from './mcp';
 import { ModuleCommand } from './module';
 import { ProjectCommand } from './project';
 import { RecallCommand } from './recall';
@@ -37,7 +36,6 @@ export function createDefaultCommands(): readonly CliCommand[] {
     new TaskCommand(),
     new KnowledgeCommand(),
     new RecallCommand(),
-    new McpCommand(),
     new HostCommand(),
     new StatusCommand(),
     new DoctorCommand(),

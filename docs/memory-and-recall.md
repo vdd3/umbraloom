@@ -79,17 +79,17 @@ Each result includes:
 
 Matching is case-insensitive token matching over titles, IDs, content, source metadata/latest snapshots, and knowledge content. This is intentionally simple and inspectable. The host agent decides which results are semantically relevant.
 
-### MCP access
+### Host access
 
-The read-only MCP interface exposes:
+The CLI is the supported read and write surface for this data:
 
-- `umbraloom_context`: includes selected-delivery knowledge summaries, evidence, open-change plans, sources, specs, and tasks;
-- `umbraloom_recall`: cross-delivery recall with the same options as the CLI;
-- `umbraloom_get_knowledge`: full knowledge entry content;
-- `umbraloom_get_spec`: specification metadata and selected-version content;
-- `umbraloom_list_sources` and `umbraloom_get_source`: source metadata, snapshots, and snapshot content.
+- `recall` for cross-delivery search;
+- `knowledge list/show` for full knowledge entries;
+- `spec list/show` for specifications;
+- `source list/show` for source metadata and snapshots;
+- `change show` for evidence.
 
-`umbraloom_recall` is read-only. Knowledge updates and evidence writes remain CLI operations.
+Hosts that can read the local Core directory may inspect knowledge and evidence files as read-only data. A documented local replica and sync model for team Cores is planned separately.
 
 ## Verification evidence
 

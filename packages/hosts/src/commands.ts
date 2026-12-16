@@ -11,7 +11,7 @@ export interface HostCommandDefinition {
 }
 
 const PROJECT_GUIDANCE =
-  'This project is managed by Umbraloom. Use the `umbraloom` CLI and its MCP interface; the Core is the source of truth and must not be edited directly. If relevant semantic skills are available in this host, read and follow them before acting. Use the host agent’s own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. Respect verification and stage gates; there is no approval step. Plans are living checklists: revise tasks and specification targets when the user gives feedback, and do not treat plan completeness as a hard gate. Stage progression and re-entry are explicit user actions; do not advance or reopen a stage unless the user asks.';
+  'This project is managed by Umbraloom. Use the `umbraloom` CLI; the Core is the source of truth and must not be edited directly. If relevant semantic skills are available in this host, read and follow them before acting. Use the host agent’s own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. Respect verification and stage gates; there is no approval step. Plans are living checklists: revise tasks and specification targets when the user gives feedback, and do not treat plan completeness as a hard gate. Stage progression and re-entry are explicit user actions; do not advance or reopen a stage unless the user asks.';
 
 export const HOST_COMMANDS: readonly HostCommandDefinition[] = [
   {
@@ -43,7 +43,7 @@ Summarize the Core, project, selected delivery, current stage, specs, sources, c
 Recall relevant requirement memory for the current project.
 
 1. Use the user's query or ask for the keywords that should drive the search.
-2. Run \`umbraloom recall <query>\` (add \`--all\` to include active deliveries, or \`--candidates\` to include candidate knowledge), or use the MCP \`umbraloom_recall\` tool.
+2. Run \`umbraloom recall <query>\` (add \`--all\` to include active deliveries, or \`--candidates\` to include candidate knowledge).
 3. Inspect relevant hits with \`umbraloom spec show <spec-id>\`, \`umbraloom knowledge show <knowledge-id>\`, and \`umbraloom source show <source-id>\` as needed.
 4. Summarize the relevant archived deliveries, specifications, sources, and knowledge with their IDs. State clearly when nothing relevant was found. Do not modify records.`,
   },

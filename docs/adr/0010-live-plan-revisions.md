@@ -1,6 +1,6 @@
 # ADR 0010: Live task plans and mid-flight change revisions
 
-- Status: accepted
+- Status: accepted; MCP context portion superseded by [ADR 0012](0012-remove-mcp-and-use-local-core.md)
 - Date: 2026-12-16
 - Related: [ADR 0005](0005-delivery-change-and-selection.md), [ADR 0007](0007-host-adapters-and-semantic-skills.md), [ADR 0008](0008-stage-workflow.md), [ADR 0009](0009-sources-projects-and-mcp.md), [ADR 0011](0011-memory-recall-evidence-and-custom-plans.md)
 

@@ -66,7 +66,7 @@ The generated prompts preserve the lifecycle, verification, and stage gates:
 - `verify` checks for test analysis or test cases in the Core before running verification; it can record optional evidence with `change evidence`, then `umbraloom change verify` marks the change verified and merges its specs. Plan coverage, task completion, and evidence are non-blocking.
 - `archive` only archives a completed delivery and requires every stage to be done, every change merged, and no open tasks. An optional completion note is passed with `--note`.
 
-Stage progression remains explicit. The host prompts do not advance or reopen a stage without a user request, and they do not edit Core files. The host uses its own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. See [Stage Workflow](stage-workflow.md) for the default plan, gates, and re-entry semantics, and [Sources and MCP](sources-and-mcp.md) for the source and MCP interface.
+Stage progression remains explicit. The host prompts do not advance or reopen a stage without a user request, and they do not edit Core files. The host uses its own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. See [Stage Workflow](stage-workflow.md) for the default plan, gates, and re-entry semantics, and [Sources](sources.md) for the source interface.
 
 ## Semantic skills
 
@@ -128,7 +128,6 @@ P4–P7 do not include:
 - the execution, sandboxing, or dynamic loading of module code;
 - loading installable host-adapter modules from the P3 module store;
 - remote module catalogs or host-specific prompts in user-level home directories;
-- automatic host-specific MCP configuration files;
 - built-in provider authentication, permissions, or platform-specific connectors;
 - automatic knowledge extraction or vector-based recall.
 

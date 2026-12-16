@@ -4,7 +4,7 @@
 - Learn about the storage model: [Cores, Index, and Projects](core-and-index.md).
 - Learn about deliveries and changes: [Deliveries, Specs, and Changes](delivery-and-change.md).
 - Learn about the delivery flow: [Stage Workflow](stage-workflow.md).
-- Learn about sources and host access: [Sources and MCP](sources-and-mcp.md).
+- Learn about sources and host access: [Sources](sources.md).
 - Learn about adding projects and archiving: [Project Onboarding and Delivery Archive](project-onboarding.md).
 - Learn about memory, recall, and evidence: [Knowledge, Recall, and Evidence](memory-and-recall.md).
 - Learn about modules and semantic skills: [Modules, Capabilities, and Version Pinning](modules.md).
