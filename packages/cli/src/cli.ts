@@ -22,7 +22,7 @@ export function createCli(dependencies: CliDependencies): Command {
 
   program
     .name('umbraloom')
-    .description('Spec-driven, memory-backed delivery workflow for coding agents.')
+    .description('A requirement delivery tool for AI agents: Core as the basis, Spec as the axis.')
     .version(dependencies.version);
 
   const runtime = createUmbraloomRuntime({
