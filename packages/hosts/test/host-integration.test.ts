@@ -84,6 +84,12 @@ describe('Host integration', () => {
   it('installs Claude Code commands and Codex skills', async () => {
     const fixture = await createFixture();
 
+    expect(HOST_SKILLS.map((skill) => skill.name)).toEqual([
+      'umbraloom-core-access',
+      'umbraloom-delivery',
+      'umbraloom-memory',
+      'umbraloom-sync',
+    ]);
     expect(fixture.service.listHosts().map((host) => host.id)).toEqual([
       'claude-code',
       'codex',

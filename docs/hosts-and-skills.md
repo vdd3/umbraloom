@@ -75,12 +75,14 @@ The host prompts do not edit Core files; they use their own tools, MCP servers, 
 | `umbraloom-delivery`    | Stage-template guidance, Core-driven spec impact, live Change plans, verification, archive  |
 | `umbraloom-sync`        | Refreshing or pushing a local Core replica and resolving sync conflict workspaces           |
 
-The capability skills are generated as ordinary host skill directories:
+The source for these skills lives at the repository root in `skills/<skill-name>/SKILL.md`; see [Built-in Skills](../skills/README.md). The `@umbraloom/hosts` build copies that directory into `dist/skills`, and `host install` injects each skill into the host:
 
 - Claude Code: `.claude/skills/<skill-name>/SKILL.md`
 - Codex: `.agents/skills/<skill-name>/SKILL.md`
 - Qoder: `.qoder/skills/<skill-name>/SKILL.md`
 - DeepSeek Harness: `.dsh/skills/<skill-name>/SKILL.md`
+
+`umbraloom host skills` lists the built-in capability skills without requiring an attached project. To add or change a built-in skill, add or edit its folder and `SKILL.md`; no TypeScript registry or code change is required. The folder name must match the frontmatter `name`. Command prompts remain generated host-command definitions rather than skill files.
 
 `host status` lists both capability skills and user semantic skills. They can be accessed directly, and compatible hosts may select them automatically from their descriptions. The built-in Core access skill tells the host to read local Core files read-only and to use the CLI for derived state and all writes. The sync skill points the host at the conflict workspace and keeps conflict merging out of the Core directory; see [Core Synchronization](core-sync.md).
 

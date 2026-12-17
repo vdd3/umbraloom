@@ -4,7 +4,7 @@
  */
 
 import type { Command } from 'commander';
-import type { HostAdapter, HostState } from '@umbraloom/hosts';
+import { HOST_SKILLS, type HostAdapter, type HostState } from '@umbraloom/hosts';
 import type { CliCommand, CommandContext } from './command';
 import { resolveAttachedProject } from './scope';
 
@@ -41,6 +41,15 @@ export class HostCommand implements CliCommand {
       });
 
     host
+      .command('skills')
+      .description('List built-in capability skills available for host injection.')
+      .action(async () => {
+        for (const skill of HOST_SKILLS) {
+          console.log(`${skill.name}  ${skill.description}`);
+        }
+      });
+
+    host
       .command('install <hostId>')
       .description(
         'Install or refresh host-native commands, capability skills, and semantic skills in this project.',
@@ -64,7 +73,11 @@ export class HostCommand implements CliCommand {
           (entry) => entry.kind === 'builtin-skill',
         );
         console.log(`Installed ${adapter.name} integration for this project.`);
-        console.log(`Capability skills: ${capabilitySkills.length}`);
+        console.log(
+          capabilitySkills.length > 0
+            ? `Capability skills: ${capabilitySkills.map((entry) => entry.path.split('/').at(-1)).join(', ')}`
+            : 'Capability skills: none',
+        );
         console.log(
           semanticSkills.length > 0
             ? `Semantic skills: ${semanticSkills.map((entry) => `${entry.moduleId}@${entry.moduleVersion}`).join(', ')}`

@@ -95,6 +95,7 @@ _CLI 与宿主命令通过结构化结果调用确定性引擎；端口层隔离
 - [项目加入与交付归档](docs/project-onboarding.md)
 - [模块、能力与版本固定](docs/modules.md)
 - [宿主适配与语义 skill](docs/hosts-and-skills.md)
+- [内置能力 skill](skills/README.md)
 - [Core 同步](docs/core-sync.md)
 - [架构决策记录](docs/adr/)
 - [English README](README.en.md)

@@ -95,6 +95,7 @@ _CLI and host commands call the deterministic engine through structured results;
 - [Project Onboarding and Delivery Archive](docs/project-onboarding.md)
 - [Modules, Capabilities, and Version Pinning](docs/modules.md)
 - [Host Adapters and Semantic Skills](docs/hosts-and-skills.md)
+- [Built-in Skills](skills/README.md)
 - [Core Synchronization](docs/core-sync.md)
 - [Architecture decision records](docs/adr/)
 - [简体中文 README](README.md)

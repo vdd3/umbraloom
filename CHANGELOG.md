@@ -60,6 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - P9 Core-led iteration: specification versions record `basis` references to specs, source snapshots, knowledge, and evidence.
 - `spec stale` and `spec impact` commands for direct and transitive downstream impact, with basis pins and freshness checks.
 - Stage templates remain as guidance only, without statuses or gates; custom templates can be changed at any time.
+- Built-in capability skills now live as top-level `skills/<name>/SKILL.md` source folders and are packaged into host builds for injection.
+- `umbraloom host skills` lists available built-in capability skills.
 
 ### Changed
 
