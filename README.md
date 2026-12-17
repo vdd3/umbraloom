@@ -9,7 +9,7 @@
 
 简体中文 | [English](README.en.md)
 
-Umbraloom 是一个本地优先的需求交付工具，面向能够使用文件、命令行和工具的 Agent。它把原型、会议和文档等来源记录为链接、元数据与快照，在 Core 中保存需求依据；版本化说明书（Spec）承载交付结构，Change 负责持续迭代，影响分析追踪需求变化如何传播。我们把这种以 Core + Spec 驱动交付的方式称为 Structured Delivery Management（SDM）。
+Umbraloom 是一个采用本地存储和显式同步的需求交付工具，面向能够使用文件、命令行和工具的 Agent。它把原型、会议和文档等来源记录为链接、元数据与快照，在 Core 中保存需求依据；版本化说明书（Spec）承载交付结构，Change 负责持续迭代，影响分析追踪需求变化如何传播。我们把这种以 Core + Spec 驱动交付的方式称为 Structured Delivery Management（SDM）。
 
 Agent 负责理解、生成与实现；Umbraloom 负责结构、变更传播和记忆。
 
@@ -30,18 +30,18 @@ _Agent 把原型、会议和文档等输入转为 Core 依据；Core 依据驱�
 
 ## 核心能力
 
-| 能力             | 说明                                                                                                                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core 依据        | 来源、快照、知识与证据保存在 Core 中，形成需求依据和长期交付记忆。                                                                                         |
-| Spec 说明书      | 版本化说明书（Spec）记录 `basis`；`spec stale` 和 `spec impact` 追踪需求变化的下游影响。                                                                   |
-| Change 迭代      | 以 `proposed → applied → verified → merged` 管理每次修改；计划按 Spec 拆分为可修订任务，可记录可选的验证证据，验证后自动合并到规格；需求可在任意时点变更。 |
-| 长期记忆         | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                          |
-| Agent 集成       | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 注入项目级命令和 capability skill，由 Agent 执行语义工作。                                                |
-| Core 同步        | 以同一逻辑 Core ID 建立本地 replica；支持共享目录和 Git transport 的整 Core 三方同步、单向下拉/推送，并由 Agent 在本地工作区合并冲突。                     |
-| 阶段模板         | 默认提供 `requirements → system-analysis → framework → fill → verify` 的说明书类型建议；模板可随时调整，`framework-first` 是建议而非门控。                 |
-| 来源             | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                |
-| 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                |
-| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录，也可以建立本地 replica 做显式同步。                                              |
+| 能力               | 说明                                                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core 依据          | 来源、快照、知识与证据保存在 Core 中，形成需求依据和长期交付记忆。                                                                                         |
+| Spec 说明书        | 版本化说明书（Spec）记录 `basis`；`spec stale` 和 `spec impact` 追踪需求变化的下游影响。                                                                   |
+| Change 迭代        | 以 `proposed → applied → verified → merged` 管理每次修改；计划按 Spec 拆分为可修订任务，可记录可选的验证证据，验证后自动合并到规格；需求可在任意时点变更。 |
+| 长期记忆           | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                          |
+| Agent 集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 注入项目级命令和 capability skill，由 Agent 执行语义工作。                                                |
+| Core 同步          | 以同一逻辑 Core ID 建立本地 replica；支持共享目录和 Git transport 的整 Core 三方同步、单向下拉/推送，并由 Agent 在本地工作区合并冲突。                     |
+| 阶段模板           | 默认提供 `requirements → system-analysis → framework → fill → verify` 的说明书类型建议；模板可随时调整，`framework-first` 是建议而非门控。                 |
+| 来源               | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                |
+| 模块与语义 skill   | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                |
+| 本地存储，显式同步 | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录，也可以建立本地 replica 做显式同步。                                              |
 
 ## 快速开始
 
@@ -161,4 +161,4 @@ pnpm test
 
 ## 致谢
 
-- [OpenSpec](https://github.com/Fission-AI/OpenSpec)：规格驱动变更流程的启发。
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec)：规范驱动变更流程的启发。

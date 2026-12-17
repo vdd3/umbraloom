@@ -9,7 +9,7 @@
 
 English | [简体中文](README.md)
 
-Umbraloom is a local-first requirement delivery tool for AI agents that can use files, CLI commands, and tools. It records sources such as prototypes, meetings, and documents as links, metadata, and snapshots, keeps requirement basis in a Core, uses versioned specifications (Spec) as the delivery structure, drives iteration through Changes, and tracks how requirement changes propagate through impact analysis. We call this Core + Spec delivery model Structured Delivery Management (SDM).
+Umbraloom is a requirement delivery tool built on local storage and explicit sync for AI agents that can use files, CLI commands, and tools. It records sources such as prototypes, meetings, and documents as links, metadata, and snapshots, keeps requirement basis in a Core, uses versioned specifications (Spec) as the delivery structure, drives iteration through Changes, and tracks how requirement changes propagate through impact analysis. We call this Core + Spec delivery model Structured Delivery Management (SDM).
 
 AI agents do the understanding, generation, and implementation. Umbraloom provides the structure, change propagation, and memory.
 
@@ -30,18 +30,18 @@ _Agents turn inputs such as prototypes, meetings, and documents into Core basis;
 
 ## Core capabilities
 
-| Capability                  | Description                                                                                                                                                                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core basis                  | Sources, snapshots, knowledge, and evidence live in the Core as the requirement basis and long-lived delivery memory.                                                                                                                 |
-| Specifications              | Versioned specifications record `basis`; `spec stale` and `spec impact` track how requirement changes affect downstream documents.                                                                                                    |
-| Change iteration            | `proposed → applied → verified → merged`, with spec-derived live task plans that can be revised, optional verification evidence, automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive. |
-| Long-lived memory           | Spec versions, event logs, trace links, and knowledge entries persist in the Core; `knowledge` supports candidate, confirmed, and superseded states, and `recall` searches archived deliveries for reuse.                             |
-| Agent integration           | Project-local commands plus local Core access, memory, delivery, and sync capability skills injected into Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                            |
-| Core sync                   | Local replicas with the same logical Core ID; whole-Core three-way sync over a shared folder or Git, directional refresh/push, and Agent conflict merging in a local workspace.                                                       |
-| Stage templates             | Default `requirements → system-analysis → framework → fill → verify` document-kind guidance; templates can change at any time and framework-first is advice, not a gate.                                                              |
-| Sources                     | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching.                                                                                                |
-| Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                                                 |
-| Local-first                 | Personal and team Cores use a folder backend without requiring Git; team Cores can be shared or replicated for explicit sync.                                                                                                         |
+| Capability                   | Description                                                                                                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core basis                   | Sources, snapshots, knowledge, and evidence live in the Core as the requirement basis and long-lived delivery memory.                                                                                                                 |
+| Specifications               | Versioned specifications record `basis`; `spec stale` and `spec impact` track how requirement changes affect downstream documents.                                                                                                    |
+| Change iteration             | `proposed → applied → verified → merged`, with spec-derived live task plans that can be revised, optional verification evidence, automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive. |
+| Long-lived memory            | Spec versions, event logs, trace links, and knowledge entries persist in the Core; `knowledge` supports candidate, confirmed, and superseded states, and `recall` searches archived deliveries for reuse.                             |
+| Agent integration            | Project-local commands plus local Core access, memory, delivery, and sync capability skills injected into Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                            |
+| Core sync                    | Local replicas with the same logical Core ID; whole-Core three-way sync over a shared folder or Git, directional refresh/push, and Agent conflict merging in a local workspace.                                                       |
+| Stage templates              | Default `requirements → system-analysis → framework → fill → verify` document-kind guidance; templates can change at any time and framework-first is advice, not a gate.                                                              |
+| Sources                      | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching.                                                                                                |
+| Modules and semantic skills  | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                                                 |
+| Local storage, explicit sync | Personal and team Cores use a folder backend without requiring Git; team Cores can be shared or replicated for explicit sync.                                                                                                         |
 
 ## Quick start
 
@@ -161,4 +161,4 @@ When running from a source build, use `node packages/cli/dist/index.js` in place
 
 ## Acknowledgements
 
-- [OpenSpec](https://github.com/Fission-AI/OpenSpec) for inspiration on the spec-driven change workflow.
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec) for inspiration on the specification-driven change workflow.
