@@ -19,6 +19,39 @@ export const specScopeSchema = z.discriminatedUnion('type', [
 
 export const specKindSchema = z.string().min(1);
 
+export const specBasisTypeSchema = z.enum(['spec', 'source', 'knowledge', 'evidence']);
+export type SpecBasisType = z.infer<typeof specBasisTypeSchema>;
+
+export const specBasisInputSchema = z.object({
+  type: specBasisTypeSchema,
+  id: idSchema,
+});
+export type SpecBasisInput = z.infer<typeof specBasisInputSchema>;
+
+export const specBasisReferenceSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('spec'),
+    id: idSchema,
+    version: z.number().int().positive(),
+  }),
+  z.object({
+    type: z.literal('source'),
+    id: idSchema,
+    version: z.number().int().positive(),
+  }),
+  z.object({
+    type: z.literal('knowledge'),
+    id: idSchema,
+    revision: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal('evidence'),
+    id: idSchema,
+    revision: z.string().min(1),
+  }),
+]);
+export type SpecBasisReference = z.infer<typeof specBasisReferenceSchema>;
+
 export const specMetaSchema = z.object({
   schemaVersion: z.literal(1),
   id: idSchema,
@@ -40,6 +73,7 @@ export const specVersionSchema = z.object({
   content: z.string(),
   changeId: idSchema,
   createdAt: z.string().min(1),
+  basis: z.array(specBasisReferenceSchema).default([]),
 });
 
 export type SpecScope = z.infer<typeof specScopeSchema>;
@@ -57,12 +91,14 @@ export interface CreateSpecVersionInput {
   scope: SpecScope;
   content: string;
   changeId: string;
+  basis?: readonly SpecBasisReference[] | undefined;
 }
 
 export interface UpdateSpecVersionInput {
   id: string;
   content: string;
   changeId: string;
+  basis?: readonly SpecBasisReference[] | undefined;
 }
 
 export function specMetaPath(specId: string): string {

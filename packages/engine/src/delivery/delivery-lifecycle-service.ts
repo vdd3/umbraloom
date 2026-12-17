@@ -10,7 +10,7 @@ import { EngineError } from '../errors';
 import type { EventLog } from '../events/event-log';
 import { ensureValidId } from '../ids';
 import type { SpecStore } from '../spec/spec-store';
-import type { StageWorkflowService } from '../stage/stage-workflow-service';
+import type { StageTemplateService } from '../stage/stage-template-service';
 import type { TaskService } from '../task/task-service';
 import type { Task } from '../task/task-schema';
 import type { Delivery } from './delivery-schema';
@@ -18,7 +18,7 @@ import type { DeliveryRegistry } from './delivery-registry';
 
 export interface DeliveryLifecycleServiceOptions {
   deliveries: DeliveryRegistry;
-  stages: StageWorkflowService;
+  stages: StageTemplateService;
   specs: SpecStore;
   changes: ChangeService;
   tasks: TaskService;
@@ -55,11 +55,7 @@ export class DeliveryLifecycleService {
       }
 
       const delivery = await this.options.deliveries.addProject(core, deliveryId, projectId);
-      const workflow = await this.options.stages.get(core, deliveryId);
-      const activeIndex = workflow.stages.findIndex((stage) => stage.status === 'active');
-      const targetIndex = activeIndex >= 0 ? activeIndex : workflow.stages.length - 1;
-      const currentStageId =
-        activeIndex >= 0 ? workflow.stages[activeIndex]!.id : (workflow.stages.at(-1)?.id ?? null);
+      const template = await this.options.stages.get(core, deliveryId);
       const projectSpecs = await this.options.specs.list(core, {
         scopeType: 'project',
         projectId,
@@ -67,7 +63,7 @@ export class DeliveryLifecycleService {
       const availableKinds = new Set(projectSpecs.map((spec) => spec.kind));
       const tasks: Task[] = [];
 
-      for (const stage of workflow.stages.slice(0, targetIndex + 1)) {
+      for (const stage of template.stages) {
         if (stage.specKindMode === 'all') {
           for (const kind of stage.specKinds) {
             if (availableKinds.has(kind)) {
@@ -79,7 +75,7 @@ export class DeliveryLifecycleService {
                 projectId,
                 kind: 'project-onboarding',
                 title: `Onboarding ${projectId}: provide "${kind}" for stage "${stage.id}"`,
-                description: `Project "${projectId}" joined delivery "${deliveryId}" during stage "${currentStageId ?? 'completed'}". Create a proposal from the Core sources and stage specs, apply it, and verify it.`,
+                description: `Project "${projectId}" joined delivery "${deliveryId}". Create a proposal from the Core sources and stage template guidance, apply it, and verify it.`,
                 stageId: stage.id,
                 specKinds: [kind],
                 specKindMode: 'all',
@@ -97,7 +93,7 @@ export class DeliveryLifecycleService {
               projectId,
               kind: 'project-onboarding',
               title: `Onboarding ${projectId}: provide one of ${stage.specKinds.join(', ')} for stage "${stage.id}"`,
-              description: `Project "${projectId}" joined delivery "${deliveryId}" during stage "${currentStageId ?? 'completed'}". Create a proposal from the Core sources and stage specs, apply it, and verify it.`,
+              description: `Project "${projectId}" joined delivery "${deliveryId}". Create a proposal from the Core sources and stage template guidance, apply it, and verify it.`,
               stageId: stage.id,
               specKinds: [...stage.specKinds],
               specKindMode: 'any',
@@ -112,7 +108,7 @@ export class DeliveryLifecycleService {
           deliveryId,
           payload: {
             projectId,
-            stageId: currentStageId,
+            stageIds: [...new Set(tasks.map((task) => task.stageId).filter((id) => id !== null))],
             taskIds: tasks.map((task) => task.id),
           },
         });
@@ -129,18 +125,6 @@ export class DeliveryLifecycleService {
       const delivery = await this.options.deliveries.get(core, deliveryId);
       if (delivery.status === 'archived') {
         return delivery;
-      }
-
-      const workflow = await this.options.stages.get(core, deliveryId);
-      const unfinishedStages = workflow.stages
-        .filter((stage) => stage.status !== 'done')
-        .map((stage) => stage.id);
-      if (unfinishedStages.length > 0) {
-        throw new EngineError(
-          'DELIVERY_INCOMPLETE',
-          `Delivery "${deliveryId}" still has unfinished stages: ${unfinishedStages.join(', ')}.`,
-          'Finish all stages with `umbraloom stage next` before archiving the delivery.',
-        );
       }
 
       const openChanges = (await this.options.changes.list(core, { deliveryId }))

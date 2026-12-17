@@ -57,6 +57,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared-folder and Git sync transports, with `--pull`, `--push`, and `--status` sync modes.
 - Conflict workspaces with local/remote markers, `--continue` validation, and `--abort`; append-only event and trace logs merge automatically.
 - `umbraloom-sync` built-in capability skill for host-assisted conflict resolution.
+- P9 Core-led iteration: specification versions record `basis` references to specs, source snapshots, knowledge, and evidence.
+- `spec stale` and `spec impact` commands for direct and transitive downstream impact, with basis pins and freshness checks.
+- Stage templates remain as guidance only, without statuses or gates; custom templates can be changed at any time.
 
 ### Changed
 
@@ -65,6 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Delivery archive is now the only archive operation; completed deliveries remain in the Core as read-only requirements.
 - Removed CLI commands `change approve` and `change archive`; host command surfaces are reduced accordingly.
 - Removed the read-only MCP server, its CLI dependency, and MCP-specific host instructions; terminal host access uses the CLI, local Core files, and skills.
+- Removed `stage next` and `stage reopen` (and host `advance`/`reopen`); requirements and specifications can be revised at any time through Changes.
+- Delivery archive no longer requires stages to be done; stale specifications are advisory and do not block archive.
 
 ### Fixed
 

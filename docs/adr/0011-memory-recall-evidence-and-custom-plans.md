@@ -1,6 +1,6 @@
 # ADR 0011: Memory recall, optional evidence, and custom stage plans
 
-- Status: accepted
+- Status: accepted; stage-plan lock superseded by [ADR 0015](0015-core-led-iteration-and-stage-templates.md)
 - Date: 2026-12-16
 - Related: [ADR 0008](0008-stage-workflow.md), [ADR 0009](0009-sources-projects-and-mcp.md), [ADR 0010](0010-live-plan-revisions.md), [ADR 0012](0012-remove-mcp-and-use-local-core.md)
 

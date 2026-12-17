@@ -28,9 +28,10 @@ Umbraloom keeps its authoritative state in a local folder-based Core. Read it di
 
 Use the CLI instead of reimplementing its logic:
 
-- \`umbraloom status\` for the current project, selected delivery, stage, and counts;
-- \`umbraloom stage list\` and \`umbraloom stage show\` for stage gates;
-- \`umbraloom spec list\` and \`umbraloom spec show <spec-id>\` for specifications;
+- \`umbraloom status\` for the current project, selected delivery, stage template, and counts;
+- \`umbraloom stage list\` and \`umbraloom stage show\` for the stage template and recommended document kinds;
+- \`umbraloom spec list\` and \`umbraloom spec show <spec-id>\` for specifications and their basis;
+- \`umbraloom spec stale\` and \`umbraloom spec impact <spec-id>\` for stale or downstream specifications;
 - \`umbraloom change show <change-id>\` for targets, plans, plan warnings, evidence, events, and trace links;
 - \`umbraloom recall <query>\` for cross-delivery memory;
 - \`umbraloom task list\` for onboarding tasks.
@@ -59,18 +60,20 @@ Remote content is fetched with the host's own tools, MCP servers, CLI commands, 
       'Use when planning, implementing, revising, verifying, or archiving a requirement in Umbraloom.',
     instructions: `# Delivery workflow
 
-Specs are the source of truth. The default stage plan is framework-first:
+Specs are versioned artifacts derived from Core basis. The default stage template is guidance only:
 
 \`requirements → system-analysis → framework → fill → verify\`
 
-- Use \`umbraloom stage list\` and \`stage show\` to inspect the current gate.
+- Use \`umbraloom stage list\` and \`stage show\` to inspect recommended document kinds. Stages have no status, gate, or progression.
 - Draft Changes with \`umbraloom change create\`. The Change lifecycle is \`proposed → applied → verified → merged\`.
 - \`change apply\` starts implementation. \`change verify\` verifies the implementation and merges the current targets into specs.
+- Each target may include \`basis\` references to Core sources, knowledge, evidence, or upstream specifications. Verification pins their current versions.
+- After a change, use \`umbraloom spec stale\` and \`umbraloom spec impact <spec-id>\` to find affected downstream documents. Update them through further Changes; stale specs are advisory and never block archive.
 - Change tasks are a living, spec-referenced implementation plan. Derive or revise them with \`umbraloom change revise\`. Plan coverage and completion are advisory; they never block verification.
-- After user feedback, revise the existing Change while it is active. After it is merged, create a new Change for follow-up work.
+- After user feedback, revise the existing Change while it is active. After it is merged, create a new Change for follow-up work. Requirements can change at any time; no stage reopening is needed.
 - Use \`umbraloom change evidence\` for optional verification evidence before verification when useful.
-- \`umbraloom delivery archive\` is the terminal completion action. It requires every stage done, every Change merged, and no open tasks; an optional completion note is allowed.
-- Read stage and Change state through the CLI, not by writing Core files.`,
+- \`umbraloom delivery archive\` is the terminal completion action. It requires every Change merged and no open tasks; an optional completion note is allowed. Stale specs do not block archive.
+- Read stage templates and Change state through the CLI, not by writing Core files.`,
   },
   {
     name: 'umbraloom-sync',

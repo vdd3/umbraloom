@@ -118,12 +118,9 @@ describe('Host integration', () => {
 
     const stageFile = await readFile(join(commandsDirectory, 'stage.md'), 'utf8');
     expect(stageFile).toContain('umbraloom stage show');
-    expect(await readFile(join(commandsDirectory, 'advance.md'), 'utf8')).toContain(
-      'umbraloom stage next',
-    );
-    expect(await readFile(join(commandsDirectory, 'reopen.md'), 'utf8')).toContain(
-      'umbraloom stage reopen',
-    );
+    expect(stageFile).toContain('there is no active stage');
+    expect(stageFile).not.toContain('umbraloom stage next');
+    expect(stageFile).not.toContain('umbraloom stage reopen');
     expect(claude.directories).toEqual([
       { kind: 'commands', path: '.claude/commands/umbraloom' },
       ...HOST_SKILLS.map((skill) => ({

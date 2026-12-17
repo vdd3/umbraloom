@@ -3,7 +3,7 @@
 - Start with the [English README](../README.en.md) or the [Chinese README](../README.md).
 - Learn about the storage model: [Cores, Index, and Projects](core-and-index.md).
 - Learn about deliveries and changes: [Deliveries, Specs, and Changes](delivery-and-change.md).
-- Learn about the delivery flow: [Stage Workflow](stage-workflow.md).
+- Learn about Core-led iteration and stage templates: [Core-Led Iteration and Stage Templates](core-led-iteration.md).
 - Learn about sources and host access: [Sources](sources.md).
 - Learn about adding projects and archiving: [Project Onboarding and Delivery Archive](project-onboarding.md).
 - Learn about memory, recall, and evidence: [Knowledge, Recall, and Evidence](memory-and-recall.md).

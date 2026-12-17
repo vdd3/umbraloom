@@ -116,8 +116,8 @@ async function mergeStageSpecs(
   }
 }
 
-describe('CLI stage workflow', () => {
-  it('inspects, advances, gates, and re-enters stages', async () => {
+describe('CLI stage templates', () => {
+  it('shows stages as guidance without active status or gates', async () => {
     const temp = await createTemp();
     const home = join(temp.path, 'home');
     const backend = join(temp.path, 'backend');
@@ -129,63 +129,44 @@ describe('CLI stage workflow', () => {
     await run(['delivery', 'create', 'Order refunds', '--id', 'order-refunds'], backend);
 
     let lines = await run(['stage', 'list'], backend);
-    expect(lines.join('\n')).toContain('Stage workflow for delivery "order-refunds"');
-    expect(lines.join('\n')).toContain('Current stage: requirements (1/5)');
-    expect(lines.join('\n')).toContain('> 1. requirements  Requirements  [active]');
+    expect(lines.join('\n')).toContain('Stage template for delivery "order-refunds"');
+    expect(lines.join('\n')).toContain('1. requirements  Requirements');
+    expect(lines.join('\n')).toContain('specs: (none yet)');
+    expect(lines.join('\n')).not.toContain('[active]');
 
-    lines = await run(['stage', 'show'], backend);
+    lines = await run(['stage', 'show', 'requirements'], backend);
     expect(lines.join('\n')).toContain('Stage: requirements (1/5)');
-    expect(lines.join('\n')).toContain('Gate: blocked');
-    expect(lines.join('\n')).toContain('Missing specs for kinds: requirement');
+    expect(lines.join('\n')).toContain(
+      'Template only: no status or gate is tracked for this stage.',
+    );
+    expect(lines.join('\n')).not.toContain('Gate:');
 
     lines = await run(['status'], backend);
-    expect(lines.join('\n')).toContain('Stage: requirements (1/5) [active]');
-
-    await expect(run(['stage', 'next'], backend)).rejects.toMatchObject({
-      code: 'STAGE_GATE_BLOCKED',
-    });
+    expect(lines.join('\n')).toContain(
+      'Stage template: requirements → system-analysis → framework → fill → verify (guidance only)',
+    );
 
     await mergeStageSpecs(run, temp, backend);
 
-    lines = await run(['stage', 'show'], backend);
-    expect(lines.join('\n')).toContain('Gate: ready');
-    expect(lines.join('\n')).toContain('Specs: req-refunds');
-
-    lines = await run(['stage', 'next'], backend);
-    expect(lines.join('\n')).toContain(
-      'Completed stage "requirements"; current stage is "system-analysis".',
-    );
-
-    await expect(run(['stage', 'reopen', 'fill'], backend)).rejects.toMatchObject({
-      code: 'STAGE_REENTRY_INVALID',
-    });
-
-    for (let index = 0; index < 4; index += 1) {
-      await run(['stage', 'next'], backend);
-    }
-
     lines = await run(['stage', 'list'], backend);
-    expect(lines.join('\n')).toContain('Current stage: none (5/5 done)');
-
-    lines = await run(['stage', 'show'], backend);
-    expect(lines.join('\n')).toContain('All stages are done for delivery "order-refunds".');
-
-    lines = await run(['stage', 'reopen', 'system-analysis'], backend);
     expect(lines.join('\n')).toContain(
-      'Reopened stage "system-analysis"; reset stages: system-analysis, framework, fill, verify.',
+      '1. requirements  Requirements  spec kinds: requirement (all)  specs: req-refunds',
     );
-
-    lines = await run(['stage', 'list'], backend);
-    expect(lines.join('\n')).toContain('Current stage: system-analysis (2/5)');
-    expect(lines.join('\n')).toContain('> 2. system-analysis  System Analysis  [active]');
-    expect(lines.join('\n')).toContain('3. framework  Framework  [pending]');
-
-    lines = await run(['stage', 'show', 'system-analysis'], backend);
-    expect(lines.join('\n')).toContain('Status: active');
-    expect(lines.join('\n')).toContain('Gate: ready');
+    expect(lines.join('\n')).toContain(
+      '2. system-analysis  System Analysis  spec kinds: system-analysis (all)  specs: system-refunds',
+    );
+    expect(lines.join('\n')).toContain(
+      '3. framework  Framework  spec kinds: framework (all)  specs: framework-refunds',
+    );
+    expect(lines.join('\n')).toContain(
+      '4. fill  Fill  spec kinds: implementation (all)  specs: fill-refunds',
+    );
+    expect(lines.join('\n')).toContain(
+      '5. verify  Verify  spec kinds: test-analysis | test-case (any)  specs: test-refunds',
+    );
   });
 
-  it('sets and shows a custom stage plan before work starts', async () => {
+  it('allows replacing the stage template after work exists', async () => {
     const temp = await createTemp();
     const home = join(temp.path, 'home');
     const backend = join(temp.path, 'backend');
@@ -195,6 +176,7 @@ describe('CLI stage workflow', () => {
     await run(['init', '-p'], temp.path);
     await run(['project', 'add'], backend);
     await run(['delivery', 'create', 'Order refunds', '--id', 'order-refunds'], backend);
+    await mergeStageSpecs(run, temp, backend);
 
     const planFile = join(temp.path, 'plan.yaml');
     await writeFile(
@@ -219,17 +201,18 @@ describe('CLI stage workflow', () => {
     );
 
     let lines = await run(['stage', 'plan', 'set', 'order-refunds', '-f', planFile], backend);
-    expect(lines.join('\n')).toContain('Set stage plan for delivery "order-refunds"');
+    expect(lines.join('\n')).toContain('Set stage template for delivery "order-refunds"');
     expect(lines.join('\n')).toContain('1. discovery  Discovery');
     expect(lines.join('\n')).toContain('2. delivery  Delivery');
 
     lines = await run(['stage', 'plan', 'show'], backend);
-    expect(lines.join('\n')).toContain('Stage plan for delivery "order-refunds"');
+    expect(lines.join('\n')).toContain('Stage template for delivery "order-refunds"');
     expect(lines.join('\n')).toContain('spec kinds: requirement (all)');
 
     lines = await run(['stage', 'list'], backend);
-    expect(lines.join('\n')).toContain('Current stage: discovery (1/2)');
-    expect(lines.join('\n')).toContain('> 1. discovery  Discovery  [active]');
-    expect(lines.join('\n')).toContain('2. delivery  Delivery  [pending]');
+    expect(lines.join('\n')).toContain('1. discovery  Discovery');
+    expect(lines.join('\n')).toContain('2. delivery  Delivery');
+    expect(lines.join('\n')).not.toContain('Current stage:');
+    expect(lines.join('\n')).not.toContain('[active]');
   });
 });

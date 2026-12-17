@@ -10,7 +10,8 @@ import type { DeliveryRegistry } from '../delivery/delivery-registry';
 import { EngineError } from '../errors';
 import type { EventLog } from '../events/event-log';
 import { ensureValidId, nextAvailableId, slugify } from '../ids';
-import type { SpecScope } from '../spec/spec-schema';
+import type { SpecBasisReference, SpecScope } from '../spec/spec-schema';
+import type { SpecGraphService } from '../spec/spec-graph-service';
 import type { SpecStore } from '../spec/spec-store';
 import type { TraceStore } from '../traces/trace-store';
 import { parseYamlWithSchema, stringifyYaml } from '../yaml';
@@ -29,6 +30,7 @@ import {
 export interface ChangeServiceOptions {
   deliveries: DeliveryRegistry;
   specs: SpecStore;
+  specGraph: SpecGraphService;
   events: EventLog;
   traces: TraceStore;
   clock: Clock;
@@ -285,8 +287,39 @@ export class ChangeService {
 
       await core.locks.withLock('specs', async () => {
         await this.validateTargets(core, delivery, current.targets);
-
+        const projectedVersions = new Map<string, number>();
         for (const target of current.targets) {
+          projectedVersions.set(
+            target.specId,
+            target.action === 'add' ? 1 : target.baseVersion + 1,
+          );
+        }
+        const resolvedBasis = new Map<number, SpecBasisReference[] | undefined>();
+        for (const [index, target] of current.targets.entries()) {
+          if (target.basis === undefined) {
+            resolvedBasis.set(index, undefined);
+            continue;
+          }
+          if (
+            target.basis.some(
+              (reference) => reference.type === 'spec' && reference.id === target.specId,
+            )
+          ) {
+            throw new EngineError(
+              'SPEC_BASIS_INVALID',
+              `Spec "${target.specId}" cannot use itself as a basis.`,
+            );
+          }
+          resolvedBasis.set(
+            index,
+            await this.options.specGraph.resolveBasis(core, target.basis, {
+              specVersions: projectedVersions,
+            }),
+          );
+        }
+
+        for (const [index, target] of current.targets.entries()) {
+          const basis = resolvedBasis.get(index);
           if (target.action === 'add') {
             const document = await this.options.specs.add(core, {
               id: target.specId,
@@ -295,6 +328,7 @@ export class ChangeService {
               scope: target.scope,
               content: target.content,
               changeId: current.id,
+              basis,
             });
             appliedTargets.push({
               target,
@@ -309,6 +343,7 @@ export class ChangeService {
             id: target.specId,
             content: target.content,
             changeId: current.id,
+            basis,
           });
           appliedTargets.push({
             target,

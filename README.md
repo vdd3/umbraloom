@@ -9,37 +9,38 @@
 
 简体中文 | [English](README.en.md)
 
-Umbraloom 是一个本地优先的开源工具，为编码代理提供从需求到交付的持续工作流与长期记忆。它把原型、会议和文档等来源记录为链接、元数据与快照，整理为每个阶段的说明书，用 Change 管理每一次修改，按“先框架、后填充”的顺序完成代码交付，并将规格版本、事件、追溯关系和候选知识持续保存在 Core 中。
+Umbraloom 是一个本地优先的开源工具，为编码代理提供从需求到交付的持续工作流与长期记忆。它把原型、会议和文档等来源记录为链接、元数据与快照，以 Core 中的依据生成并维护版本化说明书，用 Change 管理每一次修改，按建议的“先框架、后填充”顺序完成代码交付，并将规格版本、事件、追溯关系和候选知识持续保存在 Core 中。
 
-编码代理负责理解、生成与实现；Umbraloom 负责结构、门控和记忆。
+编码代理负责理解、生成与实现；Umbraloom 负责结构、变更传播和记忆。
 
 ## 它解决什么问题
 
 - 上下文随会话结束而丢失，关键决策难以跨天、跨会话延续。
 - 需求、系统分析、实现和验证分散在不同文档或对话中，变更缺少明确状态和追溯。
-- 阶段之间容易跳步，难以稳定地坚持“先框架、后填充”。
+- 需求随时会变化，但需求说明书、设计说明书和测分往往缺少依赖关系，难以知道哪些文档需要跟着调整。
 - 不同编码代理各自维护流程，团队缺少统一的交付基线。
 
 ## 如何工作
 
-一次交付围绕阶段说明书推进：输入被整理为当前阶段的说明书，每次修改都以 Change 提出，由用户启动实现，验证后合并；代码先完成框架和接口，再填充内容并验证；需求结束后归档整个交付，规格版本、事件和追溯链接留在 Core，成为下一轮补充的基线。
+一次交付由 Core 依据驱动：输入先成为 Core 中的来源、知识和证据，再生成需求、系统分析、实现和验证说明书；每次修改都以 Change 提出，由用户启动实现，验证后合并。需求可以在任何时点变化，依据关系会标出受影响的后续文档；代码可按“先框架、后填充”推进，但这只是建议。需求结束后归档整个交付，规格版本、事件和追溯链接留在 Core，成为下一轮补充的基线。
 
 ![Umbraloom 交付闭环](docs/assets/readme/delivery-loop.png)
 
-_从原型、会议和文档等输入，到阶段说明书、Change、框架、填充与验证，最终在整个交付归档后沉淀为 Core 长期记忆。_
+_从原型、会议和文档等输入，到 Core 依据、版本化说明书、Change、影响分析与验证，最终在交付归档后沉淀为 Core 长期记忆。_
 
 ## 核心能力
 
-| 能力             | 说明                                                                                                                                                                                           |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 阶段工作流       | 默认按 `requirements → system-analysis → framework → fill → verify` 推进；`framework` 始终先于 `fill`；verify 需要测分或用例；阶段具备门控，可在开始前自定义计划，并支持从任意已完成阶段回灌。 |
-| Change 控制      | 以 `proposed → applied → verified → merged` 管理每次修改；计划按 Spec 拆分为可修订任务，可记录可选的验证证据，验证后自动合并到规格；需求结束后归档整个 Delivery。                              |
-| 来源             | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                                                    |
-| 长期记忆         | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                                                              |
-| 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                                                    |
-| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，并安装本地 Core 读取、记忆、交付和同步能力 skill。                                                                        |
-| Core 同步        | 以同一逻辑 Core ID 建立本地 replica；支持共享目录和 Git transport 的整 Core 三方同步、单向下拉/推送，并由宿主 agent 在本地工作区合并冲突。                                                     |
-| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录，也可以建立本地 replica 做显式同步。                                                                                  |
+| 能力             | 说明                                                                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core 驱动迭代    | 来源、知识、证据构成需求依据；说明书版本记录 `basis`；需求可在任意时点变更，`spec stale` 和 `spec impact` 标出受影响的下游说明书；不设阶段门控。                  |
+| 阶段模板         | 默认提供 `requirements → system-analysis → framework → fill → verify` 的说明书类型建议；模板可随时调整，`framework-first` 是建议而非门控。                        |
+| Change 控制      | 以 `proposed → applied → verified → merged` 管理每次修改；计划按 Spec 拆分为可修订任务，可记录可选的验证证据，验证后自动合并到规格；需求结束后归档整个 Delivery。 |
+| 来源             | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                       |
+| 长期记忆         | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                                 |
+| 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                       |
+| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，并安装本地 Core 读取、记忆、交付和同步能力 skill。                                           |
+| Core 同步        | 以同一逻辑 Core ID 建立本地 replica；支持共享目录和 Git transport 的整 Core 三方同步、单向下拉/推送，并由宿主 agent 在本地工作区合并冲突。                        |
+| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录，也可以建立本地 replica 做显式同步。                                                     |
 
 ## 快速开始
 
@@ -59,7 +60,7 @@ umbraloom stage list
 umbraloom host install claude-code
 ```
 
-之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。阶段说明书的创建、Change 文件格式和完整工作流见 [Delivery、规格与 Change](docs/delivery-and-change.md) 与 [阶段工作流](docs/stage-workflow.md)；来源与快照见 [来源](docs/sources.md)；本地 replica 与团队同步见 [Core 同步](docs/core-sync.md)。
+之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。说明书依赖、变更迭代和阶段模板见 [Core 驱动的迭代与阶段模板](docs/core-led-iteration.md)；Change 文件格式见 [Delivery、规格与 Change](docs/delivery-and-change.md)；来源与快照见 [来源](docs/sources.md)；本地 replica 与团队同步见 [Core 同步](docs/core-sync.md)。
 
 ## 支持的宿主
 
@@ -70,7 +71,7 @@ umbraloom host install claude-code
 | Qoder            | `/umbraloom:<command>` | `/umbraloom:stage` |
 | DeepSeek Harness | `/umbraloom-<command>` | `/umbraloom-stage` |
 
-可用命令包括 `status`、`recall`、`stage`、`advance`、`reopen`、`propose`、`apply`、`revise`、`verify`、`archive`。宿主通过 CLI、语义 skill 和本地 Core 文件读取上下文、计划、Spec、来源、快照、知识和证据；宿主文件布局和安装规则见 [宿主适配与语义 skill](docs/hosts-and-skills.md)。
+可用命令包括 `status`、`recall`、`stage`、`propose`、`apply`、`revise`、`verify`、`archive`。宿主通过 CLI、语义 skill 和本地 Core 文件读取上下文、计划、Spec、依据关系、来源、快照、知识和证据；宿主文件布局和安装规则见 [宿主适配与语义 skill](docs/hosts-and-skills.md)。
 
 ## 系统架构
 
@@ -79,7 +80,7 @@ umbraloom host install claude-code
 _CLI 与宿主命令通过结构化结果调用确定性引擎；端口层隔离存储、锁、宿主和来源适配；Core 保存交付状态与长期记忆。_
 
 - **Interaction**：CLI、宿主命令和语义 skill 构成代理与 Umbraloom 的交互层。
-- **Engine**：确定性的核心引擎，不调用模型；负责 Core/Index、Delivery/Stage、Change、来源与快照、任务、Memory/Trace、模块系统和本地选择。
+- **Engine**：确定性的核心引擎，不调用模型；负责 Core/Index、Delivery、阶段模板、Spec 依据与影响、Change、来源与快照、任务、Memory/Trace、模块系统和本地选择。
 - **Ports & adapters**：`StorageProvider`、`LockManager`、宿主与来源适配器提供稳定的扩展边界；远程来源由宿主现有工具访问。
 - **Runtime & storage**：本机 Home 保存 Index、上下文和锁；Folder Core 保存交付、规格、变更和日志，可与团队共享。
 
@@ -88,12 +89,13 @@ _CLI 与宿主命令通过结构化结果调用确定性引擎；端口层隔离
 - [文档索引](docs/README.md)
 - [Core、Index 与项目](docs/core-and-index.md)
 - [Delivery、规格与 Change](docs/delivery-and-change.md)
-- [阶段工作流](docs/stage-workflow.md)
+- [Core 驱动的迭代与阶段模板](docs/core-led-iteration.md)
 - [来源](docs/sources.md)
 - [知识、召回与证据](docs/memory-and-recall.md)
 - [项目加入与交付归档](docs/project-onboarding.md)
 - [模块、能力与版本固定](docs/modules.md)
 - [宿主适配与语义 skill](docs/hosts-and-skills.md)
+- [Core 同步](docs/core-sync.md)
 - [架构决策记录](docs/adr/)
 - [English README](README.en.md)
 
