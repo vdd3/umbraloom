@@ -1,5 +1,19 @@
 # @umbraloom/cli
 
+## 0.5.0
+
+### Minor Changes
+
+- 707d499: Make delivery stages read-only templates without statuses or gates, add specification basis pins with direct and transitive impact/staleness queries, and update Changes, archive, CLI, and host prompts for iteration at any time.
+- 101d105: Source built-in capability skills from top-level `skills/<name>/SKILL.md` folders, package them with host builds, and add `umbraloom host skills` for discovery.
+
+### Patch Changes
+
+- Updated dependencies [707d499]
+- Updated dependencies [101d105]
+  - @umbraloom/engine@0.5.0
+  - @umbraloom/hosts@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
