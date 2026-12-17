@@ -1,6 +1,7 @@
 # Documentation
 
 - Start with the [English README](../README.en.md) or the [Chinese README](../README.md).
+- See every command and option in the [Command Reference](commands.md) · [命令参考](commands.zh-CN.md).
 - Learn about the storage model: [Cores, Index, and Projects](core-and-index.md).
 - Learn about deliveries and changes: [Deliveries, Specs, and Changes](delivery-and-change.md).
 - Learn about Core-led iteration and stage templates: [Core-Led Iteration and Stage Templates](core-led-iteration.md).

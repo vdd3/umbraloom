@@ -73,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `stage next` and `stage reopen` (and host `advance`/`reopen`); requirements and specifications can be revised at any time through Changes.
 - Delivery archive no longer requires stages to be done; stale specifications are advisory and do not block archive.
 - Repositioned the project as a requirement delivery tool for AI agents, with Core as the basis and Spec as the axis; refreshed README diagrams and package descriptions.
+- Added bilingual command reference documentation and macOS/Linux plus Windows quick-start examples.
 
 ### Fixed
 

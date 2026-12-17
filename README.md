@@ -45,21 +45,62 @@ _Agent 把原型、会议和文档等输入转为 Core 依据；Core 依据驱�
 
 ## 快速开始
 
-只需要安装 CLI，`@umbraloom/engine` 和 `@umbraloom/hosts` 会由 npm 自动安装：
+需要 Node.js 22.12 或更高版本。只需要安装 CLI，`@umbraloom/engine` 和 `@umbraloom/hosts` 会由 npm 自动安装。
+
+### 核心命令
+
+| 命令                                   | 作用                               |
+| -------------------------------------- | ---------------------------------- |
+| `umbraloom init -p`                    | 初始化个人 Core                    |
+| `umbraloom project add`                | 将当前项目附加到 Core              |
+| `umbraloom delivery create "<name>"`   | 创建 Delivery                      |
+| `umbraloom spec list -d <delivery-id>` | 查看当前 Spec                      |
+| `umbraloom change create -f <file>`    | 从 YAML 文件创建 Change            |
+| `umbraloom stage list`                 | 查看当前交付的阶段模板             |
+| `umbraloom host install <agent>`       | 安装 Agent 命令和 capability skill |
+| `umbraloom status`                     | 查看当前 Core、项目和 Delivery     |
+| `umbraloom core path`                  | 查看当前 Core 的本地路径           |
+
+### macOS / Linux
 
 ```bash
 npm install -g @umbraloom/cli
-```
-
-初始化个人 Core 并创建一个交付：
-
-```bash
+cd /path/to/your-project
 umbraloom init -p
 umbraloom project add
 umbraloom delivery create "Order refunds"
 umbraloom stage list
 umbraloom host install claude-code
+umbraloom status
 ```
+
+### Windows
+
+Windows 上推荐使用 PowerShell。
+
+```powershell
+npm install -g @umbraloom/cli
+Set-Location 'C:\path\to\your-project'
+umbraloom init -p
+umbraloom project add
+umbraloom delivery create "Order refunds"
+umbraloom stage list
+umbraloom host install claude-code
+umbraloom status
+```
+
+- 路径包含空格时使用单引号，例如 `umbraloom core join 'D:\Team\Umbraloom Core'`。
+- 如果 `umbraloom` 无法识别，重新打开终端；仍然找不到时检查 npm 全局目录（通常是 `%APPDATA%\npm`）是否在 `PATH` 中，可用 `Get-Command umbraloom` 查看当前解析到的命令。
+- 默认 home 是 `C:\Users\<name>\.umbraloom`。可用 `UMBRALOOM_HOME` 更换位置：
+  ```powershell
+  $env:UMBRALOOM_HOME = 'D:\umbraloom-home'
+  umbraloom init -p
+  ```
+  Command Prompt 中对应 `set UMBRALOOM_HOME=D:\umbraloom-home`。
+- CLI 和 Agent 应在同一环境中运行：Windows 原生 Agent 使用 Windows 终端；WSL 中的 Agent 在 WSL 内安装、运行 Umbraloom，并使用 Linux 路径。Git Bash 使用 `/c/...` 形式的路径。
+- 如果 PowerShell 因执行策略拒绝 `npm`，使用 `npm.cmd install -g @umbraloom/cli`。
+
+完整命令、参数和选项见 [完整命令参考](docs/commands.zh-CN.md)。
 
 之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。说明书依赖、变更迭代和阶段模板见 [Core 驱动的迭代与阶段模板](docs/core-led-iteration.md)；Change 文件格式见 [Delivery、规格与 Change](docs/delivery-and-change.md)；来源与快照见 [来源](docs/sources.md)；本地 replica 与团队同步见 [Core 同步](docs/core-sync.md)。
 
@@ -88,6 +129,7 @@ _CLI 与 Agent 命令通过结构化结果调用确定性引擎；端口层隔�
 ## 文档
 
 - [文档索引](docs/README.md)
+- [完整命令参考](docs/commands.zh-CN.md)
 - [Core、Index 与项目](docs/core-and-index.md)
 - [Delivery、规格与 Change](docs/delivery-and-change.md)
 - [Core 驱动的迭代与阶段模板](docs/core-led-iteration.md)

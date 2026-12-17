@@ -45,21 +45,62 @@ _Agents turn inputs such as prototypes, meetings, and documents into Core basis;
 
 ## Quick start
 
-Install only the CLI; npm installs `@umbraloom/engine` and `@umbraloom/hosts` for you:
+Requires Node.js 22.12 or newer. Install only the CLI; npm installs `@umbraloom/engine` and `@umbraloom/hosts` for you.
+
+### Core commands
+
+| Command                                | Purpose                                       |
+| -------------------------------------- | --------------------------------------------- |
+| `umbraloom init -p`                    | Initialize a personal Core                    |
+| `umbraloom project add`                | Attach the current project to a Core          |
+| `umbraloom delivery create "<name>"`   | Create a delivery                             |
+| `umbraloom spec list -d <delivery-id>` | List current specs                            |
+| `umbraloom change create -f <file>`    | Create a Change from a YAML file              |
+| `umbraloom stage list`                 | Inspect the current delivery's stage template |
+| `umbraloom host install <agent>`       | Install Agent commands and capability skills  |
+| `umbraloom status`                     | Show the current Core, project, and delivery  |
+| `umbraloom core path`                  | Print the local path of the current Core      |
+
+### macOS / Linux
 
 ```bash
 npm install -g @umbraloom/cli
-```
-
-Initialize a personal Core and create a delivery:
-
-```bash
+cd /path/to/your-project
 umbraloom init -p
 umbraloom project add
 umbraloom delivery create "Order refunds"
 umbraloom stage list
 umbraloom host install claude-code
+umbraloom status
 ```
+
+### Windows
+
+PowerShell is recommended on Windows.
+
+```powershell
+npm install -g @umbraloom/cli
+Set-Location 'C:\path\to\your-project'
+umbraloom init -p
+umbraloom project add
+umbraloom delivery create "Order refunds"
+umbraloom stage list
+umbraloom host install claude-code
+umbraloom status
+```
+
+- Quote paths that contain spaces with single quotes, for example `umbraloom core join 'D:\Team\Umbraloom Core'`.
+- If `umbraloom` is not recognized, reopen the terminal. If it is still missing, check that npm's global bin directory, normally `%APPDATA%\npm`, is on `PATH`; `Get-Command umbraloom` shows the command PowerShell resolves.
+- The default local home is `C:\Users\<name>\.umbraloom`. Set `UMBRALOOM_HOME` to use another location:
+  ```powershell
+  $env:UMBRALOOM_HOME = 'D:\umbraloom-home'
+  umbraloom init -p
+  ```
+  In Command Prompt, use `set UMBRALOOM_HOME=D:\umbraloom-home`.
+- Run the CLI and your Agent in the same environment: use a Windows-native terminal for an Agent running natively on Windows, or install and run Umbraloom inside WSL with Linux paths for an Agent running in WSL. Git Bash uses POSIX paths such as `/c/...`.
+- If PowerShell blocks `npm` with an execution-policy error, use `npm.cmd install -g @umbraloom/cli`.
+
+See the [full command reference](docs/commands.md) for all commands, arguments, and options.
 
 Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. Common arguments have short forms, such as `init -p/-t`, `change create -f <path>`, and `spec list -d <delivery-id>`; run `umbraloom <command> --help` for the full list. See [Core-Led Iteration and Stage Templates](docs/core-led-iteration.md) for specification basis, iteration, and templates; see [Deliveries, Specs, and Changes](docs/delivery-and-change.md) for Change files; see [Sources](docs/sources.md) for sources and snapshots, and [Core Synchronization](docs/core-sync.md) for local replicas and team sync.
 
@@ -88,6 +129,7 @@ _CLI and Agent commands call the deterministic engine through structured results
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [Full command reference](docs/commands.md)
 - [Cores, Index, and Projects](docs/core-and-index.md)
 - [Deliveries, Specs, and Changes](docs/delivery-and-change.md)
 - [Core-Led Iteration and Stage Templates](docs/core-led-iteration.md)
