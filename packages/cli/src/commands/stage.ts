@@ -9,9 +9,9 @@ import type { Command } from 'commander';
 import {
   EngineError,
   parseStagePlan,
-  type StageGateResult,
-  type StageWorkflow,
-  type StageWorkflowStage,
+  type SpecMeta,
+  type StageDefinition,
+  type StageTemplate,
 } from '@umbraloom/engine';
 import type { CliCommand, CommandContext } from './command';
 import { resolveCwdScope, resolveSelectedDeliveryId, type CwdScope } from './scope';
@@ -26,29 +26,29 @@ interface PlanOptions extends DeliveryOption {
 
 export class StageCommand implements CliCommand {
   readonly name = 'stage';
-  readonly description = 'Manage the delivery stage workflow.';
+  readonly description = 'Inspect and customize the delivery stage template.';
 
   attach(program: Command, context: CommandContext): void {
     const stage = program.command(this.name).description(this.description);
 
     const plan = stage
       .command('plan')
-      .description('Inspect or replace the stage plan before the first stage is completed.');
+      .description('Inspect or replace the delivery stage template.');
 
     plan
       .command('show [deliveryId]')
-      .description('Show the stage definitions in the current stage plan.')
+      .description('Show the stages in the current stage template.')
       .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (deliveryId: string | undefined, options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const resolved = await resolvePlanDeliveryId(context, scope, deliveryId, options.delivery);
-        const workflow = await context.runtime.stages.get(scope.core, resolved);
-        printStagePlan(workflow);
+        const template = await context.runtime.stages.get(scope.core, resolved);
+        printStagePlan(template);
       });
 
     plan
       .command('set [deliveryId]')
-      .description('Replace the stage plan for an active delivery before any stage is done.')
+      .description('Replace the delivery stage template. The template is guidance, not a gate.')
       .requiredOption('-f, --file <path>', 'YAML stage plan file')
       .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (deliveryId: string | undefined, options: PlanOptions) => {
@@ -65,81 +65,48 @@ export class StageCommand implements CliCommand {
           throw error;
         }
         const stagePlan = parseStagePlan(content, `Stage plan file at ${filePath}`);
-        const workflow = await context.runtime.stages.setPlan(scope.core, resolved, stagePlan);
+        const template = await context.runtime.stages.setPlan(scope.core, resolved, stagePlan);
         console.log(
-          `Set stage plan for delivery "${workflow.deliveryId}" with ${workflow.stages.length} stage(s).`,
+          `Set stage template for delivery "${template.deliveryId}" with ${template.stages.length} stage(s).`,
         );
-        printStagePlan(workflow);
+        printStagePlan(template);
       });
 
     stage
       .command('list')
-      .description('List the delivery stage workflow and current stage.')
+      .description('List the delivery stage template and matching specifications.')
       .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
-        const workflow = await context.runtime.stages.get(scope.core, deliveryId);
-        printStageList(workflow);
+        const template = await context.runtime.stages.get(scope.core, deliveryId);
+        const specs = await deliverySpecs(context, scope, deliveryId);
+        printStageList(template, specs);
       });
 
     stage
       .command('show [stageId]')
-      .description('Show a stage and its gate readiness. Defaults to the current stage.')
+      .description('Show one stage template entry, or the whole template when no stage is given.')
       .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
       .action(async (stageId: string | undefined, options: DeliveryOption) => {
         const scope = await resolveCwdScope(context);
         const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
-        const workflow = await context.runtime.stages.get(scope.core, deliveryId);
-        const targetStageId =
-          stageId ?? workflow.stages.find((item) => item.status === 'active')?.id;
-        if (!targetStageId) {
-          console.log(`All stages are done for delivery "${workflow.deliveryId}".`);
-          console.log('Use `umbraloom stage reopen <stage-id>` to re-enter a stage.');
+        const template = await context.runtime.stages.get(scope.core, deliveryId);
+        const specs = await deliverySpecs(context, scope, deliveryId);
+        if (stageId === undefined) {
+          printStageList(template, specs);
           return;
         }
 
-        const gate = await context.runtime.stages.gate(scope.core, deliveryId, targetStageId);
-        const stageIndex = workflow.stages.findIndex((item) => item.id === targetStageId);
+        const stageIndex = template.stages.findIndex((item) => item.id === stageId);
         if (stageIndex < 0) {
-          return;
-        }
-        const targetStage = workflow.stages[stageIndex]!;
-        printStage(workflow, stageIndex, targetStage, gate);
-      });
-
-    stage
-      .command('next')
-      .description('Complete the current stage if its gate is ready and advance.')
-      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
-      .action(async (options: DeliveryOption) => {
-        const scope = await resolveCwdScope(context);
-        const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
-        const result = await context.runtime.stages.next(scope.core, deliveryId);
-        if (result.currentStageId) {
-          console.log(
-            `Completed stage "${result.completedStageId}"; current stage is "${result.currentStageId}".`,
+          throw new EngineError(
+            'STAGE_NOT_FOUND',
+            `Stage "${stageId}" was not found in delivery "${deliveryId}".`,
+            'Run `umbraloom stage list` to see the current stage template.',
           );
-        } else {
-          console.log(`Completed stage "${result.completedStageId}". All stages are done.`);
         }
-      });
-
-    stage
-      .command('reopen <stageId>')
-      .description('Re-enter a stage and reset its later stages.')
-      .option('-d, --delivery <id>', 'Delivery ID (defaults to the selected delivery)')
-      .action(async (stageId: string, options: DeliveryOption) => {
-        const scope = await resolveCwdScope(context);
-        const deliveryId = await resolveSelectedDeliveryId(context, scope, options.delivery);
-        const result = await context.runtime.stages.reopen(scope.core, deliveryId, stageId);
-        if (!result.changed) {
-          console.log(`Stage "${result.stageId}" is already active.`);
-          return;
-        }
-        console.log(
-          `Reopened stage "${result.stageId}"; reset stages: ${result.resetStageIds.join(', ')}.`,
-        );
+        printStage(template, stageIndex, template.stages[stageIndex]!, specs);
       });
   }
 }
@@ -156,68 +123,56 @@ async function resolvePlanDeliveryId(
   return resolveSelectedDeliveryId(context, scope, positional ?? option);
 }
 
-function printStagePlan(workflow: StageWorkflow): void {
-  console.log(`Stage plan for delivery "${workflow.deliveryId}":`);
-  workflow.stages.forEach((stage, index) => {
+async function deliverySpecs(
+  context: CommandContext,
+  scope: CwdScope,
+  deliveryId: string,
+): Promise<SpecMeta[]> {
+  const delivery = await context.runtime.deliveries.get(scope.core, deliveryId);
+  return (await context.runtime.specs.list(scope.core)).filter((spec) =>
+    spec.scope.type === 'delivery'
+      ? spec.scope.deliveryId === delivery.id
+      : delivery.projectIds.includes(spec.scope.projectId),
+  );
+}
+
+function printStagePlan(template: StageTemplate): void {
+  console.log(`Stage template for delivery "${template.deliveryId}":`);
+  template.stages.forEach((stage, index) => {
     console.log(
       `${index + 1}. ${stage.id}  ${stage.title}  spec kinds: ${stage.specKinds.join(' | ')} (${stage.specKindMode})`,
     );
   });
 }
 
-function printStageList(workflow: StageWorkflow): void {
-  console.log(`Stage workflow for delivery "${workflow.deliveryId}":`);
-  const activeIndex = workflow.stages.findIndex((stage) => stage.status === 'active');
-  if (activeIndex < 0) {
-    console.log(`Current stage: none (${workflow.stages.length}/${workflow.stages.length} done)`);
-  } else {
-    const active = workflow.stages[activeIndex]!;
-    console.log(`Current stage: ${active.id} (${activeIndex + 1}/${workflow.stages.length})`);
-  }
-
-  workflow.stages.forEach((stage, index) => {
-    const marker = stage.status === 'active' ? '>' : ' ';
+function printStageList(template: StageTemplate, specs: readonly SpecMeta[]): void {
+  console.log(`Stage template for delivery "${template.deliveryId}":`);
+  template.stages.forEach((stage, index) => {
+    const matching = specs
+      .filter((spec) => stage.specKinds.includes(spec.kind))
+      .map((spec) => spec.id);
+    const specText = matching.length > 0 ? matching.join(', ') : '(none yet)';
     console.log(
-      `${marker} ${index + 1}. ${stage.id}  ${stage.title}  [${stage.status}]  spec kinds: ${stage.specKinds.join(' | ')} (${stage.specKindMode})`,
+      `${index + 1}. ${stage.id}  ${stage.title}  spec kinds: ${stage.specKinds.join(' | ')} (${stage.specKindMode})  specs: ${specText}`,
     );
   });
 }
 
 function printStage(
-  workflow: StageWorkflow,
+  template: StageTemplate,
   stageIndex: number,
-  stage: StageWorkflowStage,
-  gate: StageGateResult,
+  stage: StageDefinition,
+  specs: readonly SpecMeta[],
 ): void {
-  console.log(`Stage: ${stage.id} (${stageIndex + 1}/${workflow.stages.length})`);
+  console.log(`Stage: ${stage.id} (${stageIndex + 1}/${template.stages.length})`);
   console.log(`Title: ${stage.title}`);
   if (stage.description) {
     console.log(`Description: ${stage.description}`);
   }
-  console.log(`Status: ${stage.status}`);
   console.log(`Spec kinds: ${stage.specKinds.join(' | ')} (${stage.specKindMode})`);
-  console.log(`Specs: ${gate.specIds.length > 0 ? gate.specIds.join(', ') : '(none)'}`);
-  console.log(
-    `Open changes: ${gate.openChangeIds.length > 0 ? gate.openChangeIds.join(', ') : '(none)'}`,
-  );
-  if (gate.ready) {
-    console.log('Gate: ready');
-    return;
-  }
-
-  console.log('Gate: blocked');
-  if (gate.previousStageIdsNotDone.length > 0) {
-    console.log(`- Earlier stages are not done: ${gate.previousStageIdsNotDone.join(', ')}`);
-  }
-  if (gate.missingSpecKinds.length > 0) {
-    const kinds = gate.missingSpecKinds.join(', ');
-    console.log(
-      gate.specKindMode === 'all'
-        ? `- Missing specs for kinds: ${kinds}`
-        : `- No spec exists for any required kind: ${kinds}`,
-    );
-  }
-  if (gate.openChangeIds.length > 0) {
-    console.log(`- Open changes: ${gate.openChangeIds.join(', ')}`);
-  }
+  const matching = specs
+    .filter((spec) => stage.specKinds.includes(spec.kind))
+    .map((spec) => spec.id);
+  console.log(`Specs: ${matching.length > 0 ? matching.join(', ') : '(none yet)'}`);
+  console.log('Template only: no status or gate is tracked for this stage.');
 }

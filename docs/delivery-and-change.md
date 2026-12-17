@@ -1,6 +1,6 @@
 # Deliveries, Specs, and Changes
 
-The delivery kernel stores deliveries, versioned specifications, change proposals, tasks, verification evidence, events, knowledge candidates, trace links, and local delivery selection. It does not call a model. Hosts, stages, and sources use these deterministic primitives.
+The delivery kernel stores deliveries, versioned specifications, change proposals, tasks, verification evidence, events, knowledge candidates, trace links, and local delivery selection. It does not call a model. Hosts, stage templates, and sources use these deterministic primitives.
 
 Install the CLI with `npm install -g @umbraloom/cli`; from a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
 
@@ -18,7 +18,7 @@ A Core stores delivery data alongside project records:
   deliveries/
     <delivery-id>/
       delivery.yaml
-      workflow.yaml
+      workflow.yaml              # optional custom stage template
   sources/
     <source-id>/
       source.yaml
@@ -41,7 +41,7 @@ A Core stores delivery data alongside project records:
   .locks/
 ```
 
-Specs, changes, sources, and tasks are Core-level records whose scope decides which delivery or project they belong to. A delivery's `workflow.yaml` is created when its stage workflow first changes. See [Stage Workflow](stage-workflow.md), [Sources](sources.md), and [Project Onboarding and Delivery Archive](project-onboarding.md).
+Specs, changes, sources, and tasks are Core-level records whose scope decides which delivery or project they belong to. A delivery's `workflow.yaml` stores a custom stage template; the default template is served in memory when no custom file exists. See [Core-Led Iteration and Stage Templates](core-led-iteration.md), [Sources](sources.md), and [Project Onboarding and Delivery Archive](project-onboarding.md).
 
 ## Deliveries
 
@@ -81,7 +81,7 @@ umbraloom delivery archive order-refunds -n "Refund requirement completed."
 
 When run inside a project, `delivery create` includes that project unless `--projects` is given. The new delivery is selected for the current context if the current project is part of it.
 
-`delivery archive` is the terminal completion action for a requirement. It requires all stages to be done, every change to be merged, and no open tasks. The optional `-n/--note` stores a completion summary on the delivery; it is not an approval gate. The delivery stays in the Core with all of its sources, snapshots, specs, changes, evidence, events, traces, and tasks preserved.
+`delivery archive` is the terminal completion action for a requirement. It requires every change to be merged and no open tasks. Stale specifications are reported but do not block archive. The optional `-n/--note` stores a completion summary on the delivery; it is not an approval gate. The delivery stays in the Core with all of its sources, snapshots, specs, changes, evidence, events, traces, and tasks preserved.
 
 ## Specs and requirements
 
@@ -93,7 +93,9 @@ A spec is a versioned document identified by a slug ID:
 - every accepted version is stored as a complete snapshot under `specs/<id>/vNNNN.yaml`;
 - `meta.yaml` records the current version and scope.
 
-Requirements are spec items with `kind: requirement`. Product requirements, system analysis, and test analysis are all ordinary specs under the same versioning and change rules. Stage plans declare which spec kinds each stage requires; see [Stage Workflow](stage-workflow.md).
+Requirements are spec items with `kind: requirement`. Product requirements, system analysis, and test analysis are all ordinary specs under the same versioning and change rules. Stage templates recommend which spec kinds belong to each stage; they do not gate creation or updates. A requirement can be revised at any time through a Change.
+
+A spec version records its `basis`: references to the Core sources, knowledge, evidence, or upstream specification versions it derives from. The engine resolves these references to concrete pinned versions or revisions when a Change is verified. `spec stale` and `spec impact` use those pins to report affected specifications. See [Core-Led Iteration and Stage Templates](core-led-iteration.md) for the model and Change `basis` syntax.
 
 Specs are not created with a standalone command. A spec is created by merging a change whose target has `action: add`, and it changes through `action: update` targets. Commands:
 
@@ -103,6 +105,8 @@ umbraloom spec list --kind requirement
 umbraloom spec list --project backend
 umbraloom spec show req-refunds
 umbraloom spec show req-refunds --version 1
+umbraloom spec stale --delivery order-refunds
+umbraloom spec impact req-refunds
 ```
 
 ## Changes
@@ -148,17 +152,22 @@ targets:
       type: delivery
       deliveryId: order-refunds
     content: Customers can request a refund within 30 days.
+    basis:
+      - type: source
+        id: refund-brief
   - action: update
     specId: req-refund-window
     baseVersion: 1
     content: Refund window is 30 calendar days.
 ```
 
+An update target that omits `basis` keeps the previous version's basis; an explicit empty list clears it. References are resolved to current versions at verification, including projected versions when the same Change updates an upstream specification.
+
 ### Living task plans and revisions
 
 A change's `tasks` are its implementation plan. Each task has `projectId`, `status` (`todo`, `doing`, `done`), `specIds`, and `evidence`. These tasks are stored with the change and displayed by `change show`. They are separate from project onboarding `task` records; onboarding tasks cover missing project specifications, while change tasks cover implementation of an active change.
 
-The plan is a living checklist, not a frozen contract. A host can create or refine it after `change apply` from the change's target specs and the current stage specs. The host reads the specs, uses its own reasoning to split work, references spec IDs on each task, and records the result through `change revise`.
+The plan is a living checklist, not a frozen contract. A host can create or refine it after `change apply` from the change's target specs and related Core basis. The host reads the specs, uses its own reasoning to split work, references spec IDs on each task, and records the result through `change revise`.
 
 `change revise` accepts a YAML file with any subset of `title`, `description`, `targets`, or `tasks`. Targets and tasks are replaced as complete lists; omitted fields stay unchanged. A revision is allowed while the change is `proposed`, `applied`, or `verified`, and is rejected after merge. The Core records each revision as a `change.revised` event. It does not introduce a new lifecycle state and does not require re-applying the change.
 
@@ -256,16 +265,16 @@ Behavior:
 - If a selected delivery is archived, is missing, or no longer includes the project, the stale selection is cleared when resolved.
 - Archiving a delivery clears all local selections that point to it.
 
-`status` prints the current Core, project, selected delivery, project membership, stage, spec count, change counts by status, source count, and open task count.
+`status` prints the current Core, project, selected delivery, project membership, stage template, spec count with stale count, change counts by status, source count, and open task count.
 
 ## Locks and failure behavior
 
 - Change operations for an existing change use a delivery-level lock.
-- Stage transitions use the same delivery-level lock, so a gate cannot race a change merge.
+- Stage template changes use the same delivery-level lock; there are no stage transitions or gates.
 - Verification merges targets under a spec lock; target validation runs again before version writes.
 - Change creation uses a short lock around unique change ID allocation.
 - Events and traces append under their own locks.
 - If an update target's `baseVersion` is stale at merge time, the merge fails with `SPEC_VERSION_CONFLICT`, specs are untouched, and the change remains `verified`.
 - Task and source writes use their own record locks.
 
-See [ADR 0005](adr/0005-delivery-change-and-selection.md), [ADR 0008](adr/0008-stage-workflow.md), [ADR 0009](adr/0009-sources-projects-and-mcp.md), [ADR 0010](adr/0010-live-plan-revisions.md), [ADR 0011](adr/0011-memory-recall-evidence-and-custom-plans.md), [ADR 0012](adr/0012-remove-mcp-and-use-local-core.md), and [Stage Workflow](stage-workflow.md).
+See [ADR 0005](adr/0005-delivery-change-and-selection.md), [ADR 0008](adr/0008-stage-workflow.md), [ADR 0009](adr/0009-sources-projects-and-mcp.md), [ADR 0010](adr/0010-live-plan-revisions.md), [ADR 0011](adr/0011-memory-recall-evidence-and-custom-plans.md), [ADR 0012](adr/0012-remove-mcp-and-use-local-core.md), [ADR 0015](adr/0015-core-led-iteration-and-stage-templates.md), and [Core-Led Iteration and Stage Templates](core-led-iteration.md).

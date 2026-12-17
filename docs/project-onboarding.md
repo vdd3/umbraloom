@@ -11,16 +11,16 @@ umbraloom delivery add-project order-refunds analytics
 The project must already be registered in the Core. Adding it does three things:
 
 1. Records the project on the active delivery and emits `delivery.project-added`.
-2. Reads the delivery's current stage plan and identifies stages already reached.
-3. Creates project-scoped onboarding tasks for required specification kinds that the project does not have yet.
+2. Reads the delivery's stage template for recommended specification kinds.
+3. Creates project-scoped onboarding tasks for recommended kinds that the project does not have yet.
 
-The delivery's main stage position is not reset. The project gets its own backfill work, while the delivery's stages continue to represent the shared requirement.
+There is no current stage or stage position to reset. The project gets its own onboarding work while the delivery's shared specifications remain the common context.
 
 ## Task generation
 
-For each stage from the beginning through the active stage, the Core checks the project's project-scoped specs:
+For each stage in the delivery stage template, the Core checks the project's project-scoped specs:
 
-- with `specKindMode: all`, one task is created for every missing required kind;
+- with `specKindMode: all`, one task is created for every missing recommended kind;
 - with `specKindMode: any`, one task is created when none of the candidate kinds exist for the project.
 
 Each task records:
@@ -30,9 +30,9 @@ Each task records:
 - `kind: project-onboarding`;
 - an `open` status, title, and description.
 
-Delivery-scoped specs do not satisfy project onboarding by themselves. They provide shared context, but the new project still needs the tasks that cover its own project-scoped specifications. A project added at the framework stage therefore needs tasks for the earlier requirements and system-analysis stages as well as the framework stage.
+Delivery-scoped specs do not satisfy project onboarding by themselves. They provide shared context, but the new project still needs the tasks that cover its own project-scoped specifications.
 
-The Core emits `delivery.project-onboarded` with the project, the current stage, and the generated task IDs. Task creation emits `task.created`.
+The Core emits `delivery.project-onboarded` with the project, the stage IDs that produced tasks, and the generated task IDs. Task creation emits `task.created`. Onboarding tasks are guidance; they do not gate stage changes or archive.
 
 ## Host workflow
 
@@ -64,9 +64,10 @@ Tasks are stored at `tasks/<task-id>/task.yaml`. They are separate from the live
 
 `umbraloom delivery archive` is the terminal action for a completed requirement. It succeeds only when:
 
-- every stage in the delivery's workflow is done;
 - every change in the delivery is merged;
 - no onboarding tasks are open.
+
+Stale specifications are reported but do not block archive. Stage templates have no completion state.
 
 After archiving:
 
@@ -85,4 +86,4 @@ umbraloom task list
 umbraloom delivery archive order-refunds -n "Refund requirement completed."
 ```
 
-The optional `--note` is stored as `archiveNote` and is a completion summary, not an approval or sign-off record. A partial delivery is not a valid archive. If the archive command returns `DELIVERY_INCOMPLETE`, the hint lists the unfinished stages, unmerged changes, or open tasks to resolve first.
+The optional `--note` is stored as `archiveNote` and is a completion summary, not an approval or sign-off record. A partial delivery is not a valid archive. If the archive command returns `DELIVERY_INCOMPLETE`, the hint lists the unmerged changes or open tasks to resolve first.

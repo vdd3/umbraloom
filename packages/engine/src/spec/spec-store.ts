@@ -160,6 +160,7 @@ export class SpecStore {
       content: input.content,
       changeId: input.changeId,
       createdAt: now,
+      basis: [...(input.basis ?? [])],
     };
 
     await core.storage.write(specVersionPath(input.id, 1), stringifyYaml(version));
@@ -175,6 +176,8 @@ export class SpecStore {
 
     const now = this.clock.now().toISOString();
     const nextVersion = meta.currentVersion + 1;
+    const previous = await this.getVersion(core, meta.id, meta.currentVersion);
+    const basis = input.basis === undefined ? (previous?.basis ?? []) : [...input.basis];
     const version: SpecVersion = {
       schemaVersion: 1,
       id: meta.id,
@@ -185,6 +188,7 @@ export class SpecStore {
       content: input.content,
       changeId: input.changeId,
       createdAt: now,
+      basis,
     };
     const updatedMeta: SpecMeta = {
       ...meta,

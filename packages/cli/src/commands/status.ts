@@ -39,16 +39,10 @@ export class StatusCommand implements CliCommand {
 
         console.log(`Selected delivery: ${selected.id} (${selected.name}) [${selected.status}]`);
         console.log(`Projects: ${selected.projectIds.join(', ')}`);
-        const workflow = await context.runtime.stages.get(scope.core, selected.id);
-        const activeStageIndex = workflow.stages.findIndex((stage) => stage.status === 'active');
-        if (activeStageIndex >= 0) {
-          const activeStage = workflow.stages[activeStageIndex]!;
-          console.log(
-            `Stage: ${activeStage.id} (${activeStageIndex + 1}/${workflow.stages.length}) [active]`,
-          );
-        } else {
-          console.log(`Stage: complete (${workflow.stages.length}/${workflow.stages.length})`);
-        }
+        const template = await context.runtime.stages.get(scope.core, selected.id);
+        console.log(
+          `Stage template: ${template.stages.map((stage) => stage.id).join(' → ')} (guidance only)`,
+        );
         const modules = Object.entries(selected.moduleVersions).sort(([left], [right]) =>
           left.localeCompare(right),
         );
@@ -64,7 +58,10 @@ export class StatusCommand implements CliCommand {
             ? item.scope.deliveryId === selected.id
             : selected.projectIds.includes(item.scope.projectId),
         );
-        console.log(`Specs: ${scopedSpecs.length}`);
+        const staleSpecs = await context.runtime.specGraph.stale(scope.core, {
+          deliveryId: selected.id,
+        });
+        console.log(`Specs: ${scopedSpecs.length} (stale: ${staleSpecs.length})`);
 
         const changes = await context.runtime.changes.list(scope.core, {
           deliveryId: selected.id,

@@ -112,11 +112,11 @@ describe('CLI source and project workflow', () => {
 
     lines = await run(['delivery', 'add-project', 'order-refunds', 'frontend'], backend);
     expect(lines.join('\n')).toContain('Added project "frontend"');
-    expect(lines.join('\n')).toContain('Created 1 onboarding task(s)');
+    expect(lines.join('\n')).toContain('Created 5 onboarding task(s)');
     lines = await run(['task', 'list'], backend);
     expect(lines.join('\n')).toContain('[project-onboarding]');
     expect(lines.join('\n')).toContain('frontend');
-    const listedTask = lines.find((line) => line.includes('[project-onboarding]'));
+    const listedTask = lines.find((line) => line.includes('provide-requirement'));
     expect(listedTask).toBeDefined();
     const taskId = listedTask!.split(/\s+/)[0]!;
 

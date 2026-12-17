@@ -186,6 +186,7 @@ export class ChangeCommand implements CliCommand {
         const verified = await context.runtime.changes.verify(scope.core, changeId);
         console.log(`Verified and merged change "${verified.id}" (${verified.status}).`);
         printPlanWarnings(verified);
+        await printStaleSpecs(context, scope, verified.deliveryId);
       });
   }
 }
@@ -256,15 +257,41 @@ function printPlanWarnings(change: Change): void {
 }
 
 function formatTarget(target: ChangeTarget): string {
+  const basis = formatBasisInputs(target.basis);
   if (target.action === 'update') {
-    return `update ${target.specId} (base version ${target.baseVersion})`;
+    return `update ${target.specId} (base version ${target.baseVersion})${basis}`;
   }
 
   const scope =
     target.scope.type === 'delivery'
       ? `delivery:${target.scope.deliveryId}`
       : `project:${target.scope.projectId}`;
-  return `add ${target.specId} "${target.title}" [${target.kind}; ${scope}]`;
+  return `add ${target.specId} "${target.title}" [${target.kind}; ${scope}]${basis}`;
+}
+
+function formatBasisInputs(basis: ChangeTarget['basis'] | undefined): string {
+  if (basis === undefined || basis.length === 0) {
+    return '';
+  }
+  return `; basis: ${basis.map((reference) => `${reference.type}:${reference.id}`).join(', ')}`;
+}
+
+async function printStaleSpecs(
+  context: CommandContext,
+  scope: Awaited<ReturnType<typeof resolveCwdScope>>,
+  deliveryId: string,
+): Promise<void> {
+  const stale = await context.runtime.specGraph.stale(scope.core, { deliveryId });
+  if (stale.length === 0) {
+    return;
+  }
+  console.log('Stale specs (advisory, not blocking):');
+  for (const item of stale) {
+    console.log(`  ${item.specId}  v${item.version}  [${item.kind}]  ${item.title}`);
+  }
+  console.log(
+    `Inspect with \`umbraloom spec stale --delivery ${deliveryId}\` and update the affected specs through a new change.`,
+  );
 }
 
 async function printTrace(

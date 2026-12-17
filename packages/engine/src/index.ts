@@ -83,9 +83,21 @@ export type {
 } from './delivery/delivery-lifecycle-service';
 export { deliveryPath, deliverySchema, deliveryStatusSchema } from './delivery/delivery-schema';
 export type { CreateDeliveryInput, Delivery, DeliveryStatus } from './delivery/delivery-schema';
+export { SpecGraphService } from './spec/spec-graph-service';
+export type {
+  SpecBasisStatus,
+  SpecFreshness,
+  SpecGraphServiceOptions,
+  SpecImpactEntry,
+  SpecImpactReport,
+  SpecScopeFilter,
+} from './spec/spec-graph-service';
 export { SpecStore } from './spec/spec-store';
 export type { ListSpecsFilter } from './spec/spec-store';
 export {
+  specBasisInputSchema,
+  specBasisReferenceSchema,
+  specBasisTypeSchema,
   specKindSchema,
   specMetaPath,
   specMetaSchema,
@@ -95,6 +107,9 @@ export {
 } from './spec/spec-schema';
 export type {
   CreateSpecVersionInput,
+  SpecBasisInput,
+  SpecBasisReference,
+  SpecBasisType,
   SpecDocument,
   SpecMeta,
   SpecScope,
@@ -133,31 +148,22 @@ export type {
 } from './change/change-schema';
 export {
   DEFAULT_STAGE_PLAN,
-  defaultStageWorkflow,
+  defaultStageTemplate,
   stageDefinitionSchema,
   stagePlanSchema,
   stageSpecKindModeSchema,
-  stageStatusSchema,
-  stageWorkflowPath,
-  stageWorkflowSchema,
-  stageWorkflowStageSchema,
+  stageTemplatePath,
+  stageTemplateSchema,
 } from './stage/stage-schema';
 export type {
   StageDefinition,
   StagePlan,
   StageSpecKindMode,
-  StageStatus,
-  StageWorkflow,
-  StageWorkflowStage,
+  StageTemplate,
 } from './stage/stage-schema';
 export { parseStagePlan } from './stage/stage-schema';
-export { StageWorkflowService } from './stage/stage-workflow-service';
-export type {
-  StageAdvanceResult,
-  StageGateResult,
-  StageReopenResult,
-  StageWorkflowServiceOptions,
-} from './stage/stage-workflow-service';
+export { StageTemplateService } from './stage/stage-template-service';
+export type { StageTemplateServiceOptions } from './stage/stage-template-service';
 export { SourceService, sourceContentHash } from './source/source-service';
 export type { ListSourcesFilter, SourceServiceOptions } from './source/source-service';
 export { SourceImportService } from './source/source-import-service';

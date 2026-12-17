@@ -108,11 +108,18 @@ describe('CLI host workflow', () => {
     expect(lines.join('\n')).toContain('qoder');
     expect(lines.join('\n')).toContain('deepseek-harness');
 
+    lines = await run(['host', 'skills'], backend);
+    expect(lines.join('\n')).toContain('umbraloom-core-access');
+    expect(lines.join('\n')).toContain('umbraloom-sync');
+
     lines = await run(['host', 'status'], backend);
     expect(lines.join('\n')).toContain('No host integrations are installed in this project.');
 
     lines = await run(['host', 'install', 'claude-code'], backend);
     expect(lines.join('\n')).toContain('Installed Claude Code integration for this project.');
+    expect(lines.join('\n')).toContain(
+      'Capability skills: umbraloom-core-access, umbraloom-delivery, umbraloom-memory, umbraloom-sync',
+    );
     expect(lines.join('\n')).toContain('Semantic skills: none');
 
     const statusFile = await readFile(

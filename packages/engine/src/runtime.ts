@@ -24,8 +24,9 @@ import { ProjectRegistry } from './project/project-registry';
 import { RecallService } from './recall/recall-service';
 import { SourceImportService } from './source/source-import-service';
 import { SourceService } from './source/source-service';
+import { SpecGraphService } from './spec/spec-graph-service';
 import { SpecStore } from './spec/spec-store';
-import { StageWorkflowService } from './stage/stage-workflow-service';
+import { StageTemplateService } from './stage/stage-template-service';
 import { TaskService } from './task/task-service';
 import { FolderStorageProvider } from './storage/folder-storage-provider';
 import { CoreSyncService } from './sync/core-sync-service';
@@ -44,8 +45,9 @@ export interface UmbraloomRuntime {
   readonly projectRegistry: ProjectRegistry;
   readonly deliveries: DeliveryRegistry;
   readonly specs: SpecStore;
+  readonly specGraph: SpecGraphService;
   readonly changes: ChangeService;
-  readonly stages: StageWorkflowService;
+  readonly stages: StageTemplateService;
   readonly sources: SourceService;
   readonly sourceImport: SourceImportService;
   readonly tasks: TaskService;
@@ -91,28 +93,34 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     events,
   });
   const specs = new SpecStore(options.clock);
-  const changes = new ChangeService({
+  const sources = new SourceService({
     deliveries,
-    specs,
     events,
     traces,
     clock: options.clock,
   });
-  const stages = new StageWorkflowService({
+  const knowledge = new KnowledgeStore(ids, options.clock, events);
+  const specGraph = new SpecGraphService({
+    specs,
+    sources,
+    knowledge,
+    deliveries,
+  });
+  const changes = new ChangeService({
     deliveries,
     specs,
-    changes,
+    specGraph,
+    events,
+    traces,
+    clock: options.clock,
+  });
+  const stages = new StageTemplateService({
+    deliveries,
     events,
   });
   const tasks = new TaskService({
     deliveries,
     events,
-    clock: options.clock,
-  });
-  const sources = new SourceService({
-    deliveries,
-    events,
-    traces,
     clock: options.clock,
   });
   const sourceImport = new SourceImportService(sources);
@@ -125,7 +133,6 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     events,
     clock: options.clock,
   });
-  const knowledge = new KnowledgeStore(ids, options.clock, events);
   const evidence = new EvidenceStore({
     deliveries,
     changes,
@@ -156,6 +163,7 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     projectRegistry,
     deliveries,
     specs,
+    specGraph,
     changes,
     stages,
     sources,

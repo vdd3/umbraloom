@@ -31,15 +31,13 @@ Host file layouts come from the [Claude Code skills documentation](https://code.
 
 ## Commands
 
-The built-in hosts install the lifecycle and stage command surfaces:
+The built-in hosts install the lifecycle and stage-template command surfaces:
 
 | Command   | Purpose                                                            | Maps to                      |
 | --------- | ------------------------------------------------------------------ | ---------------------------- |
-| `status`  | Inspect the Core, delivery, stage, specs, sources, and tasks       | `umbraloom status`           |
+| `status`  | Inspect the Core, delivery, stage template, specs, and open work   | `umbraloom status`           |
 | `recall`  | Search archived requirement memory, specs, sources, and knowledge  | `umbraloom recall`           |
-| `stage`   | Inspect the current stage and its gate                             | `umbraloom stage show`       |
-| `advance` | Advance the current stage when its gate is ready                   | `umbraloom stage next`       |
-| `reopen`  | Re-enter an earlier stage and reset later stages                   | `umbraloom stage reopen`     |
+| `stage`   | Inspect the stage template and recommended specification kinds     | `umbraloom stage list`       |
 | `propose` | Draft a change proposal and record it as proposed                  | `umbraloom change create`    |
 | `apply`   | Accept a proposal, mark it applied, and start implementation       | `umbraloom change apply`     |
 | `revise`  | Revise an active change's targets or task plan from user feedback  | `umbraloom change revise`    |
@@ -48,25 +46,23 @@ The built-in hosts install the lifecycle and stage command surfaces:
 
 Invocation differs by host:
 
-- Claude Code: `/umbraloom:status`, `/umbraloom:recall`, `/umbraloom:stage`, `/umbraloom:advance`, `/umbraloom:reopen`, `/umbraloom:propose`, `/umbraloom:apply`, `/umbraloom:revise`, `/umbraloom:verify`, `/umbraloom:archive`.
-- Codex: `$umbraloom-status`, `$umbraloom-recall`, `$umbraloom-stage`, `$umbraloom-advance`, `$umbraloom-reopen`, `$umbraloom-propose`, `$umbraloom-apply`, `$umbraloom-revise`, `$umbraloom-verify`, `$umbraloom-archive`.
-- Qoder: `/umbraloom:status`, `/umbraloom:recall`, `/umbraloom:stage`, `/umbraloom:advance`, `/umbraloom:reopen`, `/umbraloom:propose`, `/umbraloom:apply`, `/umbraloom:revise`, `/umbraloom:verify`, `/umbraloom:archive`.
-- DeepSeek Harness: `/umbraloom-status`, `/umbraloom-recall`, `/umbraloom-stage`, `/umbraloom-advance`, `/umbraloom-reopen`, `/umbraloom-propose`, `/umbraloom-apply`, `/umbraloom-revise`, `/umbraloom-verify`, `/umbraloom-archive`.
+- Claude Code: `/umbraloom:status`, `/umbraloom:recall`, `/umbraloom:stage`, `/umbraloom:propose`, `/umbraloom:apply`, `/umbraloom:revise`, `/umbraloom:verify`, `/umbraloom:archive`.
+- Codex: `$umbraloom-status`, `$umbraloom-recall`, `$umbraloom-stage`, `$umbraloom-propose`, `$umbraloom-apply`, `$umbraloom-revise`, `$umbraloom-verify`, `$umbraloom-archive`.
+- Qoder: `/umbraloom:status`, `/umbraloom:recall`, `/umbraloom:stage`, `/umbraloom:propose`, `/umbraloom:apply`, `/umbraloom:revise`, `/umbraloom:verify`, `/umbraloom:archive`.
+- DeepSeek Harness: `/umbraloom-status`, `/umbraloom-recall`, `/umbraloom-stage`, `/umbraloom-propose`, `/umbraloom-apply`, `/umbraloom-revise`, `/umbraloom-verify`, `/umbraloom-archive`.
 
-The generated prompts preserve the lifecycle, verification, and stage gates:
+The generated prompts preserve the Change lifecycle and Core-led iteration:
 
-- `status` and `propose` read the stage workflow; `propose` uses the current stage's required spec kinds for new stage specs and checks prior memory with `recall`.
+- `status` and `propose` read the stage template, specifications, stale specifications, and sources; `propose` uses the template only as guidance and checks prior memory with `recall`.
 - `recall` searches archived deliveries, specs, sources, and confirmed knowledge without changing records.
-- `stage` reports the current stage, statuses, and gate blockers without changing state. It can inspect a custom plan with `stage plan show`; custom plans are set only on explicit user request before any stage is done.
-- `advance` runs `stage next` only when the gate is ready; it never bypasses a blocker.
-- `reopen` requires explicit user confirmation because it resets later stages.
-- `propose` writes a draft under `.umbraloom/drafts/<name>.yaml` and creates a proposed change. There is no approval command.
-- `apply` accepts a proposed change, records it as applied, then has the host derive or refine spec-referenced tasks and implement the work with its own tools. The host builds the framework first when in the framework stage.
-- `revise` handles user feedback while work is in progress: the host updates targets or tasks, confirms the concrete revision with the user, and writes it through `umbraloom change revise`. It does not create an approval gate.
-- `verify` checks for test analysis or test cases in the Core before running verification; it can record optional evidence with `change evidence`, then `umbraloom change verify` marks the change verified and merges its specs. Plan coverage, task completion, and evidence are non-blocking.
-- `archive` only archives a completed delivery and requires every stage to be done, every change merged, and no open tasks. An optional completion note is passed with `--note`.
+- `stage` reports the stage template and matching specifications without statuses or gates. It can inspect a custom template with `stage plan show`; custom templates may be set at any time for an active delivery.
+- `propose` writes a draft under `.umbraloom/drafts/<name>.yaml`, includes `basis` references on targets, and creates a proposed change. There is no approval command.
+- `apply` accepts a proposed change, records it as applied, then has the host derive or refine spec-referenced tasks and implement the work with its own tools. Framework-first remains useful guidance, not a gate.
+- `revise` handles user feedback while work is in progress: the host updates targets, basis, or tasks, confirms the concrete revision with the user, and writes it through `umbraloom change revise`. Requirements can change at any time; there is no stage re-entry.
+- `verify` uses any available test analysis or cases as guidance, records optional evidence with `change evidence`, then runs `umbraloom change verify`. Plan coverage, task completion, evidence, and stale specifications are non-blocking. After merge it reports stale and impacted specifications for follow-up Changes.
+- `archive` requires every change merged and no open tasks. Stale specifications are advisory and do not block archive. An optional completion note is passed with `--note`.
 
-Stage progression remains explicit. The host prompts do not advance or reopen a stage without a user request, and they do not edit Core files. The host uses its own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. See [Stage Workflow](stage-workflow.md) for the default plan, gates, and re-entry semantics, and [Sources](sources.md) for the source interface.
+The host prompts do not edit Core files; they use their own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. See [Core-Led Iteration and Stage Templates](core-led-iteration.md) for the model and [Sources](sources.md) for the source interface.
 
 ## Built-in capability skills
 
@@ -76,15 +72,17 @@ Stage progression remains explicit. The host prompts do not advance or reopen a 
 | ----------------------- | ------------------------------------------------------------------------------------------- |
 | `umbraloom-core-access` | Locating the local Core with `umbraloom core path`, reading its layout, and read-only rules |
 | `umbraloom-memory`      | Recall, knowledge curation, source/snapshot access, and verification evidence               |
-| `umbraloom-delivery`    | Stage/spec semantics, live Change plans, revisions, verification, and delivery archive      |
+| `umbraloom-delivery`    | Stage-template guidance, Core-driven spec impact, live Change plans, verification, archive  |
 | `umbraloom-sync`        | Refreshing or pushing a local Core replica and resolving sync conflict workspaces           |
 
-The capability skills are generated as ordinary host skill directories:
+The source for these skills lives at the repository root in `skills/<skill-name>/SKILL.md`; see [Built-in Skills](../skills/README.md). The `@umbraloom/hosts` build copies that directory into `dist/skills`, and `host install` injects each skill into the host:
 
 - Claude Code: `.claude/skills/<skill-name>/SKILL.md`
 - Codex: `.agents/skills/<skill-name>/SKILL.md`
 - Qoder: `.qoder/skills/<skill-name>/SKILL.md`
 - DeepSeek Harness: `.dsh/skills/<skill-name>/SKILL.md`
+
+`umbraloom host skills` lists the built-in capability skills without requiring an attached project. To add or change a built-in skill, add or edit its folder and `SKILL.md`; no TypeScript registry or code change is required. The folder name must match the frontmatter `name`. Command prompts remain generated host-command definitions rather than skill files.
 
 `host status` lists both capability skills and user semantic skills. They can be accessed directly, and compatible hosts may select them automatically from their descriptions. The built-in Core access skill tells the host to read local Core files read-only and to use the CLI for derived state and all writes. The sync skill points the host at the conflict workspace and keeps conflict merging out of the Core directory; see [Core Synchronization](core-sync.md).
 
@@ -143,7 +141,7 @@ The actual state file is `.umbraloom/hosts/claude-code.yaml`.
 
 ## Boundaries
 
-P4–P8 do not include:
+The current host integration does not include:
 
 - the execution, sandboxing, or dynamic loading of module code;
 - loading installable host-adapter modules from the P3 module store;

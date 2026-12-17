@@ -5,7 +5,7 @@
 
 import { z } from 'zod';
 import { idSchema } from '../ids';
-import { specScopeSchema } from '../spec/spec-schema';
+import { specBasisInputSchema, specScopeSchema } from '../spec/spec-schema';
 import { parseYamlWithSchema } from '../yaml';
 
 export const changeTaskStatusSchema = z.enum(['todo', 'doing', 'done']);
@@ -26,6 +26,7 @@ export const addSpecTargetSchema = z.object({
   kind: z.string().min(1).default('requirement'),
   scope: specScopeSchema,
   content: z.string(),
+  basis: z.array(specBasisInputSchema).optional(),
 });
 
 export const updateSpecTargetSchema = z.object({
@@ -33,6 +34,7 @@ export const updateSpecTargetSchema = z.object({
   specId: idSchema,
   baseVersion: z.number().int().positive(),
   content: z.string(),
+  basis: z.array(specBasisInputSchema).optional(),
 });
 
 export const changeTargetSchema = z.discriminatedUnion('action', [

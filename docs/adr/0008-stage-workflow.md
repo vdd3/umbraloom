@@ -1,6 +1,6 @@
 # ADR 0008: Delivery stage workflow, stage gates, and re-entry
 
-- Status: accepted; typed spec kinds, merged-change gates, and delivery-level archive superseded by [ADR 0009](0009-sources-projects-and-mcp.md)
+- Status: accepted; typed spec kinds, merged-change gates, and delivery-level archive superseded by [ADR 0009](0009-sources-projects-and-mcp.md); stage gates and re-entry superseded by [ADR 0015](0015-core-led-iteration-and-stage-templates.md)
 - Date: 2026-12-15
 - Related: [ADR 0005](0005-delivery-change-and-selection.md) (delivery and change kernel), [ADR 0007](0007-host-adapters-and-semantic-skills.md) (host command surfaces)
 

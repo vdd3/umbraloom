@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts --clean --sourcemap",
+    "build": "tsup src/index.ts --format esm --dts --clean --sourcemap && node scripts/copy-skills.mjs",
     "typecheck": "tsc --noEmit"
   },
   "repository": {

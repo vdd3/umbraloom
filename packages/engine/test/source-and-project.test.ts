@@ -224,8 +224,6 @@ describe('Sources and project onboarding', () => {
     const delivery = await createDelivery(workspace, [backendId]);
 
     await mergeChange(workspace, delivery.id, stageSpecs(), 'add-stage-specs');
-    await workspace.runtime.stages.next(workspace.core, delivery.id);
-    await workspace.runtime.stages.next(workspace.core, delivery.id);
 
     const added = await workspace.runtime.deliveryLifecycle.addProject(
       workspace.core,
@@ -237,6 +235,8 @@ describe('Sources and project onboarding', () => {
       ['requirements', ['requirement'], 'all'],
       ['system-analysis', ['system-analysis'], 'all'],
       ['framework', ['framework'], 'all'],
+      ['fill', ['implementation'], 'all'],
+      ['verify', ['test-analysis', 'test-case'], 'any'],
     ]);
     expect(added.tasks.every((task) => task.kind === 'project-onboarding')).toBe(true);
     expect(added.tasks.every((task) => task.status === 'open')).toBe(true);
@@ -254,15 +254,8 @@ describe('Sources and project onboarding', () => {
           status: 'open',
         })
       ).length,
-    ).toBe(3);
+    ).toBe(5);
 
-    await expect(
-      workspace.runtime.deliveryLifecycle.archive(workspace.core, delivery.id),
-    ).rejects.toMatchObject({ code: 'DELIVERY_INCOMPLETE' });
-
-    for (let index = 0; index < 3; index += 1) {
-      await workspace.runtime.stages.next(workspace.core, delivery.id);
-    }
     await expect(
       workspace.runtime.deliveryLifecycle.archive(workspace.core, delivery.id),
     ).rejects.toMatchObject({ code: 'DELIVERY_INCOMPLETE' });
@@ -288,7 +281,7 @@ describe('Sources and project onboarding', () => {
     expect(onboarded).toHaveLength(1);
     expect(onboarded[0]?.payload).toMatchObject({
       projectId: frontendId,
-      stageId: 'framework',
+      stageIds: ['requirements', 'system-analysis', 'framework', 'fill', 'verify'],
       taskIds: added.tasks.map((task) => task.id),
     });
   });
