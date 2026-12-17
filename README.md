@@ -1,6 +1,6 @@
 # Umbraloom
 
-**面向编码代理的需求交付流程与长期记忆系统。**
+**面向 Agent 的需求交付工具：Core 为基，Spec 为轴。**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/vdd3/umbraloom/ci.yml?branch=main&style=flat-square)](https://github.com/vdd3/umbraloom/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@umbraloom/cli?style=flat-square)](https://www.npmjs.com/package/@umbraloom/cli)
@@ -9,16 +9,16 @@
 
 简体中文 | [English](README.en.md)
 
-Umbraloom 是一个本地优先的开源工具，为编码代理提供从需求到交付的持续工作流与长期记忆。它把原型、会议和文档等来源记录为链接、元数据与快照，以 Core 中的依据生成并维护版本化说明书，用 Change 管理每一次修改，按建议的“先框架、后填充”顺序完成代码交付，并将规格版本、事件、追溯关系和候选知识持续保存在 Core 中。
+Umbraloom 是一个采用本地存储和显式同步的需求交付工具，面向能够使用文件、命令行和工具的 Agent。它把原型、会议和文档等来源记录为链接、元数据与快照，在 Core 中保存需求依据；版本化说明书（Spec）承载交付结构，Change 负责持续迭代，影响分析追踪需求变化如何传播。我们把这种以 Core + Spec 驱动交付的方式称为 Structured Delivery Management（SDM）。
 
-编码代理负责理解、生成与实现；Umbraloom 负责结构、变更传播和记忆。
+Agent 负责理解、生成与实现；Umbraloom 负责结构、变更传播和记忆。
 
 ## 它解决什么问题
 
 - 上下文随会话结束而丢失，关键决策难以跨天、跨会话延续。
 - 需求、系统分析、实现和验证分散在不同文档或对话中，变更缺少明确状态和追溯。
 - 需求随时会变化，但需求说明书、设计说明书和测分往往缺少依赖关系，难以知道哪些文档需要跟着调整。
-- 不同编码代理各自维护流程，团队缺少统一的交付基线。
+- 不同 Agent 各自维护流程，团队缺少统一的交付基线。
 
 ## 如何工作
 
@@ -26,67 +26,110 @@ Umbraloom 是一个本地优先的开源工具，为编码代理提供从需求�
 
 ![Umbraloom 交付闭环](docs/assets/readme/delivery-loop.png)
 
-_从原型、会议和文档等输入，到 Core 依据、版本化说明书、Change、影响分析与验证，最终在交付归档后沉淀为 Core 长期记忆。_
+_Agent 把原型、会议和文档等输入转为 Core 依据；Core 依据驱动版本化说明书，Change 管理迭代，影响分析追踪下游，交付归档后继续保存在 Core 长期记忆中。_
 
 ## 核心能力
 
-| 能力             | 说明                                                                                                                                                              |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core 驱动迭代    | 来源、知识、证据构成需求依据；说明书版本记录 `basis`；需求可在任意时点变更，`spec stale` 和 `spec impact` 标出受影响的下游说明书；不设阶段门控。                  |
-| 阶段模板         | 默认提供 `requirements → system-analysis → framework → fill → verify` 的说明书类型建议；模板可随时调整，`framework-first` 是建议而非门控。                        |
-| Change 控制      | 以 `proposed → applied → verified → merged` 管理每次修改；计划按 Spec 拆分为可修订任务，可记录可选的验证证据，验证后自动合并到规格；需求结束后归档整个 Delivery。 |
-| 来源             | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                       |
-| 长期记忆         | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                                 |
-| 模块与语义 skill | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                       |
-| 宿主集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 生成项目级原生命令，并安装本地 Core 读取、记忆、交付和同步能力 skill。                                           |
-| Core 同步        | 以同一逻辑 Core ID 建立本地 replica；支持共享目录和 Git transport 的整 Core 三方同步、单向下拉/推送，并由宿主 agent 在本地工作区合并冲突。                        |
-| 本地优先         | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录，也可以建立本地 replica 做显式同步。                                                     |
+| 能力               | 说明                                                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core 依据          | 来源、快照、知识与证据保存在 Core 中，形成需求依据和长期交付记忆。                                                                                         |
+| Spec 说明书        | 版本化说明书（Spec）记录 `basis`；`spec stale` 和 `spec impact` 追踪需求变化的下游影响。                                                                   |
+| Change 迭代        | 以 `proposed → applied → verified → merged` 管理每次修改；计划按 Spec 拆分为可修订任务，可记录可选的验证证据，验证后自动合并到规格；需求可在任意时点变更。 |
+| 长期记忆           | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                          |
+| Agent 集成         | 为 Claude Code、Codex、Qoder 和 DeepSeek Harness 注入项目级命令和 capability skill，由 Agent 执行语义工作。                                                |
+| Core 同步          | 以同一逻辑 Core ID 建立本地 replica；支持共享目录和 Git transport 的整 Core 三方同步、单向下拉/推送，并由 Agent 在本地工作区合并冲突。                     |
+| 阶段模板           | 默认提供 `requirements → system-analysis → framework → fill → verify` 的说明书类型建议；模板可随时调整，`framework-first` 是建议而非门控。                 |
+| 来源               | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                |
+| 模块与语义 skill   | 本机模块仓库、能力清单、Delivery 级版本固定，以及将启用模块导出到宿主项目。                                                                                |
+| 本地存储，显式同步 | 个人与团队 Core 使用 folder 后端，不强制依赖 Git；团队可以共享 Core 目录，也可以建立本地 replica 做显式同步。                                              |
 
 ## 快速开始
 
-只需要安装 CLI，`@umbraloom/engine` 和 `@umbraloom/hosts` 会由 npm 自动安装：
+需要 Node.js 22.12 或更高版本。只需要安装 CLI，`@umbraloom/engine` 和 `@umbraloom/hosts` 会由 npm 自动安装。
+
+### 核心命令
+
+| 命令                                   | 作用                               |
+| -------------------------------------- | ---------------------------------- |
+| `umbraloom init -p`                    | 初始化个人 Core                    |
+| `umbraloom project add`                | 将当前项目附加到 Core              |
+| `umbraloom delivery create "<name>"`   | 创建 Delivery                      |
+| `umbraloom spec list -d <delivery-id>` | 查看当前 Spec                      |
+| `umbraloom change create -f <file>`    | 从 YAML 文件创建 Change            |
+| `umbraloom stage list`                 | 查看当前交付的阶段模板             |
+| `umbraloom host install <agent>`       | 安装 Agent 命令和 capability skill |
+| `umbraloom status`                     | 查看当前 Core、项目和 Delivery     |
+| `umbraloom core path`                  | 查看当前 Core 的本地路径           |
+
+### macOS / Linux
 
 ```bash
 npm install -g @umbraloom/cli
-```
-
-初始化个人 Core 并创建一个交付：
-
-```bash
+cd /path/to/your-project
 umbraloom init -p
 umbraloom project add
 umbraloom delivery create "Order refunds"
 umbraloom stage list
 umbraloom host install claude-code
+umbraloom status
 ```
+
+### Windows
+
+Windows 上推荐使用 PowerShell。
+
+```powershell
+npm install -g @umbraloom/cli
+Set-Location 'C:\path\to\your-project'
+umbraloom init -p
+umbraloom project add
+umbraloom delivery create "Order refunds"
+umbraloom stage list
+umbraloom host install claude-code
+umbraloom status
+```
+
+- 路径包含空格时使用单引号，例如 `umbraloom core join 'D:\Team\Umbraloom Core'`。
+- 如果 `umbraloom` 无法识别，重新打开终端；仍然找不到时检查 npm 全局目录（通常是 `%APPDATA%\npm`）是否在 `PATH` 中，可用 `Get-Command umbraloom` 查看当前解析到的命令。
+- 默认 home 是 `C:\Users\<name>\.umbraloom`。可用 `UMBRALOOM_HOME` 更换位置：
+  ```powershell
+  $env:UMBRALOOM_HOME = 'D:\umbraloom-home'
+  umbraloom init -p
+  ```
+  Command Prompt 中对应 `set UMBRALOOM_HOME=D:\umbraloom-home`。
+- CLI 和 Agent 应在同一环境中运行：Windows 原生 Agent 使用 Windows 终端；WSL 中的 Agent 在 WSL 内安装、运行 Umbraloom，并使用 Linux 路径。Git Bash 使用 `/c/...` 形式的路径。
+- 如果 PowerShell 因执行策略拒绝 `npm`，使用 `npm.cmd install -g @umbraloom/cli`。
+
+完整命令、参数和选项见 [完整命令参考](docs/commands.zh-CN.md)。
 
 之后可以在 Claude Code 中运行 `/umbraloom:stage` 或 `/umbraloom:status` 继续工作。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。说明书依赖、变更迭代和阶段模板见 [Core 驱动的迭代与阶段模板](docs/core-led-iteration.md)；Change 文件格式见 [Delivery、规格与 Change](docs/delivery-and-change.md)；来源与快照见 [来源](docs/sources.md)；本地 replica 与团队同步见 [Core 同步](docs/core-sync.md)。
 
-## 支持的宿主
+## 支持的 Agent
 
-| 宿主             | 命令形式               | 示例               |
+| Agent            | 命令形式               | 示例               |
 | ---------------- | ---------------------- | ------------------ |
 | Claude Code      | `/umbraloom:<command>` | `/umbraloom:stage` |
 | Codex            | `$umbraloom-<command>` | `$umbraloom-stage` |
 | Qoder            | `/umbraloom:<command>` | `/umbraloom:stage` |
 | DeepSeek Harness | `/umbraloom-<command>` | `/umbraloom-stage` |
 
-可用命令包括 `status`、`recall`、`stage`、`propose`、`apply`、`revise`、`verify`、`archive`。宿主通过 CLI、语义 skill 和本地 Core 文件读取上下文、计划、Spec、依据关系、来源、快照、知识和证据；宿主文件布局和安装规则见 [宿主适配与语义 skill](docs/hosts-and-skills.md)。
+可用命令包括 `status`、`recall`、`stage`、`propose`、`apply`、`revise`、`verify`、`archive`。Agent 通过 CLI、语义 skill 和本地 Core 文件读取上下文、计划、Spec、依据关系、来源、快照、知识和证据；Agent 文件布局和安装规则见 [宿主适配与语义 skill](docs/hosts-and-skills.md)。
 
-## 系统架构
+## 架构
 
-![Umbraloom 系统架构](docs/assets/readme/system-architecture.png)
+![Umbraloom 架构](docs/assets/readme/architecture.png)
 
-_CLI 与宿主命令通过结构化结果调用确定性引擎；端口层隔离存储、锁、宿主和来源适配；Core 保存交付状态与长期记忆。_
+_CLI 与 Agent 命令通过结构化结果调用确定性引擎；端口层隔离存储、锁、Agent 和来源适配器；Core 保存交付状态与长期记忆。_
 
-- **Interaction**：CLI、宿主命令和语义 skill 构成代理与 Umbraloom 的交互层。
+- **Interaction**：CLI、Agent 命令和语义 skill 构成 Agent 与 Umbraloom 的交互层。
 - **Engine**：确定性的核心引擎，不调用模型；负责 Core/Index、Delivery、阶段模板、Spec 依据与影响、Change、来源与快照、任务、Memory/Trace、模块系统和本地选择。
-- **Ports & adapters**：`StorageProvider`、`LockManager`、宿主与来源适配器提供稳定的扩展边界；远程来源由宿主现有工具访问。
+- **Ports & adapters**：`StorageProvider`、`LockManager`、Agent 与来源适配器提供稳定的扩展边界；远程来源由 Agent 现有工具访问。
 - **Runtime & storage**：本机 Home 保存 Index、上下文和锁；Folder Core 保存交付、规格、变更和日志，可与团队共享。
 
 ## 文档
 
 - [文档索引](docs/README.md)
+- [完整命令参考](docs/commands.zh-CN.md)
 - [Core、Index 与项目](docs/core-and-index.md)
 - [Delivery、规格与 Change](docs/delivery-and-change.md)
 - [Core 驱动的迭代与阶段模板](docs/core-led-iteration.md)
@@ -118,4 +161,4 @@ pnpm test
 
 ## 致谢
 
-- [OpenSpec](https://github.com/Fission-AI/OpenSpec)：规格驱动变更流程的启发。
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec)：规范驱动变更流程的启发。

@@ -1,7 +1,7 @@
 {
   "name": "@umbraloom/cli",
   "version": "0.4.0",
-  "description": "Command-line interface for Umbraloom.",
+  "description": "CLI for Umbraloom, a requirement delivery tool for AI agents.",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {

@@ -1,7 +1,7 @@
 {
   "name": "@umbraloom/hosts",
   "version": "0.4.0",
-  "description": "Host adapters for integrating Umbraloom with Claude Code and Codex.",
+  "description": "Host adapters for injecting Umbraloom commands and capability skills into AI agents.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,

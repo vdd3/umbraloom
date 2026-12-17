@@ -1,6 +1,6 @@
 # Umbraloom
 
-**A delivery workflow and long-lived memory for coding agents.**
+**A requirement delivery tool for AI agents: Core as the basis, Spec as the axis.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/vdd3/umbraloom/ci.yml?branch=main&style=flat-square)](https://github.com/vdd3/umbraloom/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@umbraloom/cli?style=flat-square)](https://www.npmjs.com/package/@umbraloom/cli)
@@ -9,9 +9,9 @@
 
 English | [简体中文](README.md)
 
-Umbraloom is a local-first open-source tool that gives coding agents a continuous delivery workflow and long-lived memory. It records sources such as prototypes, meetings, and documents as links, metadata, and snapshots, derives and maintains versioned specifications from Core basis, manages every change through the Change lifecycle, follows framework-first guidance, and keeps spec versions, events, trace links, and knowledge candidates in a Core.
+Umbraloom is a requirement delivery tool built on local storage and explicit sync for AI agents that can use files, CLI commands, and tools. It records sources such as prototypes, meetings, and documents as links, metadata, and snapshots, keeps requirement basis in a Core, uses versioned specifications (Spec) as the delivery structure, drives iteration through Changes, and tracks how requirement changes propagate through impact analysis. We call this Core + Spec delivery model Structured Delivery Management (SDM).
 
-Coding agents do the understanding, generation, and implementation. Umbraloom provides the structure, change propagation, and memory.
+AI agents do the understanding, generation, and implementation. Umbraloom provides the structure, change propagation, and memory.
 
 ## What it solves
 
@@ -26,67 +26,110 @@ A delivery is driven by Core basis: inputs become sources, knowledge, and eviden
 
 ![The Umbraloom delivery loop](docs/assets/readme/delivery-loop.png)
 
-_From prototypes, meetings, and documents through Core basis, versioned specifications, changes, impact analysis, and verification; the delivery is archived into persistent Core memory when the requirement ends._
+_Agents turn inputs such as prototypes, meetings, and documents into Core basis; that basis drives versioned specifications, Changes, and impact analysis, and archived deliveries remain in persistent Core memory._
 
 ## Core capabilities
 
-| Capability                  | Description                                                                                                                                                                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core-led iteration          | Sources, knowledge, and evidence form requirement basis; spec versions record `basis`; requirements can change at any time, and `spec stale` / `spec impact` identify affected downstream specs without stage gates.                  |
-| Stage templates             | Default `requirements → system-analysis → framework → fill → verify` document-kind guidance; templates can change at any time and framework-first is advice, not a gate.                                                              |
-| Change control              | `proposed → applied → verified → merged`, with spec-derived live task plans that can be revised, optional verification evidence, automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive. |
-| Sources                     | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching.                                                                                                |
-| Long-lived memory           | Spec versions, event logs, trace links, and knowledge entries persist in the Core; `knowledge` supports candidate, confirmed, and superseded states, and `recall` searches archived deliveries for reuse.                             |
-| Modules and semantic skills | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                                                 |
-| Host integration            | Project-local native commands plus local Core access, memory, delivery, and sync capability skills for Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                               |
-| Core sync                   | Local replicas with the same logical Core ID; whole-Core three-way sync over a shared folder or Git, directional refresh/push, and host-agent conflict merging in a local workspace.                                                  |
-| Local-first                 | Personal and team Cores use a folder backend without requiring Git; team Cores can be shared or replicated for explicit sync.                                                                                                         |
+| Capability                   | Description                                                                                                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core basis                   | Sources, snapshots, knowledge, and evidence live in the Core as the requirement basis and long-lived delivery memory.                                                                                                                 |
+| Specifications               | Versioned specifications record `basis`; `spec stale` and `spec impact` track how requirement changes affect downstream documents.                                                                                                    |
+| Change iteration             | `proposed → applied → verified → merged`, with spec-derived live task plans that can be revised, optional verification evidence, automatic spec merge at verification, retryable `baseVersion` conflicts, and delivery-level archive. |
+| Long-lived memory            | Spec versions, event logs, trace links, and knowledge entries persist in the Core; `knowledge` supports candidate, confirmed, and superseded states, and `recall` searches archived deliveries for reuse.                             |
+| Agent integration            | Project-local commands plus local Core access, memory, delivery, and sync capability skills injected into Claude Code, Codex, Qoder, and DeepSeek Harness.                                                                            |
+| Core sync                    | Local replicas with the same logical Core ID; whole-Core three-way sync over a shared folder or Git, directional refresh/push, and Agent conflict merging in a local workspace.                                                       |
+| Stage templates              | Default `requirements → system-analysis → framework → fill → verify` document-kind guidance; templates can change at any time and framework-first is advice, not a gate.                                                              |
+| Sources                      | Links, metadata, access hints, and text snapshots for Yuque, Git, local files, and other sources; local import and directory watching.                                                                                                |
+| Modules and semantic skills  | Local module store, capability inventory, delivery-level version pins, and enabled modules exported to host projects.                                                                                                                 |
+| Local storage, explicit sync | Personal and team Cores use a folder backend without requiring Git; team Cores can be shared or replicated for explicit sync.                                                                                                         |
 
 ## Quick start
 
-Install only the CLI; npm installs `@umbraloom/engine` and `@umbraloom/hosts` for you:
+Requires Node.js 22.12 or newer. Install only the CLI; npm installs `@umbraloom/engine` and `@umbraloom/hosts` for you.
+
+### Core commands
+
+| Command                                | Purpose                                       |
+| -------------------------------------- | --------------------------------------------- |
+| `umbraloom init -p`                    | Initialize a personal Core                    |
+| `umbraloom project add`                | Attach the current project to a Core          |
+| `umbraloom delivery create "<name>"`   | Create a delivery                             |
+| `umbraloom spec list -d <delivery-id>` | List current specs                            |
+| `umbraloom change create -f <file>`    | Create a Change from a YAML file              |
+| `umbraloom stage list`                 | Inspect the current delivery's stage template |
+| `umbraloom host install <agent>`       | Install Agent commands and capability skills  |
+| `umbraloom status`                     | Show the current Core, project, and delivery  |
+| `umbraloom core path`                  | Print the local path of the current Core      |
+
+### macOS / Linux
 
 ```bash
 npm install -g @umbraloom/cli
-```
-
-Initialize a personal Core and create a delivery:
-
-```bash
+cd /path/to/your-project
 umbraloom init -p
 umbraloom project add
 umbraloom delivery create "Order refunds"
 umbraloom stage list
 umbraloom host install claude-code
+umbraloom status
 ```
+
+### Windows
+
+PowerShell is recommended on Windows.
+
+```powershell
+npm install -g @umbraloom/cli
+Set-Location 'C:\path\to\your-project'
+umbraloom init -p
+umbraloom project add
+umbraloom delivery create "Order refunds"
+umbraloom stage list
+umbraloom host install claude-code
+umbraloom status
+```
+
+- Quote paths that contain spaces with single quotes, for example `umbraloom core join 'D:\Team\Umbraloom Core'`.
+- If `umbraloom` is not recognized, reopen the terminal. If it is still missing, check that npm's global bin directory, normally `%APPDATA%\npm`, is on `PATH`; `Get-Command umbraloom` shows the command PowerShell resolves.
+- The default local home is `C:\Users\<name>\.umbraloom`. Set `UMBRALOOM_HOME` to use another location:
+  ```powershell
+  $env:UMBRALOOM_HOME = 'D:\umbraloom-home'
+  umbraloom init -p
+  ```
+  In Command Prompt, use `set UMBRALOOM_HOME=D:\umbraloom-home`.
+- Run the CLI and your Agent in the same environment: use a Windows-native terminal for an Agent running natively on Windows, or install and run Umbraloom inside WSL with Linux paths for an Agent running in WSL. Git Bash uses POSIX paths such as `/c/...`.
+- If PowerShell blocks `npm` with an execution-policy error, use `npm.cmd install -g @umbraloom/cli`.
+
+See the [full command reference](docs/commands.md) for all commands, arguments, and options.
 
 Then use `/umbraloom:stage` or `/umbraloom:status` from Claude Code. Common arguments have short forms, such as `init -p/-t`, `change create -f <path>`, and `spec list -d <delivery-id>`; run `umbraloom <command> --help` for the full list. See [Core-Led Iteration and Stage Templates](docs/core-led-iteration.md) for specification basis, iteration, and templates; see [Deliveries, Specs, and Changes](docs/delivery-and-change.md) for Change files; see [Sources](docs/sources.md) for sources and snapshots, and [Core Synchronization](docs/core-sync.md) for local replicas and team sync.
 
-## Supported hosts
+## Supported agents
 
-| Host             | Command form           | Example            |
+| Agent            | Command form           | Example            |
 | ---------------- | ---------------------- | ------------------ |
 | Claude Code      | `/umbraloom:<command>` | `/umbraloom:stage` |
 | Codex            | `$umbraloom-<command>` | `$umbraloom-stage` |
 | Qoder            | `/umbraloom:<command>` | `/umbraloom:stage` |
 | DeepSeek Harness | `/umbraloom-<command>` | `/umbraloom-stage` |
 
-Available commands include `status`, `recall`, `stage`, `propose`, `apply`, `revise`, `verify`, and `archive`. Hosts read Core context, plans, specs, basis relationships, sources, snapshots, knowledge, and evidence through the CLI, semantic skills, and local Core files. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
+Available commands include `status`, `recall`, `stage`, `propose`, `apply`, `revise`, `verify`, and `archive`. Agents read Core context, plans, specs, basis relationships, sources, snapshots, knowledge, and evidence through the CLI, semantic skills, and local Core files. See [Host Adapters and Semantic Skills](docs/hosts-and-skills.md) for file layouts and installation rules.
 
 ## Architecture
 
-![Umbraloom system architecture](docs/assets/readme/system-architecture.png)
+![Umbraloom architecture](docs/assets/readme/architecture.png)
 
-_CLI and host commands call the deterministic engine through structured results; the ports layer isolates storage, locks, hosts, and sources; the Core persists delivery state and long-lived memory._
+_CLI and Agent commands call the deterministic engine through structured results; the ports layer isolates storage, locks, agent adapters, and sources; the Core persists delivery state and long-lived memory._
 
-- **Interaction**: CLI, host commands, and semantic skills connect agents to Umbraloom.
+- **Interaction**: CLI, Agent commands, and semantic skills connect agents to Umbraloom.
 - **Engine**: deterministic and model-free; it owns Core/Index, Delivery, stage templates, spec basis and impact, Change, sources and snapshots, tasks, Memory/Trace, modules, and local selection.
-- **Ports & adapters**: `StorageProvider`, `LockManager`, host adapters, and source adapters provide stable extension boundaries; remote sources are accessed through the host's existing tools.
+- **Ports & adapters**: `StorageProvider`, `LockManager`, host adapters, and source adapters provide stable extension boundaries; remote sources are accessed through the agent's existing tools.
 - **Runtime & storage**: the local Home stores the Index, context, and locks; the Folder Core stores deliveries, specs, changes, and logs and can be shared by a team.
 
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [Full command reference](docs/commands.md)
 - [Cores, Index, and Projects](docs/core-and-index.md)
 - [Deliveries, Specs, and Changes](docs/delivery-and-change.md)
 - [Core-Led Iteration and Stage Templates](docs/core-led-iteration.md)
@@ -118,4 +161,4 @@ When running from a source build, use `node packages/cli/dist/index.js` in place
 
 ## Acknowledgements
 
-- [OpenSpec](https://github.com/Fission-AI/OpenSpec) for inspiration on the spec-driven change workflow.
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec) for inspiration on the specification-driven change workflow.

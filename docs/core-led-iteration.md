@@ -1,6 +1,6 @@
 # Core-Led Iteration and Stage Templates
 
-Umbraloom treats Core content as the basis for a living requirement. Specifications are versioned artifacts derived from that basis; they can be revised at any time through Changes. A stage is a template that recommends document kinds and an order of attention, not a state machine.
+Umbraloom is a requirement delivery tool for AI agents. It treats Core content as the basis for a living requirement. Specifications are versioned artifacts derived from that basis; they can be revised at any time through Changes. We call this Core + Spec delivery model Structured Delivery Management (SDM). A stage is a template that recommends document kinds and an order of attention, not a state machine.
 
 ## Model
 
