@@ -226,14 +226,13 @@ export type {
 export { FolderModuleStore } from './module/module-store';
 export type { ModuleCapabilityEntry, ModuleStatus, ModuleStore } from './module/module-store';
 export {
-  SEMANTIC_SKILL_FILE,
-  assertSemanticSkillName,
-  isValidSemanticSkillName,
-  parseSemanticSkillDocument,
-  semanticSkillFrontmatterSchema,
-  semanticSkillNameSchema,
-} from './module/semantic-skill';
-export type { SemanticSkillDocument, SemanticSkillFrontmatter } from './module/semantic-skill';
+  assertSkillName,
+  isValidSkillName,
+  parseSkillDocument,
+  skillFrontmatterSchema,
+  skillNameSchema,
+} from './skill-document';
+export type { SkillDocument, SkillFrontmatter } from './skill-document';
 export { CoreSyncService } from './sync/core-sync-service';
 export type {
   CloneCoreInput,
@@ -261,6 +260,24 @@ export type {
   CoreSyncState,
   CoreSyncTransportKind,
 } from './sync/core-sync-schema';
+export { BusinessLogicService } from './business/business-service';
+export type { BusinessLogicServiceOptions } from './business/business-service';
+export {
+  BUSINESS_LOGIC_DIRECTORY,
+  businessLogicDeltaSchema,
+  businessLogicOperationSchema,
+  businessLogicVersionPath,
+  businessLogicVersionSchema,
+  businessRuleKindSchema,
+  businessRuleSchema,
+} from './business/business-schema';
+export type {
+  BusinessLogicDelta,
+  BusinessLogicOperation,
+  BusinessLogicVersion,
+  BusinessRule,
+  BusinessRuleKind,
+} from './business/business-schema';
 export { createUmbraloomRuntime } from './runtime';
 export type { UmbraloomRuntime, UmbraloomRuntimeOptions } from './runtime';
 export { parseJsonWithSchema, parseYamlWithSchema, stringifyYaml } from './yaml';

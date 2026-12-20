@@ -70,6 +70,7 @@ describe('CLI source and project workflow', () => {
     await run(['project', 'add'], backend);
     await run(['project', 'add'], frontend);
     await run(['delivery', 'create', 'Order refunds', '--id', 'order-refunds'], backend);
+    await run(['delivery', 'use', 'order-refunds'], backend);
 
     let lines = await run(
       [

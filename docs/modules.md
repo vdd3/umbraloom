@@ -1,6 +1,6 @@
 # Modules, Capabilities, and Version Pinning
 
-P3 adds the local module system: a manifest contract, a local module store, a capability inventory, and delivery-level version pinning. It does not execute modules or load host adapters. P4 can export semantic-skill modules into host projects without executing them; connectors arrive in later phases.
+P3 adds the local module system: a manifest contract, a local module store, a capability inventory, and delivery-level version pinning. It does not execute modules or load host adapters. Semantic-skill modules and host export were removed in the global host iteration; modules remain available as an extension point for other module types.
 
 Install the CLI with `npm install -g @umbraloom/cli`; from a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
 
@@ -70,36 +70,16 @@ Fields:
 - `id` is a lowercase slug and identifies the module.
 - `name` is the display name.
 - `version` is a semantic version: `major.minor.patch`, with optional pre-release and build metadata.
-- `type` is one of `host-adapter`, `semantic-skill`, `source-connector`, `gate`, `report`, `storage`, or `other`.
+- `type` is one of `host-adapter`, `source-connector`, `gate`, `report`, `storage`, or `other`.
 - `description` is optional.
 - `capabilities` contains at least one capability. Capability IDs are lowercase dot-separated segments, for example `skill.requirements`, `source.yuque`, or `host.claude-code`. Capability IDs must be unique within a module.
-
-### Semantic skill modules
-
-A module with `type: semantic-skill` must include a `SKILL.md` file at its package root. The file follows the Agent Skills format: YAML frontmatter with `name` and `description`, followed by Markdown instructions.
-
-```markdown
----
-name: order-skill
-description: Handle order workflows.
----
-
-Read the delivery specs and follow the order checklist before changing code.
-```
-
-- The frontmatter `name` must equal the module ID.
-- The frontmatter name must be lowercase letters, digits, and single hyphens, and must match the skill directory name used by a host.
-- The Markdown instruction body must not be empty.
-- `module install` rejects semantic skill packages that do not satisfy these rules with `SEMANTIC_SKILL_INVALID`.
-
-P4 host adapters copy enabled semantic skill packages into a host's skill directory. Other module types may add their own payloads in later phases.
 
 ## Capability inventory
 
 `umbraloom module capabilities` lists capabilities provided by **enabled modules at their active versions**:
 
 ```text
-skill.order  order-skill@0.1.0  [semantic-skill]  Handle order workflows
+source.yuque  yuque-connector@0.1.0  [source-connector]  Read Yuque documents.
 ```
 
 The engine exposes the same inventory through `ModuleStore.capabilities()`. Disabled modules are not included. Two modules may advertise the same capability ID; P3 reports each provider separately and does not resolve provider conflicts.
@@ -127,11 +107,11 @@ umbraloom module unpin order-skill
 umbraloom delivery show order-refunds
 ```
 
-Without `--delivery`, pin and unpin use the selected delivery for the current Core/project context. Re-pinning a module replaces its version. Pinning does not change local enablement or the active version. Each change produces a `delivery.module-pinned` or `delivery.module-unpinned` event in the Core.
+Without `--delivery`, pin and unpin use the delivery bound to the current branch. Re-pinning a module replaces its version. Pinning does not change local enablement or the active version. Each change produces a `delivery.module-pinned` or `delivery.module-unpinned` event in the Core.
 
-The engine also exposes `ModuleStore.resolve(moduleVersions)`, which returns the installed manifests for a pin map and fails when a pinned version is not installed. P4 host integration applies these pins when exporting semantic skill versions. Enablement and active-version selection remain local module-store settings.
+The engine also exposes `ModuleStore.resolve(moduleVersions)`, which returns the installed manifests for a pin map and fails when a pinned version is not installed. Enablement and active-version selection remain local module-store settings.
 
-P3 records pins and validates installed versions; it does not run modules. P4 uses pins to select semantic skill content for a host, but module execution remains a later concern.
+P3 records pins and validates installed versions; it does not run modules. Host integration no longer exports semantic skills from pinned modules.
 
 ## Commands
 

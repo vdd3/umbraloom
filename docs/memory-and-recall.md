@@ -45,7 +45,7 @@ umbraloom knowledge confirm kn-12
 umbraloom knowledge supersede kn-12
 ```
 
-`knowledge add` uses the selected delivery by default and accepts `--delivery <id>` or `--core`. `--file` and `--content` are mutually exclusive. `knowledge list` shows all statuses unless filtered.
+`knowledge add` uses the delivery bound to the current branch by default and accepts `--delivery <id>` or `--core`. `--file` and `--content` are mutually exclusive. `knowledge list` shows all statuses unless filtered. Business rule summaries are projected as Core knowledge entries with kind `business` and a `businessRuleId`; see [Business Logic](business-logic.md).
 
 Status changes emit `knowledge.status-changed`; additions emit `knowledge.added`. Candidate entries are kept for review and can be excluded from recall.
 

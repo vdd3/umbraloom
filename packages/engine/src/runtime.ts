@@ -5,6 +5,7 @@
 
 import { join, resolve } from 'node:path';
 import type { Clock } from './clock';
+import { BusinessLogicService } from './business/business-service';
 import { ChangeService } from './change/change-service';
 import { FileLocalContextStore, type LocalContextStore } from './context/local-context-store';
 import { DeliverySelectionService } from './context/delivery-selection';
@@ -57,6 +58,7 @@ export interface UmbraloomRuntime {
   readonly events: EventLog;
   readonly traces: TraceStore;
   readonly knowledge: KnowledgeStore;
+  readonly businessLogic: BusinessLogicService;
   readonly localContext: LocalContextStore;
   readonly deliverySelection: DeliverySelectionService;
   readonly moduleStore: ModuleStore;
@@ -100,6 +102,7 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     clock: options.clock,
   });
   const knowledge = new KnowledgeStore(ids, options.clock, events);
+  const businessLogic = new BusinessLogicService({ clock: options.clock, events, knowledge });
   const specGraph = new SpecGraphService({
     specs,
     sources,
@@ -175,6 +178,7 @@ export function createUmbraloomRuntime(options: UmbraloomRuntimeOptions): Umbral
     events,
     traces,
     knowledge,
+    businessLogic,
     localContext,
     deliverySelection,
     moduleStore,

@@ -246,26 +246,28 @@ Selection is local machine state, not Core data. It lives at:
 $UMBRALOOM_HOME/context.yaml
 ```
 
-Entries are scoped by Core and project; `projectId: null` represents the Core root:
+Entries are scoped by Core, project, and branch; `projectId: null` represents the Core root and `branch: null` represents the non-Git or detached context:
 
 ```yaml
 schemaVersion: 1
 selections:
   - coreId: personal
     projectId: backend
+    branch: feat/refunds
     deliveryId: order-refunds
 ```
 
 Behavior:
 
+- A branch binds at most one Delivery. One Delivery can bind multiple branches.
 - `delivery list` shows active deliveries in the current Core, filtered to the current project when run inside a project (unless `--project` is given).
-- `delivery use <id>` selects an active delivery that includes the current project, or any active delivery when at the Core root.
-- A newly created delivery is selected when it includes the current project (or at the Core root).
-- Selecting a delivery does not change other projects' selections.
+- `delivery use <id>` binds an active delivery that includes the current project, or any active delivery when at the Core root, to the current branch.
+- `delivery create` never selects or binds a Delivery. Run `delivery use` explicitly after the user chooses.
+- Selecting a delivery does not change other branches or projects. A non-Git directory or detached HEAD resolves to no branch; no selection is guessed.
 - If a selected delivery is archived, is missing, or no longer includes the project, the stale selection is cleared when resolved.
-- Archiving a delivery clears all local selections that point to it.
+- Archiving a delivery clears all local selections that point to it, across branches.
 
-`status` prints the current Core, project, selected delivery, project membership, stage template, spec count with stale count, change counts by status, source count, and open task count.
+`status` prints the current Core, project, branch, bound Delivery, business logic version, project membership, stage template, spec count with stale count, change counts by status, source count, and open task count.
 
 ## Locks and failure behavior
 

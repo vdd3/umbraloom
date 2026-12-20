@@ -4,6 +4,7 @@
  */
 
 import type { CliCommand } from './command';
+import { BusinessCommand } from './business';
 import { ChangeCommand } from './change';
 import { CoreCommand } from './core';
 import { DeliveryCommand } from './delivery';
@@ -28,6 +29,7 @@ export function createDefaultCommands(): readonly CliCommand[] {
     new CoreCommand(),
     new ProjectCommand(),
     new ModuleCommand(),
+    new BusinessCommand(),
     new DeliveryCommand(),
     new ChangeCommand(),
     new SpecCommand(),

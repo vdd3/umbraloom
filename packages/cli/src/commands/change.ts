@@ -88,6 +88,7 @@ export class ChangeCommand implements CliCommand {
         const selected = await context.runtime.deliverySelection.current(
           scope.core,
           scope.projectId,
+          scope.branch,
         );
         const deliveryId = options.delivery ?? selected?.id;
         const changes = await context.runtime.changes.list(scope.core, {

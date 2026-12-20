@@ -15,8 +15,12 @@ export class DeliverySelectionService {
     private readonly contextStore: LocalContextStore,
   ) {}
 
-  async current(core: CoreHandle, projectId: string | null): Promise<Delivery | null> {
-    const deliveryId = await this.contextStore.getSelection(core.manifest.id, projectId);
+  async current(
+    core: CoreHandle,
+    projectId: string | null,
+    branch: string | null = null,
+  ): Promise<Delivery | null> {
+    const deliveryId = await this.contextStore.getSelection(core.manifest.id, projectId, branch);
     if (deliveryId === null) {
       return null;
     }
@@ -26,25 +30,30 @@ export class DeliverySelectionService {
       delivery = await this.deliveries.get(core, deliveryId);
     } catch (error) {
       if (error instanceof EngineError && error.code === 'DELIVERY_NOT_FOUND') {
-        await this.contextStore.clearSelection(core.manifest.id, projectId);
+        await this.contextStore.clearSelection(core.manifest.id, projectId, branch);
         return null;
       }
       throw error;
     }
 
     if (delivery.status !== 'active') {
-      await this.contextStore.clearSelection(core.manifest.id, projectId);
+      await this.contextStore.clearSelection(core.manifest.id, projectId, branch);
       return null;
     }
     if (projectId !== null && !delivery.projectIds.includes(projectId)) {
-      await this.contextStore.clearSelection(core.manifest.id, projectId);
+      await this.contextStore.clearSelection(core.manifest.id, projectId, branch);
       return null;
     }
 
     return delivery;
   }
 
-  async use(core: CoreHandle, projectId: string | null, deliveryId: string): Promise<Delivery> {
+  async use(
+    core: CoreHandle,
+    projectId: string | null,
+    deliveryId: string,
+    branch: string | null = null,
+  ): Promise<Delivery> {
     const delivery = await this.deliveries.get(core, deliveryId);
     if (delivery.status !== 'active') {
       throw new EngineError(
@@ -59,12 +68,16 @@ export class DeliverySelectionService {
       );
     }
 
-    await this.contextStore.setSelection(core.manifest.id, projectId, deliveryId);
+    await this.contextStore.setSelection(core.manifest.id, projectId, deliveryId, branch);
     return delivery;
   }
 
-  async clear(core: CoreHandle, projectId: string | null): Promise<void> {
-    await this.contextStore.clearSelection(core.manifest.id, projectId);
+  async clear(
+    core: CoreHandle,
+    projectId: string | null,
+    branch: string | null = null,
+  ): Promise<void> {
+    await this.contextStore.clearSelection(core.manifest.id, projectId, branch);
   }
 
   async forgetDelivery(deliveryId: string): Promise<void> {

@@ -65,6 +65,7 @@ describe('CLI Core-led iteration', () => {
     await run(['init', '-p'], temp.path);
     await run(['project', 'add'], backend);
     await run(['delivery', 'create', 'Order refunds', '--id', 'order-refunds'], backend);
+    await run(['delivery', 'use', 'order-refunds'], backend);
 
     const initialFile = join(temp.path, 'initial.yaml');
     await writeFile(

@@ -47,12 +47,10 @@ async function createSource(
     type?: ModuleType;
     capabilities?: ModuleCapability[];
     content?: string;
-    skillName?: string;
-    skipSkillFile?: boolean;
   },
 ): Promise<string> {
   const source = join(fixture.temp.path, 'sources', `${input.id}-${input.version}`);
-  const type = input.type ?? 'semantic-skill';
+  const type = input.type ?? 'other';
   await mkdir(join(source, 'assets'), { recursive: true });
   await writeFile(
     join(source, 'module.yaml'),
@@ -72,20 +70,6 @@ async function createSource(
     join(source, 'assets', 'content.md'),
     input.content ?? `content ${input.version}`,
   );
-  if (type === 'semantic-skill' && input.skipSkillFile !== true) {
-    await writeFile(
-      join(source, 'SKILL.md'),
-      [
-        '---',
-        `name: ${input.skillName ?? input.id}`,
-        `description: ${input.id} instructions`,
-        '---',
-        '',
-        `Follow the ${input.id} instructions.`,
-        '',
-      ].join('\n'),
-    );
-  }
   return source;
 }
 
@@ -102,7 +86,7 @@ describe('FolderModuleStore', () => {
     expect(installed).toMatchObject({
       id: 'order-skill',
       version: '0.1.0',
-      type: 'semantic-skill',
+      type: 'other',
     });
 
     const modules = await fixture.store.list();
@@ -124,7 +108,7 @@ describe('FolderModuleStore', () => {
         description: 'Handle order workflows',
         moduleId: 'order-skill',
         moduleVersion: '0.1.0',
-        moduleType: 'semantic-skill',
+        moduleType: 'other',
       },
     ]);
   });
@@ -197,28 +181,7 @@ describe('FolderModuleStore', () => {
     ).rejects.toMatchObject({ code: 'MODULE_SOURCE_INVALID' });
   });
 
-  it('requires semantic-skill modules to provide a valid and matching SKILL.md', async () => {
-    const fixture = await createFixture();
-    const missing = await createSource(fixture, {
-      id: 'missing-skill',
-      version: '0.1.0',
-      skipSkillFile: true,
-    });
-    await expect(fixture.store.install(missing)).rejects.toMatchObject({
-      code: 'SEMANTIC_SKILL_INVALID',
-    });
-
-    const mismatch = await createSource(fixture, {
-      id: 'mismatch-skill',
-      version: '0.1.0',
-      skillName: 'other-skill',
-    });
-    await expect(fixture.store.install(mismatch)).rejects.toMatchObject({
-      code: 'SEMANTIC_SKILL_INVALID',
-    });
-  });
-
-  it('returns installed package paths for host integration', async () => {
+  it('returns installed package paths', async () => {
     const fixture = await createFixture();
     await fixture.store.install(
       await createSource(fixture, { id: 'order-skill', version: '0.1.0' }),

@@ -3,9 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { Command } from 'commander';
 import { createUmbraloomRuntime, type Clock, type IdGenerator } from '@umbraloom/engine';
 import { HostIntegrationService } from '@umbraloom/hosts';
+import { readGitBranch } from './branch';
 import { createDefaultCommands, type CliCommand, type CommandContext } from './commands';
 
 export interface CliDependencies {
@@ -13,7 +16,9 @@ export interface CliDependencies {
   clock: Clock;
   ids: IdGenerator;
   home: string;
+  userHome?: string | undefined;
   cwd?: string | undefined;
+  resolveBranch?: ((projectPath: string) => Promise<string | null>) | undefined;
   commands?: readonly CliCommand[] | undefined;
 }
 
@@ -37,7 +42,11 @@ export function createCli(dependencies: CliDependencies): Command {
     ids: dependencies.ids,
     cwd: dependencies.cwd ?? process.cwd(),
     runtime,
-    hosts: new HostIntegrationService({ moduleStore: runtime.moduleStore }),
+    resolveBranch: dependencies.resolveBranch ?? readGitBranch,
+    hosts: new HostIntegrationService({
+      userHome: dependencies.userHome ?? homedir(),
+      stateRoot: join(runtime.home, 'hosts'),
+    }),
   };
 
   for (const command of dependencies.commands ?? createDefaultCommands()) {

@@ -1,7 +1,7 @@
 {
   "name": "@umbraloom/hosts",
   "version": "0.5.0",
-  "description": "Host adapters for injecting Umbraloom commands and capability skills into AI agents.",
+  "description": "Host adapters for injecting Umbraloom commands and capability skills into AI agents' user-level hosts.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,

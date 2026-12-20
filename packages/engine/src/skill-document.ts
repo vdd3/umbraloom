@@ -4,12 +4,10 @@
  */
 
 import { z } from 'zod';
-import { EngineError } from '../errors';
-import { parseYamlWithSchema } from '../yaml';
+import { EngineError } from './errors';
+import { parseYamlWithSchema } from './yaml';
 
-export const SEMANTIC_SKILL_FILE = 'SKILL.md';
-
-export function isValidSemanticSkillName(value: string): boolean {
+export function isValidSkillName(value: string): boolean {
   if (value.length === 0 || value.length > 64) {
     return false;
   }
@@ -36,34 +34,34 @@ export function isValidSemanticSkillName(value: string): boolean {
   return true;
 }
 
-export const semanticSkillNameSchema = z
+export const skillNameSchema = z
   .string()
   .refine(
-    isValidSemanticSkillName,
+    isValidSkillName,
     'Expected a lowercase name made of letters, digits, and single hyphens.',
   );
 
-export const semanticSkillFrontmatterSchema = z
+export const skillFrontmatterSchema = z
   .object({
-    name: semanticSkillNameSchema,
+    name: skillNameSchema,
     description: z.string().min(1).max(1024),
   })
   .passthrough();
 
-export type SemanticSkillFrontmatter = z.infer<typeof semanticSkillFrontmatterSchema>;
+export type SkillFrontmatter = z.infer<typeof skillFrontmatterSchema>;
 
-export interface SemanticSkillDocument {
-  frontmatter: SemanticSkillFrontmatter;
+export interface SkillDocument {
+  frontmatter: SkillFrontmatter;
   body: string;
 }
 
-export function parseSemanticSkillDocument(content: string, source: string): SemanticSkillDocument {
+export function parseSkillDocument(content: string, source: string): SkillDocument {
   const normalized = content.replace(/^\uFEFF/, '');
   const lines = normalized.split(/\r?\n/);
   if (lines[0]?.trim() !== '---') {
     throw new EngineError(
-      'SEMANTIC_SKILL_INVALID',
-      `Semantic skill at ${source} is missing YAML frontmatter.`,
+      'SKILL_INVALID',
+      `Skill at ${source} is missing YAML frontmatter.`,
       'Start SKILL.md with a YAML frontmatter block delimited by --- lines.',
     );
   }
@@ -77,8 +75,8 @@ export function parseSemanticSkillDocument(content: string, source: string): Sem
   }
   if (closingIndex === -1) {
     throw new EngineError(
-      'SEMANTIC_SKILL_INVALID',
-      `Semantic skill at ${source} has no closing YAML frontmatter delimiter.`,
+      'SKILL_INVALID',
+      `Skill at ${source} has no closing YAML frontmatter delimiter.`,
       'Close the YAML frontmatter block with a --- line.',
     );
   }
@@ -87,31 +85,31 @@ export function parseSemanticSkillDocument(content: string, source: string): Sem
   const body = lines.slice(closingIndex + 1).join('\n');
   if (body.trim().length === 0) {
     throw new EngineError(
-      'SEMANTIC_SKILL_INVALID',
-      `Semantic skill at ${source} has no instruction body.`,
+      'SKILL_INVALID',
+      `Skill at ${source} has no instruction body.`,
       'Add Markdown instructions after the YAML frontmatter.',
     );
   }
 
   const frontmatter = parseYamlWithSchema(
     frontmatterContent,
-    semanticSkillFrontmatterSchema,
-    `Semantic skill at ${source}`,
-    'SEMANTIC_SKILL_INVALID',
+    skillFrontmatterSchema,
+    `Skill at ${source}`,
+    'SKILL_INVALID',
   );
   return { frontmatter, body };
 }
 
-export function assertSemanticSkillName(
-  document: SemanticSkillDocument,
-  expectedModuleId: string,
+export function assertSkillName(
+  document: SkillDocument,
+  expectedName: string,
   source: string,
 ): void {
-  if (document.frontmatter.name !== expectedModuleId) {
+  if (document.frontmatter.name !== expectedName) {
     throw new EngineError(
-      'SEMANTIC_SKILL_INVALID',
-      `Semantic skill at ${source} declares name "${document.frontmatter.name}", but its module ID is "${expectedModuleId}".`,
-      'Use the module ID as the SKILL.md frontmatter name.',
+      'SKILL_INVALID',
+      `Skill at ${source} declares name "${document.frontmatter.name}", but its directory is "${expectedName}".`,
+      'Use the skill directory name as the SKILL.md frontmatter name.',
     );
   }
 }

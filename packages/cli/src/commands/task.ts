@@ -36,6 +36,7 @@ export class TaskCommand implements CliCommand {
         const selected = await context.runtime.deliverySelection.current(
           scope.core,
           scope.projectId,
+          scope.branch,
         );
         const deliveryId = options.delivery ?? selected?.id;
         const tasks = await context.runtime.tasks.list(scope.core, {

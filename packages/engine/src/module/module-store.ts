@@ -25,12 +25,6 @@ import {
   type ModuleStateEntry,
   type ModuleType,
 } from './module-schema';
-import {
-  SEMANTIC_SKILL_FILE,
-  assertSemanticSkillName,
-  parseSemanticSkillDocument,
-} from './semantic-skill';
-
 export interface ModuleStatus {
   id: string;
   enabled: boolean;
@@ -107,10 +101,6 @@ export class FolderModuleStore implements ModuleStore {
       `Module manifest at ${sourceRoot}`,
       'MODULE_INVALID',
     );
-    if (manifest.type === 'semantic-skill') {
-      await this.validateSemanticSkillSource(sourceRoot, manifest);
-    }
-
     return this.locks.withLock('modules', async () => {
       const destination = this.packagePath(manifest.id, manifest.version);
       if (await this.exists(destination)) {
@@ -418,25 +408,6 @@ export class FolderModuleStore implements ModuleStore {
       `Module "${moduleId}" version ${version}`,
       'MODULE_INVALID',
     );
-  }
-
-  private async validateSemanticSkillSource(
-    sourceRoot: string,
-    manifest: ModuleManifest,
-  ): Promise<void> {
-    const skillPath = join(sourceRoot, SEMANTIC_SKILL_FILE);
-    const content = await readFile(skillPath, 'utf8').catch((error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') {
-        throw new EngineError(
-          'SEMANTIC_SKILL_INVALID',
-          `Semantic skill module "${manifest.id}" has no ${SEMANTIC_SKILL_FILE}.`,
-          `Add ${SEMANTIC_SKILL_FILE} with YAML frontmatter and Markdown instructions.`,
-        );
-      }
-      throw error;
-    });
-    const document = parseSemanticSkillDocument(content, skillPath);
-    assertSemanticSkillName(document, manifest.id, skillPath);
   }
 
   private async readState(): Promise<ModuleState> {

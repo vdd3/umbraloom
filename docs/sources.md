@@ -75,9 +75,9 @@ umbraloom source import ./docs --kind document --provider local
 umbraloom source watch ./docs --interval 2
 ```
 
-- `source add` registers a link or reference. Without `--project` or `--core`, it scopes the source to the selected delivery.
+- `source add` registers a link or reference. Without `--project` or `--core`, it scopes the source to the branch-bound delivery.
 - `source capture` stores a text snapshot from a file.
-- `source list` shows the selected delivery's sources by default, including its projects and Core-wide sources. `--delivery`, `--project`, and `--core` select a different scope.
+- `source list` shows the branch-bound delivery's sources by default, including its projects and Core-wide sources. `--delivery`, `--project`, and `--core` select a different scope.
 - `source show` prints source metadata and snapshots. `--content` prints a snapshot; `--version` selects a snapshot.
 - `source import` scans a file or directory once and creates or updates local sources. Supported text extensions are `.md`, `.markdown`, `.txt`, `.yaml`, `.yml`, `.json`, and `.csv`.
 - `source watch` polls a file or directory and captures changed snapshots. An inbox is a local directory that can be watched the same way.

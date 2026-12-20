@@ -12,7 +12,6 @@ export const MODULE_STATE_FILE = 'state.yaml';
 
 export const moduleTypeSchema = z.enum([
   'host-adapter',
-  'semantic-skill',
   'source-connector',
   'gate',
   'report',

@@ -1,6 +1,6 @@
 # ADR 0007: Host adapters, generated command surfaces, and semantic skill export
 
-- Status: accepted; approval command and change-archive command superseded by [ADR 0009](0009-sources-projects-and-mcp.md)
+- Status: accepted; semantic-skill export and project-local host installation are superseded by [ADR 0017](0017-global-host-branch-binding-and-business-logic.md); approval command and change-archive command superseded by [ADR 0009](0009-sources-projects-and-mcp.md)
 - Date: 2026-12-15
 - Related: [ADR 0006](0006-module-store-and-pinning.md) (module store and version pinning)
 

@@ -127,6 +127,7 @@ describe('CLI stage templates', () => {
     await run(['init', '--mode', 'personal', '--name', 'Personal'], temp.path);
     await run(['project', 'add'], backend);
     await run(['delivery', 'create', 'Order refunds', '--id', 'order-refunds'], backend);
+    await run(['delivery', 'use', 'order-refunds'], backend);
 
     let lines = await run(['stage', 'list'], backend);
     expect(lines.join('\n')).toContain('Stage template for delivery "order-refunds"');
@@ -176,6 +177,7 @@ describe('CLI stage templates', () => {
     await run(['init', '-p'], temp.path);
     await run(['project', 'add'], backend);
     await run(['delivery', 'create', 'Order refunds', '--id', 'order-refunds'], backend);
+    await run(['delivery', 'use', 'order-refunds'], backend);
     await mergeStageSpecs(run, temp, backend);
 
     const planFile = join(temp.path, 'plan.yaml');

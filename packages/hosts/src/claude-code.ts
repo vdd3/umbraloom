@@ -33,10 +33,6 @@ export class ClaudeCodeHostAdapter implements HostAdapter {
       },
     }));
   }
-
-  semanticSkillDirectory(moduleId: string): string {
-    return `.claude/skills/${moduleId}`;
-  }
 }
 
 function renderCommand(command: HostCommandDefinition): string {

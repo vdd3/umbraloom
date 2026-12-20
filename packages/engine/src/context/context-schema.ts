@@ -9,6 +9,7 @@ import { idSchema } from '../ids';
 export const deliverySelectionSchema = z.object({
   coreId: idSchema,
   projectId: idSchema.nullable(),
+  branch: z.string().min(1).nullable().default(null),
   deliveryId: idSchema,
 });
 

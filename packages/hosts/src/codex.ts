@@ -31,10 +31,6 @@ export class CodexHostAdapter implements HostAdapter {
       },
     }));
   }
-
-  semanticSkillDirectory(moduleId: string): string {
-    return `.agents/skills/${moduleId}`;
-  }
 }
 
 function renderCommandSkill(command: HostCommandDefinition): string {

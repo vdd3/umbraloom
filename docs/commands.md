@@ -6,7 +6,7 @@ This is the complete reference for the Umbraloom CLI. The command surface is the
 
 - `<value>` is required and `[value]` is optional.
 - Every command supports `-h, --help`; the option tables below omit it.
-- Options that accept a delivery default to the selected delivery when omitted.
+- Options that accept a delivery default to the delivery bound to the current Git branch when omitted.
 - Run `umbraloom <command> --help` for the exact runtime help.
 
 ## Synopsis
@@ -22,24 +22,25 @@ Global options:
 
 ## Command overview
 
-| Command     | Purpose                                                    |
-| ----------- | ---------------------------------------------------------- |
-| `init`      | Initialize a Core.                                         |
-| `core`      | Manage Cores.                                              |
-| `project`   | Manage projects.                                           |
-| `module`    | Manage local capability modules.                           |
-| `delivery`  | Manage deliveries.                                         |
-| `change`    | Manage change proposals and implementation plans.          |
-| `spec`      | Query current specifications.                              |
-| `stage`     | Inspect and customize the delivery stage template.         |
-| `source`    | Manage delivery sources, links, and captured snapshots.    |
-| `task`      | Inspect and complete delivery tasks.                       |
-| `knowledge` | Manage durable requirement knowledge.                      |
-| `recall`    | Search archived deliveries, specs, sources, and knowledge. |
-| `host`      | Manage host integrations.                                  |
-| `status`    | Show the current Core, project, and selected delivery.     |
-| `doctor`    | Check the local index, Cores, and project pointer.         |
-| `help`      | Display help for a command.                                |
+| Command     | Purpose                                                               |
+| ----------- | --------------------------------------------------------------------- |
+| `init`      | Initialize a Core.                                                    |
+| `core`      | Manage Cores.                                                         |
+| `project`   | Manage projects.                                                      |
+| `module`    | Manage local capability modules.                                      |
+| `business`  | Manage Core-level business logic.                                     |
+| `delivery`  | Manage deliveries.                                                    |
+| `change`    | Manage change proposals and implementation plans.                     |
+| `spec`      | Query current specifications.                                         |
+| `stage`     | Inspect and customize the delivery stage template.                    |
+| `source`    | Manage delivery sources, links, and captured snapshots.               |
+| `task`      | Inspect and complete delivery tasks.                                  |
+| `knowledge` | Manage durable requirement knowledge.                                 |
+| `recall`    | Search archived deliveries, specs, sources, and knowledge.            |
+| `host`      | Manage global host integrations.                                      |
+| `status`    | Show the current Core, project, branch, delivery, and business logic. |
+| `doctor`    | Check the local index, Cores, and project pointer.                    |
+| `help`      | Display help for a command.                                           |
 
 ## init
 
@@ -144,11 +145,37 @@ umbraloom module [options] [command]
 
 ### `module pin` and `module unpin`
 
-| Option                | Description                                      |
-| --------------------- | ------------------------------------------------ |
-| `-d, --delivery <id>` | Delivery ID (defaults to the selected delivery). |
+| Option                | Description                                          |
+| --------------------- | ---------------------------------------------------- |
+| `-d, --delivery <id>` | Delivery ID (defaults to the branch-bound delivery). |
 
 The other `module` subcommands take no command-specific options.
+
+## business
+
+Manage Core-level Business Logic. See [Business Logic](business-logic.md) for the delta format and workflows.
+
+```text
+umbraloom business [options] [command]
+```
+
+| Usage             | Description                                       |
+| ----------------- | ------------------------------------------------- |
+| `show [options]`  | Show the current overall business logic.          |
+| `apply [options]` | Apply a business logic delta to the current Core. |
+
+### `business show`
+
+| Option               | Description                                                   |
+| -------------------- | ------------------------------------------------------------- |
+| `-a, --all`          | Show all rules instead of the current project view.           |
+| `-p, --project <id>` | Filter rules by project ID (defaults to the current project). |
+
+### `business apply`
+
+| Option              | Description               |
+| ------------------- | ------------------------- |
+| `-f, --file <path>` | YAML business delta file. |
 
 ## delivery
 
@@ -160,10 +187,10 @@ umbraloom delivery [options] [command]
 
 | Usage                                  | Description                                                        |
 | -------------------------------------- | ------------------------------------------------------------------ |
-| `create [options] <name>`              | Create a delivery for one or more projects.                        |
+| `create [options] <name>`              | Create a delivery for one or more projects without binding it.     |
 | `list [options]`                       | List deliveries in the current Core and project context.           |
 | `show <deliveryId>`                    | Show delivery details and pinned module versions.                  |
-| `use <deliveryId>`                     | Select the active delivery for the current Core/project context.   |
+| `use <deliveryId>`                     | Bind the delivery to the current Core, project, and Git branch.    |
 | `add-project <deliveryId> <projectId>` | Add a project to an active delivery and generate onboarding tasks. |
 | `archive [options] <deliveryId>`       | Archive a completed delivery and clear local selections for it.    |
 
@@ -209,17 +236,17 @@ umbraloom change [options] [command]
 
 ### `change create`
 
-| Option                | Description                                      |
-| --------------------- | ------------------------------------------------ |
-| `-f, --file <path>`   | YAML change file.                                |
-| `-d, --delivery <id>` | Delivery ID (defaults to the selected delivery). |
-| `-i, --id <id>`       | Change ID.                                       |
+| Option                | Description                                          |
+| --------------------- | ---------------------------------------------------- |
+| `-f, --file <path>`   | YAML change file.                                    |
+| `-d, --delivery <id>` | Delivery ID (defaults to the branch-bound delivery). |
+| `-i, --id <id>`       | Change ID.                                           |
 
 ### `change list`
 
-| Option                | Description                                      |
-| --------------------- | ------------------------------------------------ |
-| `-d, --delivery <id>` | Delivery ID (defaults to the selected delivery). |
+| Option                | Description                                          |
+| --------------------- | ---------------------------------------------------- |
+| `-d, --delivery <id>` | Delivery ID (defaults to the branch-bound delivery). |
 
 ### `change revise <changeId>`
 
@@ -294,16 +321,16 @@ umbraloom stage plan [options] [command]
 
 ### `stage plan show`, `stage list`, and `stage show`
 
-| Option                | Description                                      |
-| --------------------- | ------------------------------------------------ |
-| `-d, --delivery <id>` | Delivery ID (defaults to the selected delivery). |
+| Option                | Description                                          |
+| --------------------- | ---------------------------------------------------- |
+| `-d, --delivery <id>` | Delivery ID (defaults to the branch-bound delivery). |
 
 ### `stage plan set`
 
-| Option                | Description                                      |
-| --------------------- | ------------------------------------------------ |
-| `-f, --file <path>`   | YAML stage plan file.                            |
-| `-d, --delivery <id>` | Delivery ID (defaults to the selected delivery). |
+| Option                | Description                                          |
+| --------------------- | ---------------------------------------------------- |
+| `-f, --file <path>`   | YAML stage plan file.                                |
+| `-d, --delivery <id>` | Delivery ID (defaults to the branch-bound delivery). |
 
 ## source
 
@@ -324,18 +351,18 @@ umbraloom source [options] [command]
 
 ### `source add <title>`
 
-| Option                     | Description                                         | Default    |
-| -------------------------- | --------------------------------------------------- | ---------- |
-| `-l, --locator <value>`    | URL, file path, or resource identifier.             |            |
-| `-k, --kind <kind>`        | Source kind (document, meeting, prototype, ...).    | `document` |
-| `--provider <provider>`    | Source provider (manual, yuque, git, local, ...).   | `manual`   |
-| `-a, --access-hint <text>` | Hint for hosts about how to fetch this source.      |            |
-| `--description <text>`     | Source description.                                 |            |
-| `-m, --metadata <json>`    | JSON metadata object.                               |            |
-| `-d, --delivery <id>`      | Delivery scope (defaults to the selected delivery). |            |
-| `-p, --project <id>`       | Project scope.                                      |            |
-| `-c, --core`               | Core-wide source.                                   |            |
-| `-i, --id <id>`            | Source ID.                                          |            |
+| Option                     | Description                                             | Default    |
+| -------------------------- | ------------------------------------------------------- | ---------- |
+| `-l, --locator <value>`    | URL, file path, or resource identifier.                 |            |
+| `-k, --kind <kind>`        | Source kind (document, meeting, prototype, ...).        | `document` |
+| `--provider <provider>`    | Source provider (manual, yuque, git, local, ...).       | `manual`   |
+| `-a, --access-hint <text>` | Hint for hosts about how to fetch this source.          |            |
+| `--description <text>`     | Source description.                                     |            |
+| `-m, --metadata <json>`    | JSON metadata object.                                   |            |
+| `-d, --delivery <id>`      | Delivery scope (defaults to the branch-bound delivery). |            |
+| `-p, --project <id>`       | Project scope.                                          |            |
+| `-c, --core`               | Core-wide source.                                       |            |
+| `-i, --id <id>`            | Source ID.                                              |            |
 
 ### `source capture <sourceId>`
 
@@ -358,24 +385,24 @@ umbraloom source [options] [command]
 
 ### `source import <path>`
 
-| Option                  | Description                                         | Default    |
-| ----------------------- | --------------------------------------------------- | ---------- |
-| `-d, --delivery <id>`   | Delivery scope (defaults to the selected delivery). |            |
-| `-p, --project <id>`    | Project scope.                                      |            |
-| `-c, --core`            | Core-wide sources.                                  |            |
-| `-k, --kind <kind>`     | Source kind.                                        | `document` |
-| `--provider <provider>` | Source provider.                                    | `local`    |
+| Option                  | Description                                             | Default    |
+| ----------------------- | ------------------------------------------------------- | ---------- |
+| `-d, --delivery <id>`   | Delivery scope (defaults to the branch-bound delivery). |            |
+| `-p, --project <id>`    | Project scope.                                          |            |
+| `-c, --core`            | Core-wide sources.                                      |            |
+| `-k, --kind <kind>`     | Source kind.                                            | `document` |
+| `--provider <provider>` | Source provider.                                        | `local`    |
 
 ### `source watch <path>`
 
-| Option                     | Description                                         | Default    |
-| -------------------------- | --------------------------------------------------- | ---------- |
-| `-d, --delivery <id>`      | Delivery scope (defaults to the selected delivery). |            |
-| `-p, --project <id>`       | Project scope.                                      |            |
-| `-c, --core`               | Core-wide sources.                                  |            |
-| `-k, --kind <kind>`        | Source kind.                                        | `document` |
-| `--provider <provider>`    | Source provider.                                    | `local`    |
-| `-i, --interval <seconds>` | Polling interval in seconds.                        | `2`        |
+| Option                     | Description                                             | Default    |
+| -------------------------- | ------------------------------------------------------- | ---------- |
+| `-d, --delivery <id>`      | Delivery scope (defaults to the branch-bound delivery). |            |
+| `-p, --project <id>`       | Project scope.                                          |            |
+| `-c, --core`               | Core-wide sources.                                      |            |
+| `-k, --kind <kind>`        | Source kind.                                            | `document` |
+| `--provider <provider>`    | Source provider.                                        | `local`    |
+| `-i, --interval <seconds>` | Polling interval in seconds.                            | `2`        |
 
 ### `source show <sourceId>`
 
@@ -433,7 +460,7 @@ umbraloom knowledge [options] [command]
 | `--content <text>`      | Inline knowledge content.                                                 |
 | `-k, --kind <kind>`     | Knowledge kind (default: `note`).                                         |
 | `-s, --status <status>` | Status: `candidate`, `confirmed`, or `superseded` (default: `candidate`). |
-| `-d, --delivery <id>`   | Delivery ID (defaults to the selected delivery).                          |
+| `-d, --delivery <id>`   | Delivery ID (defaults to the branch-bound delivery).                      |
 | `-c, --core`            | Core-wide knowledge instead of delivery-scoped.                           |
 
 ### `knowledge list`
@@ -466,21 +493,23 @@ Manage host integrations.
 umbraloom host [options] [command]
 ```
 
-| Usage              | Description                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| `list`             | List available host adapters.                                                                    |
-| `skills`           | List built-in capability skills available for host injection.                                    |
-| `install <hostId>` | Install or refresh host-native commands, capability skills, and semantic skills in this project. |
-| `status [hostId]`  | Show host integration state for this project.                                                    |
-| `remove <hostId>`  | Remove a host integration from this project.                                                     |
+| Usage              | Description                                                             |
+| ------------------ | ----------------------------------------------------------------------- |
+| `list`             | List available host adapters.                                           |
+| `skills`           | List built-in capability skills available for host injection.           |
+| `install <hostId>` | Install or refresh host-native commands and capability skills globally. |
+| `status [hostId]`  | Show global host integration state.                                     |
+| `remove <hostId>`  | Remove a global host integration.                                       |
 
 Available host IDs are `claude-code`, `codex`, `qoder`, and `deepseek-harness`.
+
+Host installation is global and does not require a Core or project. Branches bind to a Delivery with `umbraloom delivery use`; see [Host Adapters and Global Capability Skills](hosts-and-skills.md).
 
 No `host` subcommand takes command-specific options.
 
 ## status
 
-Show the current Core, project, and selected delivery.
+Show the current Core, project, branch, bound Delivery, and business logic.
 
 ```text
 umbraloom status [options]
