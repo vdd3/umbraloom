@@ -1,5 +1,11 @@
 # @umbraloom/engine
 
+## 0.6.0
+
+### Minor Changes
+
+- 072a7ca: Register host commands and capability skills globally, bind Delivery selection per Git branch, remove semantic-skill modules and host export, and add Core-level versioned Business Logic with archive-time deltas and knowledge summaries.
+
 ## 0.5.0
 
 ### Minor Changes
