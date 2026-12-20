@@ -3,46 +3,17 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { HostCommandDefinition } from './commands';
-import type { HostAdapter, HostCommandArtifact } from './host-adapter';
-import { commandSkillName, renderSkill, yamlString } from './rendering';
-import type { HostSkillDefinition } from './skills';
+import { SkillHostAdapter } from './skill-host-adapter';
 
-export class DeepSeekHarnessHostAdapter implements HostAdapter {
-  readonly id = 'deepseek-harness';
-  readonly name = 'DeepSeek Harness';
-  readonly description = 'DeepSeek Harness project skills for Umbraloom workflows.';
-  readonly rootDirectory = '.dsh';
-
-  renderCommands(commands: readonly HostCommandDefinition[]): readonly HostCommandArtifact[] {
-    return commands.map((command) => ({
-      path: `.dsh/skills/${commandSkillName(command.id)}`,
-      files: {
-        'SKILL.md': renderCommandSkill(command),
-      },
-    }));
+export class DeepSeekHarnessHostAdapter extends SkillHostAdapter {
+  constructor() {
+    super({
+      id: 'deepseek-harness',
+      name: 'DeepSeek Harness',
+      description: 'DeepSeek Harness user skills for Umbraloom workflows.',
+      rootDirectory: '.dsh',
+      skillsDirectory: '.dsh/skills',
+      commandFrontmatter: ['disable-model-invocation: true', 'user-invocable: true'],
+    });
   }
-
-  renderSkills(skills: readonly HostSkillDefinition[]): readonly HostCommandArtifact[] {
-    return skills.map((skill) => ({
-      path: `.dsh/skills/${skill.name}`,
-      files: {
-        'SKILL.md': renderSkill(skill),
-      },
-    }));
-  }
-}
-
-function renderCommandSkill(command: HostCommandDefinition): string {
-  return [
-    '---',
-    `name: ${yamlString(commandSkillName(command.id))}`,
-    `description: ${yamlString(command.description)}`,
-    'disable-model-invocation: true',
-    'user-invocable: true',
-    '---',
-    '',
-    command.instructions.trim(),
-    '',
-  ].join('\n');
 }

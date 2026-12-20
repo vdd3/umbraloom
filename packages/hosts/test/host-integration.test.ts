@@ -45,6 +45,7 @@ describe('Host integration', () => {
     expect(HOST_SKILLS.map((skill) => skill.name)).toEqual([
       'umbraloom-core-access',
       'umbraloom-delivery',
+      'umbraloom-guide',
       'umbraloom-memory',
       'umbraloom-preflight',
       'umbraloom-sync',
@@ -54,6 +55,14 @@ describe('Host integration', () => {
       'codex',
       'qoder',
       'deepseek-harness',
+      'cursor',
+      'copilot-cli',
+      'gemini-cli',
+      'windsurf',
+      'opencode',
+      'kiro',
+      'junie',
+      'factory-droid',
     ]);
 
     const claude = await fixture.service.install({ host: 'claude-code' });
@@ -175,6 +184,53 @@ describe('Host integration', () => {
     expect(deepseekCommand).toContain('disable-model-invocation: true');
     expect(deepseekCommand).toContain('user-invocable: true');
     expect(deepseek.directories).toHaveLength(HOST_COMMANDS.length + HOST_SKILLS.length);
+  });
+
+  it('installs the first-batch direct-use agents as skill-based integrations', async () => {
+    const fixture = await createFixture();
+    const hosts = [
+      { id: 'cursor', skillsDirectory: '.cursor/skills' },
+      { id: 'copilot-cli', skillsDirectory: '.copilot/skills' },
+      { id: 'gemini-cli', skillsDirectory: '.gemini/skills' },
+      { id: 'windsurf', skillsDirectory: '.codeium/windsurf/skills' },
+      { id: 'opencode', skillsDirectory: '.config/opencode/skills' },
+      { id: 'kiro', skillsDirectory: '.kiro/skills' },
+      { id: 'junie', skillsDirectory: '.junie/skills' },
+      { id: 'factory-droid', skillsDirectory: '.factory/skills' },
+    ];
+
+    for (const host of hosts) {
+      const state = await fixture.service.install({ host: host.id });
+      expect(state.host).toBe(host.id);
+      expect(state.directories).toHaveLength(HOST_COMMANDS.length + HOST_SKILLS.length);
+      expect(state.directories.every((entry) => entry.path.startsWith(host.skillsDirectory))).toBe(
+        true,
+      );
+
+      const guide = await readFile(
+        join(fixture.userHome, host.skillsDirectory, 'umbraloom-guide', 'SKILL.md'),
+        'utf8',
+      );
+      expect(parseSkillDocument(guide, `${host.id} guide`).frontmatter).toMatchObject({
+        name: 'umbraloom-guide',
+      });
+      expect(guide).toContain('umbraloom status');
+      expect(guide).toContain('umbraloom business show');
+      expect(guide).toContain('umbraloom delivery use');
+
+      const setup = await readFile(
+        join(fixture.userHome, host.skillsDirectory, 'umbraloom-setup', 'SKILL.md'),
+        'utf8',
+      );
+      expect(parseSkillDocument(setup, `${host.id} setup`).frontmatter).toMatchObject({
+        name: 'umbraloom-setup',
+      });
+      expect(setup).toContain('umbraloom project add');
+    }
+
+    expect((await fixture.service.listInstalled()).map((state) => state.host)).toEqual(
+      hosts.map((host) => host.id),
+    );
   });
 
   it('refuses to overwrite unmanaged host files and removes managed files cleanly', async () => {

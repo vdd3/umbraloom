@@ -9,8 +9,16 @@ import { EngineError, parseYamlWithSchema, stringifyYaml } from '@umbraloom/engi
 import { ClaudeCodeHostAdapter } from './claude-code';
 import { CodexHostAdapter } from './codex';
 import { DeepSeekHarnessHostAdapter } from './deepseek-harness';
+import { FactoryDroidHostAdapter } from './factory-droid';
+import { GeminiCliHostAdapter } from './gemini-cli';
+import { GitHubCopilotCliHostAdapter } from './github-copilot-cli';
 import { HOST_COMMANDS } from './commands';
+import { JetBrainsJunieHostAdapter } from './junie';
+import { KiroHostAdapter } from './kiro';
+import { OpenCodeHostAdapter } from './opencode';
 import { QoderHostAdapter } from './qoder';
+import { CursorHostAdapter } from './cursor';
+import { WindsurfHostAdapter } from './windsurf';
 import type { HostAdapter, HostAdapterSummary } from './host-adapter';
 import { HOST_SKILLS } from './skills';
 import {
@@ -56,6 +64,14 @@ export class HostIntegrationService {
       new CodexHostAdapter(),
       new QoderHostAdapter(),
       new DeepSeekHarnessHostAdapter(),
+      new CursorHostAdapter(),
+      new GitHubCopilotCliHostAdapter(),
+      new GeminiCliHostAdapter(),
+      new WindsurfHostAdapter(),
+      new OpenCodeHostAdapter(),
+      new KiroHostAdapter(),
+      new JetBrainsJunieHostAdapter(),
+      new FactoryDroidHostAdapter(),
     ]) {
       if (this.adapters.has(adapter.id)) {
         throw new EngineError(

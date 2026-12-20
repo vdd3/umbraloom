@@ -11,6 +11,7 @@
 - Learn about memory, recall, and evidence: [Knowledge, Recall, and Evidence](memory-and-recall.md).
 - Learn about modules and version pinning: [Modules, Capabilities, and Version Pinning](modules.md).
 - Learn about host integration: [Host Adapters and Global Capability Skills](hosts-and-skills.md).
+- See every adapted Agent and its user-level directories: [Supported Agents](supported-agents.md).
 - Browse built-in capability skills: [Built-in Skills](../skills/README.md).
 - Learn about local replicas and team sync: [Core Synchronization](core-sync.md).
 - Read the [architecture decision records](adr/) for accepted design decisions.
