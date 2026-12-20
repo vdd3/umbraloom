@@ -493,15 +493,15 @@ umbraloom recall [options] <query>
 umbraloom host [options] [command]
 ```
 
-| 用法               | 说明                                            |
-| ------------------ | ----------------------------------------------- |
-| `list`             | 列出可用的宿主适配器。                          |
-| `skills`           | 列出可注入宿主的内置 capability skill。         |
-| `install <hostId>` | 全局安装或刷新宿主原生命令和 capability skill。 |
-| `status [hostId]`  | 显示全局宿主集成状态。                          |
-| `remove <hostId>`  | 全局移除一个宿主集成。                          |
+| 用法               | 说明                                                      |
+| ------------------ | --------------------------------------------------------- |
+| `list`             | 列出可用的宿主适配器。                                    |
+| `skills`           | 列出可注入宿主的内置 capability skill。                   |
+| `install <hostId>` | 全局安装或刷新工作流命令或 skill，以及 capability skill。 |
+| `status [hostId]`  | 显示全局宿主集成状态。                                    |
+| `remove <hostId>`  | 全局移除一个宿主集成。                                    |
 
-可用的宿主 ID 是 `claude-code`、`codex`、`qoder` 和 `deepseek-harness`。
+可用的宿主 ID 是 `claude-code`、`codex`、`qoder`、`deepseek-harness`、`cursor`、`copilot-cli`、`gemini-cli`、`windsurf`、`opencode`、`kiro`、`junie` 和 `factory-droid`。没有原生命令面的宿主会把工作流动作安装为 skill。参见 [已适配 Agent](supported-agents.md)。
 
 宿主安装是全局的，不需要 Core 或项目。分支通过 `umbraloom delivery use` 绑定 Delivery；参见 [宿主适配与全局能力 skill](hosts-and-skills.md)。
 

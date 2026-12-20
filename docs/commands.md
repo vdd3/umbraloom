@@ -493,15 +493,15 @@ Manage host integrations.
 umbraloom host [options] [command]
 ```
 
-| Usage              | Description                                                             |
-| ------------------ | ----------------------------------------------------------------------- |
-| `list`             | List available host adapters.                                           |
-| `skills`           | List built-in capability skills available for host injection.           |
-| `install <hostId>` | Install or refresh host-native commands and capability skills globally. |
-| `status [hostId]`  | Show global host integration state.                                     |
-| `remove <hostId>`  | Remove a global host integration.                                       |
+| Usage              | Description                                                                    |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `list`             | List available host adapters.                                                  |
+| `skills`           | List built-in capability skills available for host injection.                  |
+| `install <hostId>` | Install or refresh workflow commands or skills and capability skills globally. |
+| `status [hostId]`  | Show global host integration state.                                            |
+| `remove <hostId>`  | Remove a global host integration.                                              |
 
-Available host IDs are `claude-code`, `codex`, `qoder`, and `deepseek-harness`.
+Available host IDs are `claude-code`, `codex`, `qoder`, `deepseek-harness`, `cursor`, `copilot-cli`, `gemini-cli`, `windsurf`, `opencode`, `kiro`, `junie`, and `factory-droid`. Hosts without a native command surface install workflow actions as skills. See [Supported Agents](supported-agents.md).
 
 Host installation is global and does not require a Core or project. Branches bind to a Delivery with `umbraloom delivery use`; see [Host Adapters and Global Capability Skills](hosts-and-skills.md).
 

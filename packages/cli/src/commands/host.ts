@@ -43,7 +43,7 @@ export class HostCommand implements CliCommand {
 
     host
       .command('install <hostId>')
-      .description('Install or refresh host-native commands and capability skills globally.')
+      .description('Install or refresh workflow commands or skills and capability skills globally.')
       .action(async (hostId: string) => {
         const adapter = context.hosts.getHost(hostId);
         const state = await context.hosts.install({ host: hostId });

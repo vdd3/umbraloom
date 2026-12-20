@@ -11,7 +11,7 @@ import type { HostSkillDefinition } from './skills';
 export class QoderHostAdapter implements HostAdapter {
   readonly id = 'qoder';
   readonly name = 'Qoder';
-  readonly description = 'Qoder CN CLI project commands and skills.';
+  readonly description = 'Qoder CN CLI user commands and skills.';
   readonly rootDirectory = '.qoder';
 
   renderCommands(commands: readonly HostCommandDefinition[]): readonly HostCommandArtifact[] {

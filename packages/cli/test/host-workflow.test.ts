@@ -78,6 +78,14 @@ describe('CLI host workflow', () => {
     expect(lines.join('\n')).toContain('codex');
     expect(lines.join('\n')).toContain('qoder');
     expect(lines.join('\n')).toContain('deepseek-harness');
+    expect(lines.join('\n')).toContain('cursor');
+    expect(lines.join('\n')).toContain('copilot-cli');
+    expect(lines.join('\n')).toContain('gemini-cli');
+    expect(lines.join('\n')).toContain('windsurf');
+    expect(lines.join('\n')).toContain('opencode');
+    expect(lines.join('\n')).toContain('kiro');
+    expect(lines.join('\n')).toContain('junie');
+    expect(lines.join('\n')).toContain('factory-droid');
 
     lines = await run(['host', 'skills'], backend);
     expect(lines.join('\n')).toContain('umbraloom-preflight');
@@ -90,7 +98,7 @@ describe('CLI host workflow', () => {
     lines = await run(['host', 'install', 'claude-code'], backend);
     expect(lines.join('\n')).toContain('Installed Claude Code integration globally.');
     expect(lines.join('\n')).toContain(
-      'Capability skills: umbraloom-core-access, umbraloom-delivery, umbraloom-memory, umbraloom-preflight, umbraloom-sync',
+      'Capability skills: umbraloom-core-access, umbraloom-delivery, umbraloom-guide, umbraloom-memory, umbraloom-preflight, umbraloom-sync',
     );
 
     const statusFile = await readFile(
@@ -155,6 +163,15 @@ describe('CLI host workflow', () => {
 
     lines = await run(['host', 'status', 'deepseek-harness'], backend);
     expect(lines.join('\n')).toContain('Host: deepseek-harness (DeepSeek Harness)');
+
+    lines = await run(['host', 'install', 'cursor'], backend);
+    expect(lines.join('\n')).toContain('Installed Cursor integration globally.');
+    const cursorGuide = await readFile(
+      join(userHome, '.cursor', 'skills', 'umbraloom-guide', 'SKILL.md'),
+      'utf8',
+    );
+    expect(cursorGuide).toContain('umbraloom status');
+    expect(cursorGuide).toContain('umbraloom business show');
   });
 
   it('installs a host integration without a Core or project', async () => {

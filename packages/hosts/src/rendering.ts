@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import type { HostCommandDefinition } from './commands';
 import type { HostSkillDefinition } from './skills';
 
 export function yamlString(value: string): string {
@@ -21,6 +22,22 @@ export function renderSkill(skill: HostSkillDefinition): string {
     '---',
     '',
     skill.instructions.trim(),
+    '',
+  ].join('\n');
+}
+
+export function renderCommandSkill(
+  command: HostCommandDefinition,
+  extraFrontmatter: readonly string[] = [],
+): string {
+  return [
+    '---',
+    `name: ${yamlString(commandSkillName(command.id))}`,
+    `description: ${yamlString(command.description)}`,
+    ...extraFrontmatter,
+    '---',
+    '',
+    command.instructions.trim(),
     '',
   ].join('\n');
 }

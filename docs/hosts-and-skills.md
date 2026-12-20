@@ -1,12 +1,12 @@
 # Host Adapters and Global Capability Skills
 
-Host adapters connect Claude Code, Codex, Qoder, and DeepSeek Harness to Umbraloom. They generate host-native commands and capability skills at user scope. The engine and CLI remain deterministic and model-free; the host Agent performs semantic work.
+Host adapters connect supported Agents to Umbraloom. They generate host-native commands or skills and capability skills at user scope. The engine and CLI remain deterministic and model-free; the host Agent performs semantic work.
 
 Install the CLI with `npm install -g @umbraloom/cli`, or use `node packages/cli/dist/index.js` from a built checkout in place of `umbraloom` in the examples below. The generated host commands invoke an `umbraloom` executable, so install the CLI on `PATH` before using them.
 
 ## Host integration model
 
-Host adapters ship in `@umbraloom/hosts`. The engine does not depend on Claude Code, Codex, Qoder, or DeepSeek Harness; the CLI composes the host service with the user-level host directories.
+Host adapters ship in `@umbraloom/hosts`. The engine does not depend on any supported Agent; the CLI composes the host service with the user-level host directories.
 
 All generated host files are global:
 
@@ -15,20 +15,11 @@ All generated host files are global:
 - Installing, refreshing, and removing an integration only manages paths recorded in that state file. It refuses to overwrite an existing directory that it does not own.
 - `host install` does not require a Core or an attached project. It can be run from any directory.
 
-The built-in host adapters are:
-
-| Host ID            | Host             | Command surface                                 | Capability skill directory |
-| ------------------ | ---------------- | ----------------------------------------------- | -------------------------- |
-| `claude-code`      | Claude Code      | `~/.claude/commands/umbraloom/<command>.md`     | `~/.claude/skills/<name>/` |
-| `codex`            | Codex            | `~/.agents/skills/umbraloom-<command>/SKILL.md` | `~/.agents/skills/<name>/` |
-| `qoder`            | Qoder            | `~/.qoder/commands/umbraloom/<command>.md`      | `~/.qoder/skills/<name>/`  |
-| `deepseek-harness` | DeepSeek Harness | `~/.dsh/skills/umbraloom-<command>/SKILL.md`    | `~/.dsh/skills/<name>/`    |
-
-Claude Code uses native user slash commands. Codex and DeepSeek Harness use user skill directories and expose their commands as skills. Qoder uses native user commands plus user skills. Claude Code and Qoder command files use their own frontmatter formats; Codex and DeepSeek Harness command files are Agent Skills `SKILL.md` files. DeepSeek Harness command skills set `disable-model-invocation: true` and `user-invocable: true`.
+The full list of built-in adapters, user-level directories, and invocation examples is in [Supported Agents](supported-agents.md). Claude Code and Qoder install native user commands plus capability skills. Codex, DeepSeek Harness, and the direct-use agents install workflow actions and capability skills as `SKILL.md` folders. DeepSeek Harness command skills set `disable-model-invocation: true` and `user-invocable: true`; the other skill-based hosts use standard `name` and `description` frontmatter.
 
 ## Commands
 
-The built-in hosts install these command surfaces. `setup` and the `umbraloom-preflight` capability skill are the entry points for workspaces that are not yet attached and for context checks.
+The built-in hosts install these command surfaces. `umbraloom-guide` is the entry point for direct-use Agents, `setup` handles workspaces that are not yet attached, and `umbraloom-preflight` handles context checks.
 
 | Command   | Purpose                                                                                             |
 | --------- | --------------------------------------------------------------------------------------------------- |
@@ -48,6 +39,7 @@ The commands are the same for every host; invocation differs:
 - Codex: `$umbraloom-setup`, `$umbraloom-status`, `$umbraloom-propose`, and so on.
 - Qoder: `/umbraloom:setup`, `/umbraloom:status`, `/umbraloom:propose`, and so on.
 - DeepSeek Harness: `/umbraloom-setup`, `/umbraloom-status`, `/umbraloom-propose`, and so on.
+- Skill-only hosts: invoke `umbraloom-guide`, `umbraloom-preflight`, and `umbraloom-<command>` skills when the host exposes skill invocation; otherwise ask the Agent to use Umbraloom. See [Supported Agents](supported-agents.md).
 
 The generated prompts follow the Core-led workflow:
 
@@ -61,13 +53,14 @@ The generated prompts follow the Core-led workflow:
 
 Global `host install` installs the built-in capability skills. They are command-independent instructions that host agents can load when relevant; workflow commands remain explicit user-invoked actions.
 
-| Skill                   | Use for                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------- |
-| `umbraloom-preflight`   | Checking Core, project, branch, bound Delivery, and business logic before any Umbraloom operation |
-| `umbraloom-core-access` | Locating the local Core with `umbraloom core path`, reading its layout, and read-only rules       |
-| `umbraloom-memory`      | Recall, knowledge curation, source/snapshot access, and verification evidence                     |
-| `umbraloom-delivery`    | Stage-template guidance, business-logic updates, spec impact, live Change plans, and archive      |
-| `umbraloom-sync`        | Refreshing or pushing a local Core replica and resolving sync conflict workspaces                 |
+| Skill                   | Use for                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `umbraloom-guide`       | Entry point for direct-use Agents: context, setup, branch binding, Business Logic, Changes, archive |
+| `umbraloom-preflight`   | Checking Core, project, branch, bound Delivery, and business logic before any Umbraloom operation   |
+| `umbraloom-core-access` | Locating the local Core with `umbraloom core path`, reading its layout, and read-only rules         |
+| `umbraloom-memory`      | Recall, knowledge curation, source/snapshot access, and verification evidence                       |
+| `umbraloom-delivery`    | Stage-template guidance, business-logic updates, spec impact, live Change plans, and archive        |
+| `umbraloom-sync`        | Refreshing or pushing a local Core replica and resolving sync conflict workspaces                   |
 
 The source for these skills lives at the repository root in `skills/<skill-name>/SKILL.md`; see [Built-in Skills](../skills/README.md). The `@umbraloom/hosts` build copies that directory into `dist/skills`, and `host install` injects each skill into the host's user skill directory.
 
@@ -83,6 +76,14 @@ umbraloom host install claude-code
 umbraloom host install codex
 umbraloom host install qoder
 umbraloom host install deepseek-harness
+umbraloom host install cursor
+umbraloom host install copilot-cli
+umbraloom host install gemini-cli
+umbraloom host install windsurf
+umbraloom host install opencode
+umbraloom host install kiro
+umbraloom host install junie
+umbraloom host install factory-droid
 
 umbraloom host status
 umbraloom host list

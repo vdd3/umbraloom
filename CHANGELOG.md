@@ -66,6 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Branch-bound Delivery selection: one branch binds at most one Delivery, one Delivery can bind multiple branches, and `delivery use` binds explicitly.
 - Core-level, versioned Business Logic with project attribution, initialization baselines, archive-time delivery deltas, `business show/apply` commands, and `baseVersion` conflict checks.
 - Business Logic summaries projected into confirmed Core knowledge entries with `businessRuleId` links; removed rules supersede their projection.
+- First-batch direct-use host adapters for Cursor, GitHub Copilot CLI, Gemini CLI, Windsurf, OpenCode, Kiro, JetBrains Junie, and Factory Droid, installed at user level.
+- Shared `umbraloom-guide` capability skill and skill-based workflow commands for direct-use Agents, with dedicated [Supported Agents](docs/supported-agents.md) documentation.
 
 ### Changed
 

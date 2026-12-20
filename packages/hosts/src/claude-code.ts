@@ -11,7 +11,7 @@ import type { HostSkillDefinition } from './skills';
 export class ClaudeCodeHostAdapter implements HostAdapter {
   readonly id = 'claude-code';
   readonly name = 'Claude Code';
-  readonly description = 'Claude Code project commands and skills.';
+  readonly description = 'Claude Code user commands and skills.';
   readonly rootDirectory = '.claude';
 
   renderCommands(commands: readonly HostCommandDefinition[]): readonly HostCommandArtifact[] {

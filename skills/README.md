@@ -4,6 +4,7 @@ Built-in capability skills live here as ordinary skill folders. Each folder cont
 
 | Skill                   | Use                                                                                                                           |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `umbraloom-guide`       | Entry point for direct-use Agents: the setup, branch, Business Logic, Change, and archive sequence.                           |
 | `umbraloom-preflight`   | Check the current Core, project, Git branch, branch-bound Delivery, and latest business logic before any Umbraloom operation. |
 | `umbraloom-core-access` | Locate and read the local Core, understand its layout, and use read-only file access plus CLI queries.                        |
 | `umbraloom-memory`      | Recall prior requirements, curate knowledge, inspect sources and snapshots, and review evidence.                              |
