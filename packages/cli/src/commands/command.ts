@@ -14,6 +14,7 @@ export interface CommandContext {
   readonly cwd: string;
   readonly runtime: UmbraloomRuntime;
   readonly hosts: HostIntegrationService;
+  readonly resolveBranch: (projectPath: string) => Promise<string | null>;
 }
 
 export interface CliCommand {

@@ -10,6 +10,7 @@ export interface CwdScope {
   core: CoreHandle;
   project: ProjectPointerLocation | null;
   projectId: string | null;
+  branch: string | null;
 }
 
 export async function resolveCwdScope(context: CommandContext): Promise<CwdScope> {
@@ -17,11 +18,13 @@ export async function resolveCwdScope(context: CommandContext): Promise<CwdScope
   const core = project
     ? await context.runtime.coreRegistry.resolveCoreById(project.pointer.coreId)
     : await context.runtime.coreRegistry.resolveCore();
+  const branch = project ? await context.resolveBranch(project.projectPath) : null;
 
   return {
     core,
     project,
     projectId: project?.pointer.projectId ?? null,
+    branch,
   };
 }
 
@@ -48,7 +51,11 @@ export async function resolveSelectedDeliveryId(
     return explicitDeliveryId;
   }
 
-  const selected = await context.runtime.deliverySelection.current(scope.core, scope.projectId);
+  const selected = await context.runtime.deliverySelection.current(
+    scope.core,
+    scope.projectId,
+    scope.branch,
+  );
   if (!selected) {
     throw new EngineError(
       'NO_SELECTED_DELIVERY',

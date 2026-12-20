@@ -60,13 +60,11 @@ export class DeliveryCommand implements CliCommand {
           id: options.id,
         });
 
-        const canSelect = scope.projectId === null || created.projectIds.includes(scope.projectId);
-        if (canSelect) {
-          await context.runtime.deliverySelection.use(scope.core, scope.projectId, created.id);
-        }
-
         console.log(
-          `Created delivery "${created.name}" (${created.id}) for ${created.projectIds.length} project(s)${canSelect ? '; selected for the current context' : ''}.`,
+          `Created delivery "${created.name}" (${created.id}) for ${created.projectIds.length} project(s).`,
+        );
+        console.log(
+          `Run \`umbraloom delivery use ${created.id}\` to bind this delivery to the current branch.`,
         );
       });
 
@@ -85,6 +83,7 @@ export class DeliveryCommand implements CliCommand {
         const selected = await context.runtime.deliverySelection.current(
           scope.core,
           scope.projectId,
+          scope.branch,
         );
 
         if (deliveries.length === 0) {
@@ -137,8 +136,11 @@ export class DeliveryCommand implements CliCommand {
           scope.core,
           scope.projectId,
           deliveryId,
+          scope.branch,
         );
-        console.log(`Selected delivery "${selected.name}" (${selected.id}).`);
+        console.log(
+          `Selected delivery "${selected.name}" (${selected.id})${scope.branch ? ` for branch ${scope.branch}` : ''}.`,
+        );
       });
 
     delivery

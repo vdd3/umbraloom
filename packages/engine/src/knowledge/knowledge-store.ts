@@ -41,6 +41,7 @@ export class KnowledgeStore {
         content: input.content,
         status: input.status ?? 'candidate',
         deliveryId: input.deliveryId ?? null,
+        businessRuleId: input.businessRuleId ?? null,
         sourceEventIds: [...(input.sourceEventIds ?? [])],
         createdAt: now,
         updatedAt: now,
@@ -87,6 +88,50 @@ export class KnowledgeStore {
     });
   }
 
+  async upsertBusinessSummary(
+    core: CoreHandle,
+    input: { ruleId: string; title: string; content: string },
+  ): Promise<KnowledgeEntry> {
+    return core.locks.withLock('knowledge', async () => {
+      const now = this.clock.now().toISOString();
+      const id = this.businessSummaryId(input.ruleId);
+      const existing = await this.readExisting(core, id);
+      const entry: KnowledgeEntry = {
+        schemaVersion: 1,
+        id,
+        kind: 'business',
+        title: input.title,
+        content: input.content,
+        status: 'confirmed',
+        deliveryId: null,
+        businessRuleId: input.ruleId,
+        sourceEventIds: existing?.sourceEventIds ?? [],
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+      };
+      await core.storage.write(this.pathFor(id), stringifyYaml(entry));
+      await this.events?.append(core, {
+        type: existing ? 'knowledge.updated' : 'knowledge.added',
+        payload: {
+          knowledgeId: id,
+          kind: entry.kind,
+          status: entry.status,
+          businessRuleId: input.ruleId,
+        },
+      });
+      return entry;
+    });
+  }
+
+  async supersedeBusinessSummary(core: CoreHandle, ruleId: string): Promise<void> {
+    const id = this.businessSummaryId(ruleId);
+    const existing = await this.readExisting(core, id);
+    if (!existing || existing.status === 'superseded') {
+      return;
+    }
+    await this.setStatus(core, id, 'superseded');
+  }
+
   async get(core: CoreHandle, id: string): Promise<KnowledgeEntry> {
     const content = await core.storage.read(this.pathFor(id));
     if (content === null) {
@@ -125,5 +170,22 @@ export class KnowledgeStore {
 
   private pathFor(id: string): string {
     return `knowledge/${id}.yaml`;
+  }
+
+  private businessSummaryId(ruleId: string): string {
+    return `business-rule-${ruleId}`;
+  }
+
+  private async readExisting(core: CoreHandle, id: string): Promise<KnowledgeEntry | null> {
+    const content = await core.storage.read(this.pathFor(id));
+    if (content === null) {
+      return null;
+    }
+    return parseYamlWithSchema(
+      content,
+      knowledgeEntrySchema,
+      `Knowledge entry "${id}"`,
+      'KNOWLEDGE_INVALID',
+    );
   }
 }

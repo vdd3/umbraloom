@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertSemanticSkillName, parseSemanticSkillDocument } from '@umbraloom/engine';
+import { assertSkillName, parseSkillDocument } from '@umbraloom/engine';
 
 export interface HostSkillDefinition {
   readonly name: string;
@@ -21,8 +21,8 @@ export function loadHostSkills(directory = findSkillsDirectory()): HostSkillDefi
       const skillDirectory = join(directory, entry.name);
       const file = join(skillDirectory, 'SKILL.md');
       const content = readFileSync(file, 'utf8');
-      const document = parseSemanticSkillDocument(content, file);
-      assertSemanticSkillName(document, entry.name, file);
+      const document = parseSkillDocument(content, file);
+      assertSkillName(document, entry.name, file);
       return {
         name: document.frontmatter.name,
         description: document.frontmatter.description,

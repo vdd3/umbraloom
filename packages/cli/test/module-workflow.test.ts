@@ -70,23 +70,11 @@ async function writeModuleSource(
       `id: ${id}`,
       `name: ${id}`,
       `version: ${version}`,
-      'type: semantic-skill',
+      'type: other',
       `description: Module ${version}`,
       'capabilities:',
       `  - id: ${capabilityId}`,
       `    description: ${description}`,
-      '',
-    ].join('\n'),
-  );
-  await writeFile(
-    join(source, 'SKILL.md'),
-    [
-      '---',
-      `name: ${id}`,
-      `description: ${id} instructions`,
-      '---',
-      '',
-      `Follow the ${id} instructions.`,
       '',
     ].join('\n'),
   );
@@ -106,6 +94,7 @@ async function setupWorkspace() {
   await run(['init', '--mode', 'personal', '--name', 'Personal'], temp.path);
   await run(['project', 'add'], backend);
   await run(['delivery', 'create', 'Order refunds'], backend);
+  await run(['delivery', 'use', 'order-refunds'], backend);
   return { temp, backend, sources, run };
 }
 

@@ -104,7 +104,8 @@ describe('CLI delivery workflow', () => {
       backend,
     );
     expect(deliveryOutput.join('\n')).toContain('order-refunds');
-    expect(deliveryOutput.join('\n')).toContain('selected');
+    expect(deliveryOutput.join('\n')).toContain('umbraloom delivery use order-refunds');
+    await run(['delivery', 'use', 'order-refunds'], backend);
 
     const changeFile = join(temp.path, 'change.yaml');
     await writeFile(
@@ -213,6 +214,7 @@ describe('CLI delivery workflow', () => {
     await run(['init', '--mode', 'personal', '--name', 'Personal'], temp.path);
     await setupProject(run, backend);
     await run(['delivery', 'create', 'Order refunds', '--id', 'order-refunds'], backend);
+    await run(['delivery', 'use', 'order-refunds'], backend);
 
     const changeFile = join(temp.path, 'change.yaml');
     await writeFile(
@@ -265,7 +267,7 @@ describe('CLI delivery workflow', () => {
     expect(verifyOutput).toContain('1 task(s) are not done.');
   });
 
-  it('keeps per-project selections, auto-selects new deliveries, and clears archived ones', async () => {
+  it('keeps per-project selections, requires explicit binding, and clears archived ones', async () => {
     const temp = await createTemp();
     const home = join(temp.path, 'home');
     const backend = join(temp.path, 'backend');
@@ -280,6 +282,7 @@ describe('CLI delivery workflow', () => {
 
     await run(['delivery', 'create', 'Shared work', '--projects', 'backend,frontend'], backend);
     await run(['delivery', 'create', 'Backend only'], backend);
+    await run(['delivery', 'use', 'backend-only'], backend);
 
     const backendList = (await run(['delivery', 'list'], backend)).join('\n');
     expect(backendList).toContain('* backend-only');

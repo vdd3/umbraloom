@@ -110,4 +110,64 @@ describe('DeliverySelectionService', () => {
       await workspace.runtime.localContext.getSelection(workspace.core.manifest.id, backend),
     ).toBeNull();
   });
+
+  it('stores one delivery per branch and multiple branches per delivery', async () => {
+    const workspace = await createWorkspace();
+    const backend = await attachProject(workspace, 'backend');
+
+    const shared = await workspace.runtime.deliveries.create(workspace.core, {
+      name: 'Shared work',
+      projectIds: [backend],
+    });
+    const other = await workspace.runtime.deliveries.create(workspace.core, {
+      name: 'Other work',
+      projectIds: [backend],
+    });
+
+    await workspace.runtime.deliverySelection.use(
+      workspace.core,
+      backend,
+      shared.id,
+      'feat/shared-a',
+    );
+    await workspace.runtime.deliverySelection.use(
+      workspace.core,
+      backend,
+      shared.id,
+      'feat/shared-b',
+    );
+    await workspace.runtime.deliverySelection.use(workspace.core, backend, other.id, 'feat/other');
+
+    expect(
+      (await workspace.runtime.deliverySelection.current(workspace.core, backend, 'feat/shared-a'))
+        ?.id,
+    ).toBe(shared.id);
+    expect(
+      (await workspace.runtime.deliverySelection.current(workspace.core, backend, 'feat/shared-b'))
+        ?.id,
+    ).toBe(shared.id);
+    expect(
+      (await workspace.runtime.deliverySelection.current(workspace.core, backend, 'feat/other'))
+        ?.id,
+    ).toBe(other.id);
+    expect(await workspace.runtime.deliverySelection.current(workspace.core, backend)).toBeNull();
+    expect(
+      await workspace.runtime.deliverySelection.current(workspace.core, backend, 'feat/unbound'),
+    ).toBeNull();
+
+    await workspace.runtime.deliverySelection.use(
+      workspace.core,
+      backend,
+      other.id,
+      'feat/shared-a',
+    );
+    expect(
+      (await workspace.runtime.deliverySelection.current(workspace.core, backend, 'feat/shared-a'))
+        ?.id,
+    ).toBe(other.id);
+    expect(
+      (await workspace.runtime.deliverySelection.current(workspace.core, backend, 'feat/shared-b'))
+        ?.id,
+    ).toBe(shared.id);
+  });
 });

@@ -147,6 +147,7 @@ export class SourceCommand implements CliCommand {
           const selected = await context.runtime.deliverySelection.current(
             cwdScope.core,
             cwdScope.projectId,
+            cwdScope.branch,
           );
           sources = selected
             ? await context.runtime.sources.listForDelivery(cwdScope.core, selected.id)

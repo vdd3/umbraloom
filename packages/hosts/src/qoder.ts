@@ -33,10 +33,6 @@ export class QoderHostAdapter implements HostAdapter {
       },
     }));
   }
-
-  semanticSkillDirectory(moduleId: string): string {
-    return `.qoder/skills/${moduleId}`;
-  }
 }
 
 function renderCommand(command: HostCommandDefinition): string {

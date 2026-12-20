@@ -18,7 +18,6 @@ export interface HostAdapter {
   readonly rootDirectory: string;
   renderCommands(commands: readonly HostCommandDefinition[]): readonly HostCommandArtifact[];
   renderSkills(skills: readonly HostSkillDefinition[]): readonly HostCommandArtifact[];
-  semanticSkillDirectory(moduleId: string): string;
 }
 
 export interface HostAdapterSummary {

@@ -1,13 +1,14 @@
 # Umbraloom Skills
 
-Built-in capability skills live here as ordinary skill folders. Each folder contains a `SKILL.md` with YAML frontmatter and instructions. `umbraloom host install` injects these skills into the selected host environment.
+Built-in capability skills live here as ordinary skill folders. Each folder contains a `SKILL.md` with YAML frontmatter and instructions. `umbraloom host install` injects these skills into the user-level host directories.
 
-| Skill                   | Use                                                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| `umbraloom-core-access` | Locate and read the local Core, understand its layout, and use read-only file access plus CLI queries.  |
-| `umbraloom-memory`      | Recall prior requirements, curate knowledge, inspect sources and snapshots, and review evidence.        |
-| `umbraloom-delivery`    | Iterate on specifications, Changes, stage templates, basis, impact, verification, and delivery archive. |
-| `umbraloom-sync`        | Refresh or push a local Core replica and merge sync conflicts in the local conflict workspace.          |
+| Skill                   | Use                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `umbraloom-preflight`   | Check the current Core, project, Git branch, branch-bound Delivery, and latest business logic before any Umbraloom operation. |
+| `umbraloom-core-access` | Locate and read the local Core, understand its layout, and use read-only file access plus CLI queries.                        |
+| `umbraloom-memory`      | Recall prior requirements, curate knowledge, inspect sources and snapshots, and review evidence.                              |
+| `umbraloom-delivery`    | Iterate on specifications, Changes, stage templates, basis, impact, verification, and delivery archive.                       |
+| `umbraloom-sync`        | Refresh or push a local Core replica and merge sync conflicts in the local conflict workspace.                                |
 
 ## Adding a built-in skill
 
@@ -17,11 +18,11 @@ The host package copies this directory into its build output, and `host install`
 
 ## Lifecycle
 
-- `umbraloom host install <host-id>` injects the built-in skills into the current project for that host.
-- `umbraloom host status` lists capability skills alongside user semantic skills.
-- `umbraloom host remove <host-id>` removes generated skill files that the host integration manages.
-- After upgrading the CLI, run `umbraloom host install <host-id>` in each project to refresh project-local generated files. Package managers do not modify project files.
+- `umbraloom host install <host-id>` injects the built-in skills into the user-level host directories.
+- `umbraloom host status` lists the globally installed capability skills.
+- `umbraloom host remove <host-id>` removes globally generated skill files that the host integration manages.
+- After upgrading the CLI, run `umbraloom host install <host-id>` once to refresh the user-level generated files.
 
-These skills are not semantic-skill modules and are not versioned through the module store. User semantic skills remain separate modules installed and pinned through the module store.
+These skills are built-in capability skills and are not versioned through the module store.
 
 See [ADR 0016](../docs/adr/0016-skill-source-directory.md) for the source-directory and packaging decision.

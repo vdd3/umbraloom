@@ -16,9 +16,18 @@ import {
 
 export interface LocalContextStore {
   read(): Promise<LocalContext>;
-  getSelection(coreId: string, projectId: string | null): Promise<string | null>;
-  setSelection(coreId: string, projectId: string | null, deliveryId: string): Promise<void>;
-  clearSelection(coreId: string, projectId: string | null): Promise<void>;
+  getSelection(
+    coreId: string,
+    projectId: string | null,
+    branch?: string | null,
+  ): Promise<string | null>;
+  setSelection(
+    coreId: string,
+    projectId: string | null,
+    deliveryId: string,
+    branch?: string | null,
+  ): Promise<void>;
+  clearSelection(coreId: string, projectId: string | null, branch?: string | null): Promise<void>;
   removeDelivery(deliveryId: string): Promise<void>;
 }
 
@@ -44,11 +53,11 @@ export class FileLocalContextStore implements LocalContextStore {
 
     const seen = new Set<string>();
     for (const selection of context.selections) {
-      const key = this.keyOf(selection.coreId, selection.projectId);
+      const key = this.keyOf(selection.coreId, selection.projectId, selection.branch);
       if (seen.has(key)) {
         throw new EngineError(
           'CONTEXT_INVALID',
-          `Local context contains duplicate selections for Core "${selection.coreId}" and project "${selection.projectId ?? '(core root)'}".`,
+          `Local context contains duplicate selections for Core "${selection.coreId}", project "${selection.projectId ?? '(core root)'}", and branch "${selection.branch ?? '(none)'}".`,
         );
       }
       seen.add(key);
@@ -57,34 +66,60 @@ export class FileLocalContextStore implements LocalContextStore {
     return context;
   }
 
-  async getSelection(coreId: string, projectId: string | null): Promise<string | null> {
+  async getSelection(
+    coreId: string,
+    projectId: string | null,
+    branch: string | null = null,
+  ): Promise<string | null> {
     const context = await this.read();
     return (
       context.selections.find(
-        (selection) => selection.coreId === coreId && selection.projectId === projectId,
+        (selection) =>
+          selection.coreId === coreId &&
+          selection.projectId === projectId &&
+          selection.branch === branch,
       )?.deliveryId ?? null
     );
   }
 
-  async setSelection(coreId: string, projectId: string | null, deliveryId: string): Promise<void> {
+  async setSelection(
+    coreId: string,
+    projectId: string | null,
+    deliveryId: string,
+    branch: string | null = null,
+  ): Promise<void> {
     await this.locks.withLock('context', async () => {
       const context = await this.read();
       const rest = context.selections.filter(
-        (selection) => !(selection.coreId === coreId && selection.projectId === projectId),
+        (selection) =>
+          !(
+            selection.coreId === coreId &&
+            selection.projectId === projectId &&
+            selection.branch === branch
+          ),
       );
       const next: LocalContext = {
         ...context,
-        selections: [...rest, { coreId, projectId, deliveryId }],
+        selections: [...rest, { coreId, projectId, branch, deliveryId }],
       };
       await this.write(next);
     });
   }
 
-  async clearSelection(coreId: string, projectId: string | null): Promise<void> {
+  async clearSelection(
+    coreId: string,
+    projectId: string | null,
+    branch: string | null = null,
+  ): Promise<void> {
     await this.locks.withLock('context', async () => {
       const context = await this.read();
       const selections = context.selections.filter(
-        (selection) => !(selection.coreId === coreId && selection.projectId === projectId),
+        (selection) =>
+          !(
+            selection.coreId === coreId &&
+            selection.projectId === projectId &&
+            selection.branch === branch
+          ),
       );
       if (selections.length !== context.selections.length) {
         await this.write({ ...context, selections });
@@ -108,7 +143,7 @@ export class FileLocalContextStore implements LocalContextStore {
     await this.storage.write(this.path, stringifyYaml(context));
   }
 
-  private keyOf(coreId: string, projectId: string | null): string {
-    return `${coreId}\u0000${projectId ?? ''}`;
+  private keyOf(coreId: string, projectId: string | null, branch: string | null): string {
+    return `${coreId}\u0000${projectId ?? ''}\u0000${branch ?? ''}`;
   }
 }

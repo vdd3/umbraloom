@@ -10,16 +10,34 @@ export interface HostCommandDefinition {
   readonly instructions: string;
 }
 
-const PROJECT_GUIDANCE =
-  'This project is managed by Umbraloom. Use the `umbraloom` CLI and the installed Umbraloom capability skills (`umbraloom-core-access`, `umbraloom-memory`, `umbraloom-delivery`, `umbraloom-sync`) when relevant; the Core is the source of truth and must not be edited directly. If relevant semantic skills are available in this host, read and follow them before acting. Use the host agent’s own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. Respect verification; there is no approval step. Stage templates are guidance only: there are no stage gates, active-stage rules, or stage advancement. Requirements and specifications can be revised at any time through Changes. Specifications record their basis; after changes, inspect `umbraloom spec stale` and `umbraloom spec impact` and update affected specifications through Changes. Plans are living checklists: revise tasks and specification targets when the user gives feedback, and do not treat plan completeness as a hard gate.';
+const HOST_GUIDANCE =
+  'This host is integrated with Umbraloom. Before any Umbraloom action, run `umbraloom status` and verify the current Core, project, Git branch, and branch-bound Delivery. If no project is attached, follow the setup workflow instead of assuming this directory is managed. If no Delivery is bound to the current branch, stop and ask the user which Delivery to use; bind it with `umbraloom delivery use <delivery-id>`. Do not reuse a Delivery from another branch or an earlier conversation. Read the latest business logic with `umbraloom business show` before planning or implementing. Use the `umbraloom` CLI and the installed capability skills (`umbraloom-preflight`, `umbraloom-core-access`, `umbraloom-memory`, `umbraloom-delivery`, `umbraloom-sync`) when relevant; the Core is the source of truth and must not be edited directly. Use the Agent’s own tools, MCP servers, CLI commands, and skills to read remote sources, inspect files, edit code, and run tests. Respect verification; there is no approval step. Stage templates are guidance only: there are no stage gates, active-stage rules, or stage advancement. Requirements and specifications can be revised at any time through Changes. Specifications record their basis; after changes, inspect `umbraloom spec stale` and `umbraloom spec impact` and update affected specifications through Changes. Plans are living checklists: revise tasks and specification targets when the user gives feedback, and do not treat plan completeness as a hard gate.';
 
 export const HOST_COMMANDS: readonly HostCommandDefinition[] = [
+  {
+    id: 'setup',
+    description: 'Set up a Core and attach the current project for Umbraloom.',
+    argumentHint: null,
+    instructions: `Use this workflow in a repository that may not be attached to a Core yet.
+
+1. Run \`umbraloom status\` to inspect the current Core and project. If no Core exists yet, continue with Core setup.
+2. Ask the user whether to create a personal Core, create a team Core, or join an existing Core. Do not create or join a Core without explicit confirmation.
+3. Run the chosen command:
+   - Personal Core: \`umbraloom init -p\`
+   - Team Core: \`umbraloom init -t --location <path>\`
+   - Existing Core: \`umbraloom core join <path>\`
+   If more than one Core is registered, ask which one to use and set it with \`umbraloom core use <core>\`.
+4. If the current directory is not attached to a project, run \`umbraloom project add\`.
+5. Run \`umbraloom business show\`. If the current project is not initialized in the latest business logic, analyze the complete project codebase, specs, and documentation and create a baseline delta. Save it as \`.umbraloom/drafts/business-baseline.yaml\` and run \`umbraloom business apply --file <path>\`. Use \`baseVersion: null\` when no business logic exists, or the current version otherwise; set \`source: initialization\`, \`deliveryId: null\`, \`projectIds: [<project-id>]\`, and add each discovered rule with a stable ID in \`operations\`. Follow the business logic format documented in \`docs/business-logic.md\`. Do not invent rules unsupported by the project.
+6. If the user wants a Delivery, list existing deliveries and ask which one to use or whether to create one. Creation and selection are explicit; run \`umbraloom delivery use <delivery-id>\` only after the user chooses a Delivery for the current branch.
+7. Run \`umbraloom status\` again and summarize the Core, project, branch, business logic version, and bound Delivery. Do not continue with delivery work until the context is clear.`,
+  },
   {
     id: 'status',
     description:
       'Inspect the current Umbraloom Core, delivery, stage template, specs, and open work.',
     argumentHint: null,
-    instructions: `${PROJECT_GUIDANCE}
+    instructions: `${HOST_GUIDANCE}
 
 Inspect the current Umbraloom context for this project.
 
@@ -34,13 +52,13 @@ Run:
 
 For active changes, run \`umbraloom change show <change-id>\` to inspect the task plan and its non-blocking warnings.
 
-Summarize the Core, project, selected delivery, stage template, specifications (including stale specifications), sources, changes, and open tasks. State clearly if no delivery is selected. Do not modify any records.`,
+Summarize the Core, project, current branch, bound Delivery, stage template, specifications (including stale specifications), sources, changes, and open tasks. State clearly if no Delivery is bound to the current branch. Do not modify any records.`,
   },
   {
     id: 'recall',
     description: 'Search archived requirement memory, specifications, sources, and knowledge.',
     argumentHint: '[query]',
-    instructions: `${PROJECT_GUIDANCE}
+    instructions: `${HOST_GUIDANCE}
 
 Recall relevant requirement memory for the current project.
 
@@ -51,13 +69,13 @@ Recall relevant requirement memory for the current project.
   },
   {
     id: 'propose',
-    description: 'Draft a change proposal for the selected delivery and record it as proposed.',
+    description: 'Draft a change proposal for the branch-bound delivery and record it as proposed.',
     argumentHint: '[request]',
-    instructions: `${PROJECT_GUIDANCE}
+    instructions: `${HOST_GUIDANCE}
 
-Draft a new change proposal for the selected delivery.
+Draft a new change proposal for the branch-bound delivery.
 
-1. If no delivery is selected, stop and ask the user to select one. Read the current context with \`umbraloom status\`, \`umbraloom stage list\`, \`umbraloom source list\`, \`umbraloom spec list\`, and \`umbraloom spec stale\`. Open relevant specs with \`umbraloom spec show <spec-id>\`; use \`umbraloom stage show <stage-id>\` only as a guide to the kinds of specifications normally produced. Run \`umbraloom recall <request>\` to check prior memory and use relevant archived specs, sources, and confirmed knowledge.
+1. If no Delivery is bound to the current branch, stop and ask the user which Delivery to use, then run \`umbraloom delivery use <delivery-id>\`. Read the current context with \`umbraloom status\`, \`umbraloom stage list\`, \`umbraloom source list\`, \`umbraloom spec list\`, and \`umbraloom spec stale\`. Open relevant specs with \`umbraloom spec show <spec-id>\`; use \`umbraloom stage show <stage-id>\` only as a guide to the kinds of specifications normally produced. Run \`umbraloom recall <request>\` to check prior memory and use relevant archived specs, sources, and confirmed knowledge.
 2. Stage templates are guidance only. Target any specification kinds the request needs; do not advance, reopen, or lock stages. A requirement change can be proposed at any time, including while implementation is in progress.
 3. Use the host's existing tools, MCP servers, CLI commands, and skills to inspect linked sources when needed. Do not invent source content that the host could not retrieve.
 4. Turn the user's request into a change file that follows the Change file format in the Umbraloom documentation. Include \`basis\` references on targets to the Core sources, knowledge, evidence, or upstream specifications that the new content derives from. Use complete replacement content for \`update\` targets and include \`baseVersion\`. Include an initial task plan when the implementation is clear; each task should reference the spec IDs it implements. The plan can be revised later.
@@ -69,7 +87,7 @@ Draft a new change proposal for the selected delivery.
     id: 'apply',
     description: 'Start implementation for a proposed change and record it as applied.',
     argumentHint: '[change-id]',
-    instructions: `${PROJECT_GUIDANCE}
+    instructions: `${HOST_GUIDANCE}
 
 Start implementation for a proposed change.
 
@@ -84,7 +102,7 @@ Start implementation for a proposed change.
     id: 'revise',
     description: 'Revise an active change plan or specification targets from user feedback.',
     argumentHint: '[feedback]',
-    instructions: `${PROJECT_GUIDANCE}
+    instructions: `${HOST_GUIDANCE}
 
 Revise an active change from user feedback.
 
@@ -99,7 +117,7 @@ Revise an active change from user feedback.
     id: 'verify',
     description: 'Verify an applied change and merge its targets into the current specs.',
     argumentHint: '[change-id]',
-    instructions: `${PROJECT_GUIDANCE}
+    instructions: `${HOST_GUIDANCE}
 
 Verify an applied change.
 
@@ -117,20 +135,21 @@ Verify an applied change.
     description:
       'Archive a completed delivery and preserve it as a completed requirement in the Core.',
     argumentHint: '[delivery-id]',
-    instructions: `${PROJECT_GUIDANCE}
+    instructions: `${HOST_GUIDANCE}
 
 Archive a completed delivery.
 
 1. Identify the delivery. If the user did not provide a delivery ID, run \`umbraloom delivery list\` and ask which completed delivery to archive.
 2. Inspect it with \`umbraloom status\`, \`umbraloom spec stale --delivery <delivery-id>\`, \`umbraloom change list --delivery <delivery-id>\`, and \`umbraloom task list --delivery <delivery-id>\`. Explain that archiving requires every change to be merged and no open tasks. Stale specifications are advisory and do not block archive. Ask for explicit confirmation.
-3. After confirmation, run \`umbraloom delivery archive <delivery-id> --note <summary>\` when the user provides a completion summary; omit \`--note\` otherwise.
-4. Report the archived delivery and the preserved Core records. Do not delete Core data.`,
+3. After confirmation, update business logic from this delivery. Run \`umbraloom business show --all\` to read the current version and overall rules. Analyze the delivery's final specifications, code changes, tests, and evidence, then write a delta file under \`.umbraloom/drafts/business-<delivery-id>.yaml\`. Set \`baseVersion\` to the current version (or \`null\` when none exists), \`source: delivery\`, \`deliveryId\`, \`projectIds\`, and \`operations\` using add, update, or remove with stable rule IDs. Follow \`docs/business-logic.md\`. Apply it with \`umbraloom business apply --file <path>\`. If the base version conflicts, stop, re-read business logic, and regenerate the delta.
+4. Run \`umbraloom delivery archive <delivery-id> --note <summary>\` when the user provides a completion summary; omit \`--note\` otherwise.
+5. Report the archived delivery, the new business logic version, and the preserved Core records. Do not delete Core data.`,
   },
   {
     id: 'stage',
     description: 'Inspect the delivery stage template and its recommended specification kinds.',
     argumentHint: null,
-    instructions: `${PROJECT_GUIDANCE}
+    instructions: `${HOST_GUIDANCE}
 
 Inspect the delivery stage template.
 

@@ -62,6 +62,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stage templates remain as guidance only, without statuses or gates; custom templates can be changed at any time.
 - Built-in capability skills now live as top-level `skills/<name>/SKILL.md` source folders and are packaged into host builds for injection.
 - `umbraloom host skills` lists available built-in capability skills.
+- P10 global host registration under user-level host directories, plus the host `setup` command and `umbraloom-preflight` capability skill.
+- Branch-bound Delivery selection: one branch binds at most one Delivery, one Delivery can bind multiple branches, and `delivery use` binds explicitly.
+- Core-level, versioned Business Logic with project attribution, initialization baselines, archive-time delivery deltas, `business show/apply` commands, and `baseVersion` conflict checks.
+- Business Logic summaries projected into confirmed Core knowledge entries with `businessRuleId` links; removed rules supersede their projection.
 
 ### Changed
 
@@ -74,6 +78,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Delivery archive no longer requires stages to be done; stale specifications are advisory and do not block archive.
 - Repositioned the project as a requirement delivery tool for AI agents, with Core as the basis and Spec as the axis; refreshed README diagrams and package descriptions.
 - Added bilingual command reference documentation and macOS/Linux plus Windows quick-start examples.
+- Host integration is global instead of project-local; `delivery create` no longer selects a Delivery automatically, and host archive workflows apply a Business Logic delta before archiving.
+
+### Removed
+
+- Project-local host state and project-scoped host installation.
+- The `semantic-skill` module type, semantic-skill validation, and host semantic-skill export.
+- Project-level Delivery selection not tied to a branch; no migration layer is provided for this validation-stage change.
 
 ### Fixed
 

@@ -16,6 +16,7 @@ export const knowledgeEntrySchema = z.object({
   content: z.string().min(1),
   status: knowledgeStatusSchema,
   deliveryId: idSchema.nullable(),
+  businessRuleId: z.string().min(1).nullable().default(null),
   sourceEventIds: z.array(z.string().min(1)),
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
@@ -30,5 +31,6 @@ export interface AddKnowledgeInput {
   content: string;
   status?: KnowledgeStatus | undefined;
   deliveryId?: string | undefined;
+  businessRuleId?: string | undefined;
   sourceEventIds?: readonly string[] | undefined;
 }

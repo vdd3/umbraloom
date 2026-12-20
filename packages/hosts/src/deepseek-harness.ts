@@ -31,10 +31,6 @@ export class DeepSeekHarnessHostAdapter implements HostAdapter {
       },
     }));
   }
-
-  semanticSkillDirectory(moduleId: string): string {
-    return `.dsh/skills/${moduleId}`;
-  }
 }
 
 function renderCommandSkill(command: HostCommandDefinition): string {

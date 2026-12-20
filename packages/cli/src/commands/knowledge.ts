@@ -60,7 +60,13 @@ export class KnowledgeCommand implements CliCommand {
         if (!options.core) {
           deliveryId =
             options.delivery ??
-            (await context.runtime.deliverySelection.current(scope.core, scope.projectId))?.id;
+            (
+              await context.runtime.deliverySelection.current(
+                scope.core,
+                scope.projectId,
+                scope.branch,
+              )
+            )?.id;
         }
 
         const content =
@@ -111,6 +117,9 @@ export class KnowledgeCommand implements CliCommand {
         console.log(`Kind: ${entry.kind}`);
         console.log(`Status: ${entry.status}`);
         console.log(`Delivery: ${entry.deliveryId ?? '(core)'}`);
+        if (entry.businessRuleId) {
+          console.log(`Business rule: ${entry.businessRuleId}`);
+        }
         console.log(`Created: ${entry.createdAt}`);
         console.log(`Updated: ${entry.updatedAt}`);
         if (entry.sourceEventIds.length > 0) {

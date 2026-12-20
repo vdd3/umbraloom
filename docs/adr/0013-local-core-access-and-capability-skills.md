@@ -1,6 +1,6 @@
 # ADR 0013: Local Core access and built-in capability skills
 
-- Status: accepted
+- Status: accepted; user-level host registration and semantic-skill removal are superseded by [ADR 0017](0017-global-host-branch-binding-and-business-logic.md)
 - Date: 2026-12-16
 - Related: [ADR 0007](0007-host-adapters-and-semantic-skills.md), [ADR 0012](0012-remove-mcp-and-use-local-core.md), [ADR 0014](0014-local-core-replica-and-sync.md), [ADR 0016](0016-skill-source-directory.md)
 

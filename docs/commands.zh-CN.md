@@ -6,7 +6,7 @@
 
 - `<value>` 表示必填，`[value]` 表示可选。
 - 所有命令都支持 `-h, --help`；下面的选项表省略了这一项。
-- 接受 Delivery 的选项在省略时默认使用当前选中的 Delivery。
+- 接受 Delivery 的选项在省略时默认使用当前 Git 分支绑定的 Delivery。
 - 运行 `umbraloom <command> --help` 可查看与当前版本完全一致的运行时帮助。
 
 ## 命令概要
@@ -22,24 +22,25 @@ umbraloom [options] [command]
 
 ## 命令总览
 
-| 命令        | 作用                                  |
-| ----------- | ------------------------------------- |
-| `init`      | 初始化一个 Core。                     |
-| `core`      | 管理 Core。                           |
-| `project`   | 管理项目。                            |
-| `module`    | 管理本机能力模块。                    |
-| `delivery`  | 管理 Delivery。                       |
-| `change`    | 管理 Change 提案和实现计划。          |
-| `spec`      | 查询当前 Spec。                       |
-| `stage`     | 查看并自定义交付阶段模板。            |
-| `source`    | 管理交付来源、链接和已捕获快照。      |
-| `task`      | 查看并完成交付任务。                  |
-| `knowledge` | 管理持久需求知识。                    |
-| `recall`    | 搜索归档 Delivery、Spec、来源和知识。 |
-| `host`      | 管理宿主集成。                        |
-| `status`    | 显示当前 Core、项目和所选 Delivery。  |
-| `doctor`    | 检查本地 Index、Core 和项目指针。     |
-| `help`      | 显示命令帮助。                        |
+| 命令        | 作用                                             |
+| ----------- | ------------------------------------------------ |
+| `init`      | 初始化一个 Core。                                |
+| `core`      | 管理 Core。                                      |
+| `project`   | 管理项目。                                       |
+| `module`    | 管理本机能力模块。                               |
+| `business`  | 管理 Core 级业务逻辑。                           |
+| `delivery`  | 管理 Delivery。                                  |
+| `change`    | 管理 Change 提案和实现计划。                     |
+| `spec`      | 查询当前 Spec。                                  |
+| `stage`     | 查看并自定义交付阶段模板。                       |
+| `source`    | 管理交付来源、链接和已捕获快照。                 |
+| `task`      | 查看并完成交付任务。                             |
+| `knowledge` | 管理持久需求知识。                               |
+| `recall`    | 搜索归档 Delivery、Spec、来源和知识。            |
+| `host`      | 管理全局宿主集成。                               |
+| `status`    | 显示当前 Core、项目、分支、Delivery 和业务逻辑。 |
+| `doctor`    | 检查本地 Index、Core 和项目指针。                |
+| `help`      | 显示命令帮助。                                   |
 
 ## init
 
@@ -144,11 +145,37 @@ umbraloom module [options] [command]
 
 ### `module pin` 和 `module unpin`
 
-| 选项                  | 说明                                         |
-| --------------------- | -------------------------------------------- |
-| `-d, --delivery <id>` | Delivery ID（默认使用当前选中的 Delivery）。 |
+| 选项                  | 说明                                             |
+| --------------------- | ------------------------------------------------ |
+| `-d, --delivery <id>` | Delivery ID（默认使用当前分支绑定的 Delivery）。 |
 
 其他 `module` 子命令没有命令专属选项。
+
+## business
+
+管理 Core 级业务逻辑。增量格式和工作流见 [业务逻辑](business-logic.md)。
+
+```text
+umbraloom business [options] [command]
+```
+
+| 用法              | 说明                            |
+| ----------------- | ------------------------------- |
+| `show [options]`  | 显示当前总体业务逻辑。          |
+| `apply [options]` | 将业务逻辑增量应用到当前 Core。 |
+
+### `business show`
+
+| 选项                 | 说明                                 |
+| -------------------- | ------------------------------------ |
+| `-a, --all`          | 显示所有规则，而不是当前项目视图。   |
+| `-p, --project <id>` | 按项目 ID 过滤规则（默认当前项目）。 |
+
+### `business apply`
+
+| 选项                | 说明                    |
+| ------------------- | ----------------------- |
+| `-f, --file <path>` | YAML 业务逻辑增量文件。 |
 
 ## delivery
 
@@ -160,10 +187,10 @@ umbraloom delivery [options] [command]
 
 | 用法                                   | 说明                                                 |
 | -------------------------------------- | ---------------------------------------------------- |
-| `create [options] <name>`              | 为一个或多个项目创建 Delivery。                      |
+| `create [options] <name>`              | 为一个或多个项目创建 Delivery，但不绑定分支。        |
 | `list [options]`                       | 列出当前 Core 和项目上下文中的 Delivery。            |
 | `show <deliveryId>`                    | 显示 Delivery 详情和固定的模块版本。                 |
-| `use <deliveryId>`                     | 为当前 Core/项目上下文选择活动 Delivery。            |
+| `use <deliveryId>`                     | 将 Delivery 绑定到当前 Core、项目和 Git 分支。       |
 | `add-project <deliveryId> <projectId>` | 将项目加入活动 Delivery 并生成 onboarding 任务。     |
 | `archive [options] <deliveryId>`       | 归档已完成的 Delivery 并清除该 Delivery 的本地选择。 |
 
@@ -209,17 +236,17 @@ umbraloom change [options] [command]
 
 ### `change create`
 
-| 选项                  | 说明                                         |
-| --------------------- | -------------------------------------------- |
-| `-f, --file <path>`   | YAML Change 文件。                           |
-| `-d, --delivery <id>` | Delivery ID（默认使用当前选中的 Delivery）。 |
-| `-i, --id <id>`       | Change ID。                                  |
+| 选项                  | 说明                                             |
+| --------------------- | ------------------------------------------------ |
+| `-f, --file <path>`   | YAML Change 文件。                               |
+| `-d, --delivery <id>` | Delivery ID（默认使用当前分支绑定的 Delivery）。 |
+| `-i, --id <id>`       | Change ID。                                      |
 
 ### `change list`
 
-| 选项                  | 说明                                         |
-| --------------------- | -------------------------------------------- |
-| `-d, --delivery <id>` | Delivery ID（默认使用当前选中的 Delivery）。 |
+| 选项                  | 说明                                             |
+| --------------------- | ------------------------------------------------ |
+| `-d, --delivery <id>` | Delivery ID（默认使用当前分支绑定的 Delivery）。 |
 
 ### `change revise <changeId>`
 
@@ -294,16 +321,16 @@ umbraloom stage plan [options] [command]
 
 ### `stage plan show`、`stage list` 和 `stage show`
 
-| 选项                  | 说明                                         |
-| --------------------- | -------------------------------------------- |
-| `-d, --delivery <id>` | Delivery ID（默认使用当前选中的 Delivery）。 |
+| 选项                  | 说明                                             |
+| --------------------- | ------------------------------------------------ |
+| `-d, --delivery <id>` | Delivery ID（默认使用当前分支绑定的 Delivery）。 |
 
 ### `stage plan set`
 
-| 选项                  | 说明                                         |
-| --------------------- | -------------------------------------------- |
-| `-f, --file <path>`   | YAML 阶段计划文件。                          |
-| `-d, --delivery <id>` | Delivery ID（默认使用当前选中的 Delivery）。 |
+| 选项                  | 说明                                             |
+| --------------------- | ------------------------------------------------ |
+| `-f, --file <path>`   | YAML 阶段计划文件。                              |
+| `-d, --delivery <id>` | Delivery ID（默认使用当前分支绑定的 Delivery）。 |
 
 ## source
 
@@ -324,18 +351,18 @@ umbraloom source [options] [command]
 
 ### `source add <title>`
 
-| 选项                       | 说明                                           | 默认值     |
-| -------------------------- | ---------------------------------------------- | ---------- |
-| `-l, --locator <value>`    | URL、文件路径或资源标识。                      |            |
-| `-k, --kind <kind>`        | 来源类型（document、meeting、prototype 等）。  | `document` |
-| `--provider <provider>`    | 来源提供方（manual、yuque、git、local 等）。   | `manual`   |
-| `-a, --access-hint <text>` | 给宿主的来源获取提示。                         |            |
-| `--description <text>`     | 来源描述。                                     |            |
-| `-m, --metadata <json>`    | JSON 元数据对象。                              |            |
-| `-d, --delivery <id>`      | Delivery 范围（默认使用当前选中的 Delivery）。 |            |
-| `-p, --project <id>`       | 项目范围。                                     |            |
-| `-c, --core`               | Core 级来源。                                  |            |
-| `-i, --id <id>`            | 来源 ID。                                      |            |
+| 选项                       | 说明                                               | 默认值     |
+| -------------------------- | -------------------------------------------------- | ---------- |
+| `-l, --locator <value>`    | URL、文件路径或资源标识。                          |            |
+| `-k, --kind <kind>`        | 来源类型（document、meeting、prototype 等）。      | `document` |
+| `--provider <provider>`    | 来源提供方（manual、yuque、git、local 等）。       | `manual`   |
+| `-a, --access-hint <text>` | 给宿主的来源获取提示。                             |            |
+| `--description <text>`     | 来源描述。                                         |            |
+| `-m, --metadata <json>`    | JSON 元数据对象。                                  |            |
+| `-d, --delivery <id>`      | Delivery 范围（默认使用当前分支绑定的 Delivery）。 |            |
+| `-p, --project <id>`       | 项目范围。                                         |            |
+| `-c, --core`               | Core 级来源。                                      |            |
+| `-i, --id <id>`            | 来源 ID。                                          |            |
 
 ### `source capture <sourceId>`
 
@@ -358,24 +385,24 @@ umbraloom source [options] [command]
 
 ### `source import <path>`
 
-| 选项                    | 说明                                           | 默认值     |
-| ----------------------- | ---------------------------------------------- | ---------- |
-| `-d, --delivery <id>`   | Delivery 范围（默认使用当前选中的 Delivery）。 |            |
-| `-p, --project <id>`    | 项目范围。                                     |            |
-| `-c, --core`            | Core 级来源。                                  |            |
-| `-k, --kind <kind>`     | 来源类型。                                     | `document` |
-| `--provider <provider>` | 来源提供方。                                   | `local`    |
+| 选项                    | 说明                                               | 默认值     |
+| ----------------------- | -------------------------------------------------- | ---------- |
+| `-d, --delivery <id>`   | Delivery 范围（默认使用当前分支绑定的 Delivery）。 |            |
+| `-p, --project <id>`    | 项目范围。                                         |            |
+| `-c, --core`            | Core 级来源。                                      |            |
+| `-k, --kind <kind>`     | 来源类型。                                         | `document` |
+| `--provider <provider>` | 来源提供方。                                       | `local`    |
 
 ### `source watch <path>`
 
-| 选项                       | 说明                                           | 默认值     |
-| -------------------------- | ---------------------------------------------- | ---------- |
-| `-d, --delivery <id>`      | Delivery 范围（默认使用当前选中的 Delivery）。 |            |
-| `-p, --project <id>`       | 项目范围。                                     |            |
-| `-c, --core`               | Core 级来源。                                  |            |
-| `-k, --kind <kind>`        | 来源类型。                                     | `document` |
-| `--provider <provider>`    | 来源提供方。                                   | `local`    |
-| `-i, --interval <seconds>` | 轮询间隔（秒）。                               | `2`        |
+| 选项                       | 说明                                               | 默认值     |
+| -------------------------- | -------------------------------------------------- | ---------- |
+| `-d, --delivery <id>`      | Delivery 范围（默认使用当前分支绑定的 Delivery）。 |            |
+| `-p, --project <id>`       | 项目范围。                                         |            |
+| `-c, --core`               | Core 级来源。                                      |            |
+| `-k, --kind <kind>`        | 来源类型。                                         | `document` |
+| `--provider <provider>`    | 来源提供方。                                       | `local`    |
+| `-i, --interval <seconds>` | 轮询间隔（秒）。                                   | `2`        |
 
 ### `source show <sourceId>`
 
@@ -433,7 +460,7 @@ umbraloom knowledge [options] [command]
 | `--content <text>`      | 内联知识内容。                                                        |
 | `-k, --kind <kind>`     | 知识类型（默认：`note`）。                                            |
 | `-s, --status <status>` | 状态：`candidate`、`confirmed` 或 `superseded`（默认：`candidate`）。 |
-| `-d, --delivery <id>`   | Delivery ID（默认使用当前选中的 Delivery）。                          |
+| `-d, --delivery <id>`   | Delivery ID（默认使用当前分支绑定的 Delivery）。                      |
 | `-c, --core`            | Core 级知识，而不是 Delivery 范围知识。                               |
 
 ### `knowledge list`
@@ -466,21 +493,23 @@ umbraloom recall [options] <query>
 umbraloom host [options] [command]
 ```
 
-| 用法               | 说明                                                                |
-| ------------------ | ------------------------------------------------------------------- |
-| `list`             | 列出可用的宿主适配器。                                              |
-| `skills`           | 列出可注入宿主的内置 capability skill。                             |
-| `install <hostId>` | 在当前项目中安装或刷新宿主原生命令、capability skill 和语义 skill。 |
-| `status [hostId]`  | 显示当前项目的宿主集成状态。                                        |
-| `remove <hostId>`  | 从当前项目移除一个宿主集成。                                        |
+| 用法               | 说明                                            |
+| ------------------ | ----------------------------------------------- |
+| `list`             | 列出可用的宿主适配器。                          |
+| `skills`           | 列出可注入宿主的内置 capability skill。         |
+| `install <hostId>` | 全局安装或刷新宿主原生命令和 capability skill。 |
+| `status [hostId]`  | 显示全局宿主集成状态。                          |
+| `remove <hostId>`  | 全局移除一个宿主集成。                          |
 
 可用的宿主 ID 是 `claude-code`、`codex`、`qoder` 和 `deepseek-harness`。
+
+宿主安装是全局的，不需要 Core 或项目。分支通过 `umbraloom delivery use` 绑定 Delivery；参见 [宿主适配与全局能力 skill](hosts-and-skills.md)。
 
 `host` 的子命令都没有命令专属选项。
 
 ## status
 
-显示当前 Core、项目和所选 Delivery。
+显示当前 Core、项目、分支、绑定的 Delivery 和业务逻辑。
 
 ```text
 umbraloom status [options]

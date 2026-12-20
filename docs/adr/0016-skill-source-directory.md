@@ -1,6 +1,6 @@
 # ADR 0016: Skill source directories and host injection
 
-- Status: accepted
+- Status: accepted; user-level host injection and semantic-skill removal are superseded by [ADR 0017](0017-global-host-branch-binding-and-business-logic.md)
 - Date: 2026-12-17
 - Related: [ADR 0013](0013-local-core-access-and-capability-skills.md), [ADR 0014](0014-local-core-replica-and-sync.md)
 

@@ -15,10 +15,8 @@ export type { HostAdapter, HostAdapterSummary, HostCommandArtifact } from './hos
 export { HostIntegrationService } from './host-integration-service';
 export type { HostIntegrationServiceOptions, InstallHostInput } from './host-integration-service';
 export {
-  HOST_STATE_DIRECTORY,
   hostBuiltinSkillDirectorySchema,
   hostCommandDirectorySchema,
-  hostSemanticSkillDirectorySchema,
   hostStateDirectorySchema,
   hostStatePath,
   hostStateSchema,

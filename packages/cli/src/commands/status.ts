@@ -20,10 +20,18 @@ export class StatusCommand implements CliCommand {
         const scope = await resolveCwdScope(context);
         console.log(`Core: ${scope.core.manifest.id} (${scope.core.manifest.name})`);
         console.log(`Project: ${scope.projectId ?? '(none)'}`);
+        console.log(`Branch: ${scope.branch ?? '(none)'}`);
+        const business = await context.runtime.businessLogic.current(scope.core);
+        console.log(
+          business
+            ? `Business logic: v${business.version}${scope.projectId ? ` (project ${scope.projectId}: ${business.projectIds.includes(scope.projectId) ? 'initialized' : 'not initialized'})` : ''}`
+            : 'Business logic: none',
+        );
 
         const selected = await context.runtime.deliverySelection.current(
           scope.core,
           scope.projectId,
+          scope.branch,
         );
         if (!selected) {
           console.log('Selected delivery: none');

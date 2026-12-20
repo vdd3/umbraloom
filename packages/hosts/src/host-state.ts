@@ -4,20 +4,11 @@
  */
 
 import { z } from 'zod';
-import { idSchema, moduleVersionSchema } from '@umbraloom/engine';
-
-export const HOST_STATE_DIRECTORY = '.umbraloom/hosts';
+import { idSchema } from '@umbraloom/engine';
 
 export const hostCommandDirectorySchema = z.object({
   kind: z.literal('commands'),
   path: z.string().min(1),
-});
-
-export const hostSemanticSkillDirectorySchema = z.object({
-  kind: z.literal('semantic-skill'),
-  path: z.string().min(1),
-  moduleId: idSchema,
-  moduleVersion: moduleVersionSchema,
 });
 
 export const hostBuiltinSkillDirectorySchema = z.object({
@@ -28,7 +19,6 @@ export const hostBuiltinSkillDirectorySchema = z.object({
 export const hostStateDirectorySchema = z.discriminatedUnion('kind', [
   hostCommandDirectorySchema,
   hostBuiltinSkillDirectorySchema,
-  hostSemanticSkillDirectorySchema,
 ]);
 
 export type HostStateDirectory = z.infer<typeof hostStateDirectorySchema>;
@@ -42,5 +32,5 @@ export const hostStateSchema = z.object({
 export type HostState = z.infer<typeof hostStateSchema>;
 
 export function hostStatePath(hostId: string): string {
-  return `${HOST_STATE_DIRECTORY}/${hostId}.yaml`;
+  return `${hostId}.yaml`;
 }
