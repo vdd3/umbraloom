@@ -1,5 +1,16 @@
 # @umbraloom/cli
 
+## 0.7.0
+
+### Minor Changes
+
+- c89b214: Add user-level host adapters for Cursor, GitHub Copilot CLI, Gemini CLI, Windsurf, OpenCode, Kiro, JetBrains Junie, and Factory Droid, plus the shared `umbraloom-guide` capability skill and supported-agent documentation.
+
+### Patch Changes
+
+- Updated dependencies [c89b214]
+  - @umbraloom/hosts@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes
