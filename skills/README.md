@@ -1,5 +1,7 @@
 # Umbraloom Skills
 
+English | [简体中文](README.zh-CN.md)
+
 Built-in capability skills live here as ordinary skill folders. Each folder contains a `SKILL.md` with YAML frontmatter and instructions. `umbraloom host install` injects these skills into the user-level host directories, and `umbraloom host init` copies them into project-level host directories for project-scoped Agents.
 
 | Skill                   | Use                                                                                                                           |

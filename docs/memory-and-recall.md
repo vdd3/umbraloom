@@ -1,5 +1,7 @@
 # Knowledge, Recall, and Evidence
 
+English | [简体中文](memory-and-recall.zh-CN.md)
+
 Completed deliveries remain in the Core. P7 adds the surfaces that let users and hosts use that history: durable knowledge entries, cross-delivery recall, optional verification evidence, and an optional delivery completion note.
 
 The Core stays deterministic. It does not embed a vector database or call a model. Recall uses explicit text matching; the host agent can interpret and rank the returned records semantically.
@@ -89,7 +91,7 @@ The CLI is the supported read and write surface for this data:
 - `source list/show` for source metadata and snapshots;
 - `change show` for evidence.
 
-Hosts that can read the local Core directory may inspect knowledge and evidence files as read-only data. A documented local replica and sync model for team Cores is planned separately.
+Hosts that can read the local Core directory may inspect knowledge and evidence files as read-only data. See [Core Synchronization](core-sync.md) for the local replica and sync model for team Cores.
 
 ## Verification evidence
 

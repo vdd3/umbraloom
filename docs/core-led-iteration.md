@@ -1,5 +1,7 @@
 # Core-Led Iteration and Stage Templates
 
+English | [简体中文](core-led-iteration.zh-CN.md)
+
 Umbraloom is a requirement delivery tool for AI agents. It treats Core content as the basis for a living requirement. Specifications are versioned artifacts derived from that basis; they can be revised at any time through Changes. We call this Core + Spec delivery model Structured Delivery Management (SDM). A stage is a template that recommends document kinds and an order of attention, not a state machine.
 
 ## Model
@@ -150,4 +152,4 @@ The `umbraloom-delivery` capability skill and generated host prompts:
 - query `spec stale` and `spec impact` after verification;
 - archive without requiring stages to be done.
 
-See [ADR 0015](adr/0015-core-led-iteration-and-stage-templates.md) for the decision and [Host Adapters and Semantic Skills](hosts-and-skills.md) for generated host surfaces.
+See [ADR 0015](adr/0015-core-led-iteration-and-stage-templates.md) for the decision and [Host Adapters and Global Capability Skills](hosts-and-skills.md) for generated host surfaces.

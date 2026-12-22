@@ -154,7 +154,7 @@ umbraloom module [options] [command]
 
 ## business
 
-管理 Core 级业务逻辑。增量格式和工作流见 [业务逻辑](business-logic.md)。
+管理 Core 级业务逻辑。增量格式和工作流见 [业务逻辑](business-logic.zh-CN.md)。
 
 ```text
 umbraloom business [options] [command]
@@ -503,9 +503,9 @@ umbraloom host [options] [command]
 | `status [hostId]`  | 显示全局宿主集成状态。                                    |
 | `remove <hostId>`  | 全局移除一个宿主集成。                                    |
 
-可用的宿主 ID 是 `claude-code`、`codex`、`qoder`、`deepseek-harness`、`cursor`、`copilot-cli`、`gemini-cli`、`windsurf`、`opencode`、`kiro`、`junie` 和 `factory-droid`。没有原生命令面的宿主会把工作流动作安装为 skill。参见 [已适配 Agent](supported-agents.md)。
+可用的宿主 ID 是 `claude-code`、`codex`、`qoder`、`deepseek-harness`、`cursor`、`copilot-cli`、`gemini-cli`、`windsurf`、`opencode`、`kiro`、`junie` 和 `factory-droid`。没有原生命令面的宿主会把工作流动作安装为 skill。参见 [已适配 Agent](supported-agents.zh-CN.md)。
 
-宿主安装是全局的，不需要 Core 或项目。分支通过 `umbraloom delivery use` 绑定 Delivery；参见 [宿主适配与全局能力 skill](hosts-and-skills.md)。
+宿主安装是全局的，不需要 Core 或项目。分支通过 `umbraloom delivery use` 绑定 Delivery；参见 [宿主适配与全局能力 skill](hosts-and-skills.zh-CN.md)。
 
 `host init` 是项目级兼容模式：它要求宿主已全局安装，并在项目内完整复制工作流与 capability skill；没有项目指针时使用当前目录。项目级状态记录在 `.umbraloom/hosts/`。使用 `umbraloom host init --all` 处理所有已全局安装的宿主；如果宿主未全局安装，CLI 会退出并提示先运行 `umbraloom host install <hostId>`。
 

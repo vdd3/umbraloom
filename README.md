@@ -1,4 +1,4 @@
-# Umbraloom
+﻿# Umbraloom
 
 **面向 Agent 的需求交付工具：Core 为基，Spec 为轴。**
 
@@ -106,15 +106,15 @@ umbraloom status
 
 完整命令、参数和选项见 [完整命令参考](docs/commands.zh-CN.md)。
 
-在 Agent 中可以运行 `/umbraloom:setup` 创建或加入 Core、附加当前项目、初始化业务逻辑并选择 Delivery；执行交付命令前遵循 `umbraloom-preflight` skill 检查上下文。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。说明书依赖、变更迭代和阶段模板见 [Core 驱动的迭代与阶段模板](docs/core-led-iteration.md)；业务逻辑模型和增量流程见 [业务逻辑](docs/business-logic.md)；Change 文件格式见 [Delivery、规格与 Change](docs/delivery-and-change.md)；来源与快照见 [来源](docs/sources.md)；本地 replica 与团队同步见 [Core 同步](docs/core-sync.md)。
+在 Agent 中可以运行 `/umbraloom:setup` 创建或加入 Core、附加当前项目、初始化业务逻辑并选择 Delivery；执行交付命令前遵循 `umbraloom-preflight` skill 检查上下文。常用参数提供短选项，例如 `init -p/-t`、`change create -f <path>`、`spec list -d <delivery-id>`；`umbraloom <command> --help` 会列出完整形式。说明书依赖、变更迭代和阶段模板见 [Core 驱动的迭代与阶段模板](docs/core-led-iteration.zh-CN.md)；业务逻辑模型和增量流程见 [业务逻辑](docs/business-logic.zh-CN.md)；Change 文件格式见 [Delivery、规格与 Change](docs/delivery-and-change.zh-CN.md)；来源与快照见 [来源](docs/sources.zh-CN.md)；本地 replica 与团队同步见 [Core 同步](docs/core-sync.zh-CN.md)。
 
 ## 支持的 Agent
 
-已适配 12 个 Agent：Claude Code、Codex、Qoder、DeepSeek Harness、Cursor、GitHub Copilot CLI、Gemini CLI、Windsurf、OpenCode、Kiro、JetBrains Junie 和 Factory Droid。每个宿主的安装目录、调用方式和命令/技能差异见 [已适配 Agent](docs/supported-agents.md)。
+已适配 12 个 Agent：Claude Code、Codex、Qoder、DeepSeek Harness、Cursor、GitHub Copilot CLI、Gemini CLI、Windsurf、OpenCode、Kiro、JetBrains Junie 和 Factory Droid。每个宿主的安装目录、调用方式和命令/技能差异见 [已适配 Agent](docs/supported-agents.zh-CN.md)。
 
 如果项目级 Agent 看不到用户级命令或 skill，在项目内运行 `umbraloom host init --all` 或 `umbraloom host init <host-id>`，把完整的一套命令/技能复制到项目级；如果该 host 还没全局安装，CLI 会提示先执行 `umbraloom host install <host-id>`。
 
-宿主安装的 `umbraloom-guide` skill 会告诉 Agent 如何检查上下文、初始化业务逻辑、绑定 Delivery、执行 Change 流程和归档。可用工作流命令包括 `setup`、`status`、`recall`、`stage`、`propose`、`apply`、`revise`、`verify`、`archive`。Agent 通过 CLI、capability skill 和本地 Core 文件读取上下文、计划、Spec、依据关系、来源、快照、知识和证据；宿主模型和安装规则见 [宿主适配与全局能力 skill](docs/hosts-and-skills.md)。
+宿主安装的 `umbraloom-guide` skill 会告诉 Agent 如何检查上下文、初始化业务逻辑、绑定 Delivery、执行 Change 流程和归档。可用工作流命令包括 `setup`、`status`、`recall`、`stage`、`propose`、`apply`、`revise`、`verify`、`archive`。Agent 通过 CLI、capability skill 和本地 Core 文件读取上下文、计划、Spec、依据关系、来源、快照、知识和证据；宿主模型和安装规则见 [宿主适配与全局能力 skill](docs/hosts-and-skills.zh-CN.md)。
 
 ## 架构
 
@@ -129,20 +129,20 @@ _CLI、全局 Agent 命令和 capability skill 通过结构化结果调用确定
 
 ## 文档
 
-- [文档索引](docs/README.md)
+- [文档索引](docs/README.zh-CN.md)
 - [完整命令参考](docs/commands.zh-CN.md)
-- [Core、Index 与项目](docs/core-and-index.md)
-- [Delivery、规格与 Change](docs/delivery-and-change.md)
-- [Core 驱动的迭代与阶段模板](docs/core-led-iteration.md)
-- [业务逻辑](docs/business-logic.md)
-- [来源](docs/sources.md)
-- [知识、召回与证据](docs/memory-and-recall.md)
-- [项目加入与交付归档](docs/project-onboarding.md)
-- [模块、能力与版本固定](docs/modules.md)
-- [宿主适配与全局能力 skill](docs/hosts-and-skills.md)
-- [已适配 Agent](docs/supported-agents.md)
-- [内置能力 skill](skills/README.md)
-- [Core 同步](docs/core-sync.md)
+- [Core、Index 与项目](docs/core-and-index.zh-CN.md)
+- [Delivery、规格与 Change](docs/delivery-and-change.zh-CN.md)
+- [Core 驱动的迭代与阶段模板](docs/core-led-iteration.zh-CN.md)
+- [业务逻辑](docs/business-logic.zh-CN.md)
+- [来源](docs/sources.zh-CN.md)
+- [知识、召回与证据](docs/memory-and-recall.zh-CN.md)
+- [项目加入与交付归档](docs/project-onboarding.zh-CN.md)
+- [模块、能力与版本固定](docs/modules.zh-CN.md)
+- [宿主适配与全局能力 skill](docs/hosts-and-skills.zh-CN.md)
+- [已适配 Agent](docs/supported-agents.zh-CN.md)
+- [内置能力 skill](skills/README.zh-CN.md)
+- [Core 同步](docs/core-sync.zh-CN.md)
 - [架构决策记录](docs/adr/)
 - [English README](README.en.md)
 
