@@ -1,5 +1,7 @@
 # Documentation
 
+English | [简体中文](README.zh-CN.md)
+
 - Start with the [English README](../README.en.md) or the [Chinese README](../README.md).
 - See every command and option in the [Command Reference](commands.md) · [命令参考](commands.zh-CN.md).
 - Learn about the storage model: [Cores, Index, and Projects](core-and-index.md).

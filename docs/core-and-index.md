@@ -1,5 +1,7 @@
 # Cores, Index, and Projects
 
+English | [简体中文](core-and-index.zh-CN.md)
+
 Umbraloom separates **where data lives** from **which data belongs to which unit of work**.
 
 - **Index**: a per-user locator. It maps Core IDs to local folders.

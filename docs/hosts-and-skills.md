@@ -1,5 +1,7 @@
 # Host Adapters and Global Capability Skills
 
+English | [简体中文](hosts-and-skills.zh-CN.md)
+
 Host adapters connect supported Agents to Umbraloom. They generate host-native commands or skills and capability skills at user scope, with an optional project-level full copy for project-scoped Agents. The engine and CLI remain deterministic and model-free; the host Agent performs semantic work.
 
 Install the CLI with `npm install -g @umbraloom/cli`, or use `node packages/cli/dist/index.js` from a built checkout in place of `umbraloom` in the examples below. The generated host commands invoke an `umbraloom` executable, so install the CLI on `PATH` before using them.
@@ -117,7 +119,7 @@ umbraloom init -p --host claude-code
 
 The current host integration does not include:
 
-- project-local host artifacts;
+- IDE extension hosts or remote cloud Agents;
 - semantic-skill modules or host skill export;
 - loading installable host-adapter modules from the module store;
 - remote module catalogs;

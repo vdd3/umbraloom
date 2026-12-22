@@ -1,5 +1,7 @@
 # Deliveries, Specs, and Changes
 
+English | [简体中文](delivery-and-change.zh-CN.md)
+
 The delivery kernel stores deliveries, versioned specifications, change proposals, tasks, verification evidence, events, knowledge candidates, trace links, and local delivery selection. It does not call a model. Hosts, stage templates, and sources use these deterministic primitives.
 
 Install the CLI with `npm install -g @umbraloom/cli`; from a built checkout, use `node packages/cli/dist/index.js` in place of `umbraloom` in the examples below.
@@ -79,7 +81,7 @@ umbraloom delivery add-project order-refunds analytics
 umbraloom delivery archive order-refunds -n "Refund requirement completed."
 ```
 
-When run inside a project, `delivery create` includes that project unless `--projects` is given. The new delivery is selected for the current context if the current project is part of it.
+When run inside a project, `delivery create` includes that project unless `--projects` is given. It never selects or binds a delivery; run `delivery use` explicitly.
 
 `delivery archive` is the terminal completion action for a requirement. It requires every change to be merged and no open tasks. Stale specifications are reported but do not block archive. The optional `-n/--note` stores a completion summary on the delivery; it is not an approval gate. The delivery stays in the Core with all of its sources, snapshots, specs, changes, evidence, events, traces, and tasks preserved.
 

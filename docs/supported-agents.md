@@ -1,5 +1,7 @@
 # Supported Agents
 
+English | [简体中文](supported-agents.zh-CN.md)
+
 Umbraloom installs user-level integrations for the following agents. Run `umbraloom host install <host-id>` once per machine; no Core or project is required. For project-scoped Agents that do not see user-level commands or skills, run `umbraloom host init <host-id>` (or `--all`) from the project after the global install.
 
 The shared `umbraloom-guide` skill is the entry point for direct-use Agents. It tells the Agent when to run `umbraloom status`, initialize a project, bind a Delivery, read Business Logic, follow a Change lifecycle, and update Business Logic before archive. Workflow actions are installed as native host commands where the host has a command surface, otherwise as command-style skills named `umbraloom-<command>`.
@@ -82,6 +84,6 @@ This batch deliberately does not add IDE extension-based hosts (for example Clin
 - [Host adapters and global capability skills](hosts-and-skills.md)
 - [Business Logic](business-logic.md)
 - [Built-in skills](../skills/README.md)
-- [Architecture decision: global host registration](../adr/0017-global-host-branch-binding-and-business-logic.md)
+- [Architecture decision: global host registration](adr/0017-global-host-branch-binding-and-business-logic.md)
 
 Public host documentation used for the directories and native command surfaces: [Kiro Skills](https://kiro.dev/docs/skills.md), [OpenCode Skills](https://opencode.ai/docs/skills), [Gemini CLI Skills](https://geminicli.com/docs/cli/skills.md), [GitHub Copilot CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference), [Factory Skills](https://docs.factory.com/harness/skills), [Junie Agent Skills](https://junie.jetbrains.com/docs/agent-skills.html), [Cursor Skills](https://cursor.com/docs/skills.md), and [Windsurf Cascade Skills](https://docs.windsurf.com/windsurf/cascade/skills).

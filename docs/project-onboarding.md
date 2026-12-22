@@ -1,5 +1,7 @@
 # Project Onboarding and Delivery Archive
 
+English | [简体中文](project-onboarding.zh-CN.md)
+
 A Delivery can gain projects while it is active. A new project must understand the work that is already in flight and produce its own missing specifications through proposals. The Core represents that work as onboarding tasks; the host agent generates the semantic proposals, and the user applies them.
 
 ## Adding a project

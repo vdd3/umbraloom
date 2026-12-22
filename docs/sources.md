@@ -1,5 +1,7 @@
 # Sources
 
+English | [简体中文](sources.zh-CN.md)
+
 The source layer records links, metadata, optional access hints, and immutable text snapshots. It is deliberately provider-neutral: a team can keep its primary content in Yuque, a self-hosted Git repository, local directories, or another host tool, while the Core keeps the reference and the evidence used during delivery.
 
 The Core does not store provider credentials and does not implement permissions. The host agent uses its own tools, MCP servers, CLI commands, and skills to access remote systems. The host then records the source reference and any captured snapshot in the Core.
@@ -96,7 +98,7 @@ umbraloom source show refund-brief --content
 umbraloom source capture refund-brief -f refund-brief.md
 ```
 
-When a host can read the local Core directory, it can inspect `sources/` directly as read-only data. Its own tools, MCP servers, CLI commands, and skills remain responsible for fetching remote content; the Core does not store provider credentials or implement permissions. Source records include `provider`, `locator`, and `accessHint` so the host can resolve the content in its own environment. A local replica and sync model for team Cores is planned separately.
+When a host can read the local Core directory, it can inspect `sources/` directly as read-only data. Its own tools, MCP servers, CLI commands, and skills remain responsible for fetching remote content; the Core does not store provider credentials or implement permissions. Source records include `provider`, `locator`, and `accessHint` so the host can resolve the content in its own environment. See [Core Synchronization](core-sync.md) for the local replica and sync model for team Cores.
 
 The host agent is responsible for resolving remote systems and producing content. The Core is responsible for references, hashes, scopes, versions, events, and trace links.
 

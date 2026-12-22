@@ -1,5 +1,7 @@
 # Core Synchronization
 
+English | [简体中文](core-sync.zh-CN.md)
+
 A local Core can be a replica of a team Core. The replica uses the same logical Core ID; it is not a second Core and does not have a separate identity. Sync is explicit, whole-Core, and based on the last successfully synchronized state.
 
 The host agent never connects to the remote Core directly. It uses the `umbraloom` CLI and the `umbraloom-sync` capability skill.

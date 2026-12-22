@@ -1,5 +1,7 @@
 # Business Logic
 
+English | [简体中文](business-logic.zh-CN.md)
+
 Business Logic is the Core-level model of what a project does. It is not a delivery-scoped specification and not a host skill. It is versioned, carries project attribution, and is updated from:
 
 - a one-time project baseline;
