@@ -1,6 +1,6 @@
 # ADR 0017: Global host registration, branch-bound Delivery, and Core-level business logic
 
-- Status: accepted
+- Status: accepted; project-level host copies were reintroduced by [ADR 0018](0018-project-level-host-initialization.md) as an explicit mirror of the global integration
 - Date: 2026-12-20
 - Related: [ADR 0005](0005-delivery-change-and-selection.md), [ADR 0007](0007-host-adapters-and-semantic-skills.md), [ADR 0013](0013-local-core-access-and-capability-skills.md), [ADR 0016](0016-skill-source-directory.md)
 

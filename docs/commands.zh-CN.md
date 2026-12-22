@@ -58,6 +58,7 @@ umbraloom init [options]
 | `-n, --name <name>`     | Core 名称。                                           |
 | `-i, --id <id>`         | Core ID。                                             |
 | `-l, --location <path>` | Core 目录。                                           |
+| `--host <hostId>`       | 同时为已全局安装的宿主复制项目级 host 内容。          |
 
 ## core
 
@@ -498,6 +499,7 @@ umbraloom host [options] [command]
 | `list`             | 列出可用的宿主适配器。                                    |
 | `skills`           | 列出可注入宿主的内置 capability skill。                   |
 | `install <hostId>` | 全局安装或刷新工作流命令或 skill，以及 capability skill。 |
+| `init [hostId]`    | 为已全局安装的宿主完整复制项目级 host 内容。              |
 | `status [hostId]`  | 显示全局宿主集成状态。                                    |
 | `remove <hostId>`  | 全局移除一个宿主集成。                                    |
 
@@ -505,7 +507,9 @@ umbraloom host [options] [command]
 
 宿主安装是全局的，不需要 Core 或项目。分支通过 `umbraloom delivery use` 绑定 Delivery；参见 [宿主适配与全局能力 skill](hosts-and-skills.md)。
 
-`host` 的子命令都没有命令专属选项。
+`host init` 是项目级兼容模式：它要求宿主已全局安装，并在项目内完整复制工作流与 capability skill；没有项目指针时使用当前目录。项目级状态记录在 `.umbraloom/hosts/`。使用 `umbraloom host init --all` 处理所有已全局安装的宿主；如果宿主未全局安装，CLI 会退出并提示先运行 `umbraloom host install <hostId>`。
+
+只有 `host init` 有命令专属选项：`--all`。
 
 ## status
 

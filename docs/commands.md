@@ -50,14 +50,15 @@ Initialize a Core.
 umbraloom init [options]
 ```
 
-| Option                  | Description                                            |
-| ----------------------- | ------------------------------------------------------ |
-| `-m, --mode <mode>`     | Core mode: `personal` or `team` (default: `personal`). |
-| `-p, --personal`        | Initialize a personal Core.                            |
-| `-t, --team`            | Initialize a team Core.                                |
-| `-n, --name <name>`     | Core name.                                             |
-| `-i, --id <id>`         | Core ID.                                               |
-| `-l, --location <path>` | Core directory.                                        |
+| Option                  | Description                                                            |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `-m, --mode <mode>`     | Core mode: `personal` or `team` (default: `personal`).                 |
+| `-p, --personal`        | Initialize a personal Core.                                            |
+| `-t, --team`            | Initialize a team Core.                                                |
+| `-n, --name <name>`     | Core name.                                                             |
+| `-i, --id <id>`         | Core ID.                                                               |
+| `-l, --location <path>` | Core directory.                                                        |
+| `--host <hostId>`       | Also install project-level host content for a globally installed host. |
 
 ## core
 
@@ -498,6 +499,7 @@ umbraloom host [options] [command]
 | `list`             | List available host adapters.                                                  |
 | `skills`           | List built-in capability skills available for host injection.                  |
 | `install <hostId>` | Install or refresh workflow commands or skills and capability skills globally. |
+| `init [hostId]`    | Copy full project-level host content for a globally installed host.            |
 | `status [hostId]`  | Show global host integration state.                                            |
 | `remove <hostId>`  | Remove a global host integration.                                              |
 
@@ -505,7 +507,9 @@ Available host IDs are `claude-code`, `codex`, `qoder`, `deepseek-harness`, `cur
 
 Host installation is global and does not require a Core or project. Branches bind to a Delivery with `umbraloom delivery use`; see [Host Adapters and Global Capability Skills](hosts-and-skills.md).
 
-No `host` subcommand takes command-specific options.
+`host init` is the project-level compatibility mode. It requires the host to be installed globally and a project target; when no project pointer exists, the current directory is used. It copies the full workflow and capability skill set into the project-level host directories and records project state under `.umbraloom/hosts/`. Use `umbraloom host init --all` for every globally installed host. If a requested host is not installed globally, the CLI exits with guidance to run `umbraloom host install <hostId>` first.
+
+Only `host init` takes a command-specific option: `--all`.
 
 ## status
 

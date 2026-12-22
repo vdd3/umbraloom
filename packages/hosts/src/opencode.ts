@@ -13,6 +13,8 @@ export class OpenCodeHostAdapter extends SkillHostAdapter {
       description: 'OpenCode user skills for Umbraloom workflows.',
       rootDirectory: '.config/opencode',
       skillsDirectory: '.config/opencode/skills',
+      projectRootDirectory: '.opencode',
+      projectSkillsDirectory: '.opencode/skills',
     });
   }
 }

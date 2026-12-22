@@ -38,7 +38,7 @@ _Agent 把原型、会议和文档等输入转为 Core 依据；Core 依据驱�
 | 分支绑定           | 每个分支最多绑定一个 Delivery，一个 Delivery 可以绑定多个分支；`delivery use` 显式绑定，不自动猜测。                                                       |
 | Change 迭代        | 以 `proposed → applied → verified → merged` 管理每次修改；计划按 Spec 拆分为可修订任务，可记录可选的验证证据，验证后自动合并到规格；需求可在任意时点变更。 |
 | 长期记忆           | 规格版本、事件日志、追溯链接和知识条目持续保存在 Core 中；`knowledge` 支持候选、确认和废弃，`recall` 可跨归档 Delivery 检索复用。                          |
-| Agent 集成         | 在用户级全局注册 12 个 Agent 的 commands 或 skills；`umbraloom-guide` 说明完整操作流程，setup 可创建 Core、附加项目并初始化业务逻辑。                      |
+| Agent 集成         | 在用户级全局注册 12 个 Agent 的 commands 或 skills；`host init` 可为项目级 Agent 复制完整项目副本，`umbraloom-guide` 说明操作流程。                        |
 | Core 同步          | 以同一逻辑 Core ID 建立本地 replica；支持共享目录和 Git transport 的整 Core 三方同步、单向下拉/推送，并由 Agent 在本地工作区合并冲突。                     |
 | 阶段模板           | 默认提供 `requirements → system-analysis → framework → fill → verify` 的说明书类型建议；模板可随时调整，`framework-first` 是建议而非门控。                 |
 | 来源               | 记录 Yuque、Git、本地文件等来源的链接、元数据、访问提示与文本快照；支持本地导入、目录监听。                                                                |
@@ -111,6 +111,8 @@ umbraloom status
 ## 支持的 Agent
 
 已适配 12 个 Agent：Claude Code、Codex、Qoder、DeepSeek Harness、Cursor、GitHub Copilot CLI、Gemini CLI、Windsurf、OpenCode、Kiro、JetBrains Junie 和 Factory Droid。每个宿主的安装目录、调用方式和命令/技能差异见 [已适配 Agent](docs/supported-agents.md)。
+
+如果项目级 Agent 看不到用户级命令或 skill，在项目内运行 `umbraloom host init --all` 或 `umbraloom host init <host-id>`，把完整的一套命令/技能复制到项目级；如果该 host 还没全局安装，CLI 会提示先执行 `umbraloom host install <host-id>`。
 
 宿主安装的 `umbraloom-guide` skill 会告诉 Agent 如何检查上下文、初始化业务逻辑、绑定 Delivery、执行 Change 流程和归档。可用工作流命令包括 `setup`、`status`、`recall`、`stage`、`propose`、`apply`、`revise`、`verify`、`archive`。Agent 通过 CLI、capability skill 和本地 Core 文件读取上下文、计划、Spec、依据关系、来源、快照、知识和证据；宿主模型和安装规则见 [宿主适配与全局能力 skill](docs/hosts-and-skills.md)。
 

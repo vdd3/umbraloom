@@ -7,6 +7,11 @@ import { basename, resolve } from 'node:path';
 import type { Command } from 'commander';
 import { EngineError, ensureValidId, slugify, type CoreType } from '@umbraloom/engine';
 import type { CliCommand, CommandContext } from './command';
+import {
+  ensureGlobalHostInstalled,
+  installProjectHost,
+  resolveProjectHostPath,
+} from './project-host';
 
 interface InitOptions {
   mode?: string;
@@ -15,6 +20,7 @@ interface InitOptions {
   name?: string;
   id?: string;
   location?: string;
+  host?: string;
 }
 
 export class InitCommand implements CliCommand {
@@ -31,6 +37,10 @@ export class InitCommand implements CliCommand {
       .option('-n, --name <name>', 'Core name')
       .option('-i, --id <id>', 'Core ID')
       .option('-l, --location <path>', 'Core directory')
+      .option(
+        '--host <hostId>',
+        'Also install project-level host content for a globally installed host',
+      )
       .action(async (options: InitOptions) => {
         const mode = resolveMode(options);
         if (mode === 'team' && !options.location) {
@@ -52,6 +62,10 @@ export class InitCommand implements CliCommand {
         const id = options.id ? ensureValidId(options.id, 'Core ID') : slugify(name, mode);
         const location = explicitLocation ?? resolve(context.runtime.home, 'cores', id);
 
+        if (options.host !== undefined) {
+          await ensureGlobalHostInstalled(context, options.host);
+        }
+
         const handle = await context.runtime.coreRegistry.initCore({
           name,
           type: mode,
@@ -62,6 +76,15 @@ export class InitCommand implements CliCommand {
         console.log(
           `Created ${handle.manifest.type} Core "${handle.manifest.name}" (${handle.manifest.id}) at ${handle.registration.location}.`,
         );
+
+        if (options.host !== undefined) {
+          const adapter = context.hosts.getHost(options.host);
+          const projectPath = await resolveProjectHostPath(context);
+          const state = await installProjectHost(context, options.host, projectPath);
+          console.log(
+            `Installed ${adapter.name} project integration at ${projectPath} (${state.directories.length} managed directories).`,
+          );
+        }
       });
   }
 }

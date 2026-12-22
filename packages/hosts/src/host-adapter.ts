@@ -11,13 +11,20 @@ export interface HostCommandArtifact {
   readonly files: Readonly<Record<string, string>>;
 }
 
+export type HostScope = 'global' | 'project';
+
 export interface HostAdapter {
   readonly id: string;
   readonly name: string;
   readonly description: string;
   readonly rootDirectory: string;
+  readonly projectRootDirectory?: string | undefined;
   renderCommands(commands: readonly HostCommandDefinition[]): readonly HostCommandArtifact[];
   renderSkills(skills: readonly HostSkillDefinition[]): readonly HostCommandArtifact[];
+  renderProjectCommands?(
+    commands: readonly HostCommandDefinition[],
+  ): readonly HostCommandArtifact[];
+  renderProjectSkills?(skills: readonly HostSkillDefinition[]): readonly HostCommandArtifact[];
 }
 
 export interface HostAdapterSummary {

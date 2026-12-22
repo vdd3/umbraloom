@@ -186,6 +186,145 @@ describe('Host integration', () => {
     expect(deepseek.directories).toHaveLength(HOST_COMMANDS.length + HOST_SKILLS.length);
   });
 
+  it('installs full host content at project level using project paths', async () => {
+    const fixture = await createFixture();
+    const project = join(fixture.temp.path, 'project');
+    await mkdir(project);
+    const hosts = [
+      {
+        id: 'claude-code',
+        skillsDirectory: '.claude/skills',
+        commandPath: '.claude/commands/umbraloom/status.md',
+      },
+      {
+        id: 'codex',
+        skillsDirectory: '.agents/skills',
+        commandPath: '.agents/skills/umbraloom-status/SKILL.md',
+      },
+      {
+        id: 'qoder',
+        skillsDirectory: '.qoder/skills',
+        commandPath: '.qoder/commands/umbraloom/status.md',
+      },
+      {
+        id: 'deepseek-harness',
+        skillsDirectory: '.dsh/skills',
+        commandPath: '.dsh/skills/umbraloom-status/SKILL.md',
+      },
+      {
+        id: 'cursor',
+        skillsDirectory: '.cursor/skills',
+        commandPath: '.cursor/skills/umbraloom-status/SKILL.md',
+      },
+      {
+        id: 'copilot-cli',
+        skillsDirectory: '.github/skills',
+        commandPath: '.github/skills/umbraloom-status/SKILL.md',
+      },
+      {
+        id: 'gemini-cli',
+        skillsDirectory: '.gemini/skills',
+        commandPath: '.gemini/skills/umbraloom-status/SKILL.md',
+      },
+      {
+        id: 'windsurf',
+        skillsDirectory: '.windsurf/skills',
+        commandPath: '.windsurf/skills/umbraloom-status/SKILL.md',
+      },
+      {
+        id: 'opencode',
+        skillsDirectory: '.opencode/skills',
+        commandPath: '.opencode/skills/umbraloom-status/SKILL.md',
+      },
+      {
+        id: 'kiro',
+        skillsDirectory: '.kiro/skills',
+        commandPath: '.kiro/skills/umbraloom-status/SKILL.md',
+      },
+      {
+        id: 'junie',
+        skillsDirectory: '.junie/skills',
+        commandPath: '.junie/skills/umbraloom-status/SKILL.md',
+      },
+      {
+        id: 'factory-droid',
+        skillsDirectory: '.factory/skills',
+        commandPath: '.factory/skills/umbraloom-status/SKILL.md',
+      },
+    ];
+
+    for (const host of hosts) {
+      const state = await fixture.service.install({
+        host: host.id,
+        scope: 'project',
+        projectPath: project,
+      });
+      expect(state.host).toBe(host.id);
+      expect(
+        await readFile(join(project, host.skillsDirectory, 'umbraloom-guide', 'SKILL.md'), 'utf8'),
+      ).toContain('umbraloom status');
+      expect(await readFile(join(project, host.commandPath), 'utf8')).toContain('umbraloom status');
+      expect(
+        await fixture.service.status(host.id, { scope: 'project', projectPath: project }),
+      ).toEqual(state);
+    }
+
+    expect((await fixture.service.listInstalled()).length).toBe(0);
+    expect(
+      (await fixture.service.listInstalled({ scope: 'project', projectPath: project })).map(
+        (state) => state.host,
+      ),
+    ).toEqual(hosts.map((host) => host.id));
+    expect(
+      await readFile(join(project, '.umbraloom', 'hosts', 'copilot-cli.yaml'), 'utf8'),
+    ).toContain('path: .github/skills/umbraloom-');
+    expect(
+      await fixture.service.status('claude-code', { scope: 'project', projectPath: project }),
+    ).not.toBeNull();
+  });
+
+  it('keeps project-level host state separate from global state', async () => {
+    const fixture = await createFixture();
+    const project = join(fixture.temp.path, 'project');
+    await mkdir(project);
+
+    await fixture.service.install({ host: 'claude-code' });
+    await fixture.service.install({
+      host: 'claude-code',
+      scope: 'project',
+      projectPath: project,
+    });
+
+    expect(await fixture.service.status('claude-code')).not.toBeNull();
+    expect(
+      await fixture.service.status('claude-code', { scope: 'project', projectPath: project }),
+    ).not.toBeNull();
+
+    await fixture.service.remove('claude-code', { scope: 'project', projectPath: project });
+    expect(
+      await fixture.service.status('claude-code', { scope: 'project', projectPath: project }),
+    ).toBeNull();
+    expect(await fixture.service.status('claude-code')).not.toBeNull();
+
+    const conflictProject = join(fixture.temp.path, 'conflict');
+    await mkdir(join(conflictProject, '.cursor', 'skills', 'umbraloom-guide'), {
+      recursive: true,
+    });
+    await writeFile(
+      join(conflictProject, '.cursor', 'skills', 'umbraloom-guide', 'SKILL.md'),
+      'existing skill',
+      'utf8',
+    );
+
+    await expect(
+      fixture.service.install({
+        host: 'cursor',
+        scope: 'project',
+        projectPath: conflictProject,
+      }),
+    ).rejects.toMatchObject({ code: 'HOST_CONFLICT' });
+  });
+
   it('installs the first-batch direct-use agents as skill-based integrations', async () => {
     const fixture = await createFixture();
     const hosts = [

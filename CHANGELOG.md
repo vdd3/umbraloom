@@ -68,6 +68,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Business Logic summaries projected into confirmed Core knowledge entries with `businessRuleId` links; removed rules supersede their projection.
 - First-batch direct-use host adapters for Cursor, GitHub Copilot CLI, Gemini CLI, Windsurf, OpenCode, Kiro, JetBrains Junie, and Factory Droid, installed at user level.
 - Shared `umbraloom-guide` capability skill and skill-based workflow commands for direct-use Agents, with dedicated [Supported Agents](docs/supported-agents.md) documentation.
+- `umbraloom host init [hostId]` / `--all` project-level host initialization, copying the full workflow and capability skill set for globally installed hosts and recording project state under `.umbraloom/hosts/`.
+- `umbraloom init --host <hostId>` convenience option for initializing a Core and project-level host content together.
+- Project-level host path mappings for all supported hosts, including Cursor, Copilot CLI, Gemini CLI, Windsurf, OpenCode, Kiro, Junie, and Factory Droid.
 
 ### Changed
 
@@ -80,11 +83,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Delivery archive no longer requires stages to be done; stale specifications are advisory and do not block archive.
 - Repositioned the project as a requirement delivery tool for AI agents, with Core as the basis and Spec as the axis; refreshed README diagrams and package descriptions.
 - Added bilingual command reference documentation and macOS/Linux plus Windows quick-start examples.
-- Host integration is global instead of project-local; `delivery create` no longer selects a Delivery automatically, and host archive workflows apply a Business Logic delta before archiving.
+- Host integration is global by default; `host init` adds an explicit full project-level mirror, `delivery create` no longer selects a Delivery automatically, and host archive workflows apply a Business Logic delta before archiving.
 
 ### Removed
 
-- Project-local host state and project-scoped host installation.
+- The previous implicit project-local host installation; project-level host content is now an explicit full mirror created by `host init`.
 - The `semantic-skill` module type, semantic-skill validation, and host semantic-skill export.
 - Project-level Delivery selection not tied to a branch; no migration layer is provided for this validation-stage change.
 
