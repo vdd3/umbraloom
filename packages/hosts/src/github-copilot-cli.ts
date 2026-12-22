@@ -13,6 +13,8 @@ export class GitHubCopilotCliHostAdapter extends SkillHostAdapter {
       description: 'GitHub Copilot CLI user skills for Umbraloom workflows.',
       rootDirectory: '.copilot',
       skillsDirectory: '.copilot/skills',
+      projectRootDirectory: '.github',
+      projectSkillsDirectory: '.github/skills',
     });
   }
 }

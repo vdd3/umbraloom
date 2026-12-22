@@ -13,6 +13,8 @@ export class WindsurfHostAdapter extends SkillHostAdapter {
       description: 'Windsurf user skills for Umbraloom workflows.',
       rootDirectory: '.codeium/windsurf',
       skillsDirectory: '.codeium/windsurf/skills',
+      projectRootDirectory: '.windsurf',
+      projectSkillsDirectory: '.windsurf/skills',
     });
   }
 }

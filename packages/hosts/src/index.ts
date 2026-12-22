@@ -21,9 +21,18 @@ export { WindsurfHostAdapter } from './windsurf';
 export { HOST_SKILLS, loadHostSkills } from './skills';
 export type { HostCommandDefinition } from './commands';
 export type { HostSkillDefinition } from './skills';
-export type { HostAdapter, HostAdapterSummary, HostCommandArtifact } from './host-adapter';
+export type {
+  HostAdapter,
+  HostAdapterSummary,
+  HostCommandArtifact,
+  HostScope,
+} from './host-adapter';
 export { HostIntegrationService } from './host-integration-service';
-export type { HostIntegrationServiceOptions, InstallHostInput } from './host-integration-service';
+export type {
+  HostIntegrationServiceOptions,
+  HostScopeOptions,
+  InstallHostInput,
+} from './host-integration-service';
 export {
   hostBuiltinSkillDirectorySchema,
   hostCommandDirectorySchema,

@@ -19,7 +19,7 @@ import { OpenCodeHostAdapter } from './opencode';
 import { QoderHostAdapter } from './qoder';
 import { CursorHostAdapter } from './cursor';
 import { WindsurfHostAdapter } from './windsurf';
-import type { HostAdapter, HostAdapterSummary } from './host-adapter';
+import type { HostAdapter, HostAdapterSummary, HostScope } from './host-adapter';
 import { HOST_SKILLS } from './skills';
 import {
   hostStatePath,
@@ -34,8 +34,20 @@ export interface HostIntegrationServiceOptions {
   stateRoot: string;
 }
 
-export interface InstallHostInput {
+export interface HostScopeOptions {
+  scope?: HostScope | undefined;
+  projectPath?: string | undefined;
+}
+
+export interface InstallHostInput extends HostScopeOptions {
   host: string;
+}
+
+interface HostInstallTarget {
+  scope: HostScope;
+  baseRoot: string;
+  stateRoot: string;
+  rootDirectory: string;
 }
 
 type DesiredDirectory =
@@ -105,13 +117,14 @@ export class HostIntegrationService {
 
   async install(input: InstallHostInput): Promise<HostState> {
     const adapter = this.getHost(input.host);
-    const desired = this.buildDesiredDirectories(adapter);
-    const previous = await this.readState(adapter);
+    const target = this.resolveInstallTarget(adapter, input);
+    const desired = this.buildDesiredDirectories(adapter, target.scope);
+    const previous = await this.readState(adapter, target);
     const previousPaths = new Set(previous?.directories.map((entry) => entry.path) ?? []);
     const desiredPaths = new Set<string>();
 
     for (const entry of desired) {
-      this.assertManagedPath(adapter, entry.path);
+      this.assertManagedPath(adapter, entry.path, target.rootDirectory);
       if (desiredPaths.has(entry.path)) {
         throw new EngineError(
           'HOST_CONFLICT',
@@ -120,8 +133,8 @@ export class HostIntegrationService {
       }
       desiredPaths.add(entry.path);
 
-      const target = resolveManagedPath(this.userHome, entry.path);
-      if (!previousPaths.has(entry.path) && (await pathExists(target))) {
+      const managedPath = resolveManagedPath(target.baseRoot, entry.path);
+      if (!previousPaths.has(entry.path) && (await pathExists(managedPath))) {
         throw new EngineError(
           'HOST_CONFLICT',
           `Path "${entry.path}" already exists and is not managed by the ${adapter.name} integration.`,
@@ -132,16 +145,19 @@ export class HostIntegrationService {
 
     for (const entry of previous?.directories ?? []) {
       if (!desiredPaths.has(entry.path)) {
-        await rm(resolveManagedPath(this.userHome, entry.path), { recursive: true, force: true });
+        await rm(resolveManagedPath(target.baseRoot, entry.path), {
+          recursive: true,
+          force: true,
+        });
       }
     }
 
     for (const entry of desired) {
-      const target = resolveManagedPath(this.userHome, entry.path);
+      const managedPath = resolveManagedPath(target.baseRoot, entry.path);
       if (previousPaths.has(entry.path)) {
-        await rm(target, { recursive: true, force: true });
+        await rm(managedPath, { recursive: true, force: true });
       }
-      await this.writeDirectory(target, entry);
+      await this.writeDirectory(managedPath, entry);
     }
 
     const state: HostState = {
@@ -152,20 +168,21 @@ export class HostIntegrationService {
         path: entry.path,
       })),
     };
-    const stateFile = resolve(this.stateRoot, hostStatePath(adapter.id));
+    const stateFile = resolve(target.stateRoot, hostStatePath(adapter.id));
     await mkdir(dirname(stateFile), { recursive: true });
     await writeFile(stateFile, stringifyYaml(state), 'utf8');
     return state;
   }
 
-  async status(hostId: string): Promise<HostState | null> {
-    return this.readState(this.getHost(hostId));
+  async status(hostId: string, options: HostScopeOptions = {}): Promise<HostState | null> {
+    const adapter = this.getHost(hostId);
+    return this.readState(adapter, this.resolveInstallTarget(adapter, options));
   }
 
-  async listInstalled(): Promise<HostState[]> {
+  async listInstalled(options: HostScopeOptions = {}): Promise<HostState[]> {
     const states: HostState[] = [];
     for (const adapter of this.adapters.values()) {
-      const state = await this.readState(adapter);
+      const state = await this.readState(adapter, this.resolveInstallTarget(adapter, options));
       if (state) {
         states.push(state);
       }
@@ -173,9 +190,10 @@ export class HostIntegrationService {
     return states;
   }
 
-  async remove(hostId: string): Promise<void> {
+  async remove(hostId: string, options: HostScopeOptions = {}): Promise<void> {
     const adapter = this.getHost(hostId);
-    const state = await this.readState(adapter);
+    const target = this.resolveInstallTarget(adapter, options);
+    const state = await this.readState(adapter, target);
     if (!state) {
       throw new EngineError(
         'HOST_NOT_INSTALLED',
@@ -185,19 +203,27 @@ export class HostIntegrationService {
     }
 
     for (const entry of state.directories) {
-      await rm(resolveManagedPath(this.userHome, entry.path), { recursive: true, force: true });
+      await rm(resolveManagedPath(target.baseRoot, entry.path), { recursive: true, force: true });
     }
-    await rm(resolve(this.stateRoot, hostStatePath(adapter.id)), { force: true });
+    await rm(resolve(target.stateRoot, hostStatePath(adapter.id)), { force: true });
   }
 
-  private buildDesiredDirectories(adapter: HostAdapter): DesiredDirectory[] {
-    const desired: DesiredDirectory[] = adapter.renderCommands(HOST_COMMANDS).map((artifact) => ({
+  private buildDesiredDirectories(adapter: HostAdapter, scope: HostScope): DesiredDirectory[] {
+    const renderCommands =
+      scope === 'project'
+        ? (adapter.renderProjectCommands?.bind(adapter) ?? adapter.renderCommands.bind(adapter))
+        : adapter.renderCommands.bind(adapter);
+    const renderSkills =
+      scope === 'project'
+        ? (adapter.renderProjectSkills?.bind(adapter) ?? adapter.renderSkills.bind(adapter))
+        : adapter.renderSkills.bind(adapter);
+    const desired: DesiredDirectory[] = renderCommands(HOST_COMMANDS).map((artifact) => ({
       kind: 'commands',
       path: artifact.path,
       files: artifact.files,
     }));
 
-    for (const artifact of adapter.renderSkills(HOST_SKILLS)) {
+    for (const artifact of renderSkills(HOST_SKILLS)) {
       desired.push({
         kind: 'builtin-skill',
         path: artifact.path,
@@ -206,6 +232,32 @@ export class HostIntegrationService {
     }
 
     return desired;
+  }
+
+  private resolveInstallTarget(adapter: HostAdapter, options: HostScopeOptions): HostInstallTarget {
+    const scope = options.scope ?? 'global';
+    if (scope === 'global') {
+      return {
+        scope,
+        baseRoot: this.userHome,
+        stateRoot: this.stateRoot,
+        rootDirectory: adapter.rootDirectory,
+      };
+    }
+
+    if (!options.projectPath) {
+      throw new EngineError(
+        'INVALID_INPUT',
+        'Project path is required for project-level host integration.',
+      );
+    }
+
+    return {
+      scope,
+      baseRoot: resolve(options.projectPath),
+      stateRoot: resolve(options.projectPath, '.umbraloom', 'hosts'),
+      rootDirectory: adapter.projectRootDirectory ?? adapter.rootDirectory,
+    };
   }
 
   private async writeDirectory(target: string, entry: DesiredDirectory): Promise<void> {
@@ -217,8 +269,11 @@ export class HostIntegrationService {
     }
   }
 
-  private async readState(adapter: HostAdapter): Promise<HostState | null> {
-    const stateFile = resolve(this.stateRoot, hostStatePath(adapter.id));
+  private async readState(
+    adapter: HostAdapter,
+    target: HostInstallTarget,
+  ): Promise<HostState | null> {
+    const stateFile = resolve(target.stateRoot, hostStatePath(adapter.id));
     let content: string;
     try {
       content = await readFile(stateFile, 'utf8');
@@ -251,18 +306,19 @@ export class HostIntegrationService {
         );
       }
       seen.add(entry.path);
-      this.assertManagedPath(adapter, entry.path);
-      resolveManagedPath(this.userHome, entry.path);
+      this.assertManagedPath(adapter, entry.path, target.rootDirectory);
+      resolveManagedPath(target.baseRoot, entry.path);
     }
 
     return state;
   }
 
-  private assertManagedPath(adapter: HostAdapter, relativePath: string): void {
-    if (
-      !isSafeRelativePath(relativePath) ||
-      !relativePath.startsWith(`${adapter.rootDirectory}/`)
-    ) {
+  private assertManagedPath(
+    adapter: HostAdapter,
+    relativePath: string,
+    rootDirectory: string,
+  ): void {
+    if (!isSafeRelativePath(relativePath) || !relativePath.startsWith(`${rootDirectory}/`)) {
       throw new EngineError(
         'HOST_STATE_INVALID',
         `Host integration path "${relativePath}" is outside the ${adapter.name} host directory.`,

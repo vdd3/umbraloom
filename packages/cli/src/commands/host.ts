@@ -4,8 +4,14 @@
  */
 
 import type { Command } from 'commander';
+import { EngineError } from '@umbraloom/engine';
 import { HOST_SKILLS, type HostAdapter, type HostState } from '@umbraloom/hosts';
 import type { CliCommand, CommandContext } from './command';
+import { installProjectHost, resolveProjectHostPath } from './project-host';
+
+interface HostInitOptions {
+  all?: boolean | undefined;
+}
 
 export class HostCommand implements CliCommand {
   readonly name = 'host';
@@ -56,6 +62,46 @@ export class HostCommand implements CliCommand {
             ? `Capability skills: ${capabilitySkills.map((entry) => entry.path.split('/').at(-1)).join(', ')}`
             : 'Capability skills: none',
         );
+      });
+
+    host
+      .command('init [hostId]')
+      .description('Install project-level host content for globally installed hosts.')
+      .option('--all', 'Install project-level content for all globally installed hosts')
+      .action(async (hostId: string | undefined, options: HostInitOptions) => {
+        if (options.all && hostId !== undefined) {
+          throw new EngineError(
+            'INVALID_INPUT',
+            'Choose either a host ID or --all, not both.',
+            'Use `umbraloom host init <host-id>` or `umbraloom host init --all`.',
+          );
+        }
+        if (!options.all && hostId === undefined) {
+          throw new EngineError(
+            'INVALID_INPUT',
+            'Specify a host ID or --all.',
+            'Use `umbraloom host init <host-id>` or `umbraloom host init --all`.',
+          );
+        }
+
+        const projectPath = await resolveProjectHostPath(context);
+        const hostIds = options.all
+          ? (await context.hosts.listInstalled()).map((state) => state.host)
+          : [hostId!];
+        if (hostIds.length === 0) {
+          throw new EngineError(
+            'HOST_NOT_INSTALLED',
+            'No host integrations are installed globally.',
+            'Install one first with `umbraloom host install <host-id>`, then rerun `umbraloom host init --all`.',
+          );
+        }
+
+        for (const id of hostIds) {
+          const adapter = context.hosts.getHost(id);
+          const state = await installProjectHost(context, id, projectPath);
+          console.log(`Installed ${adapter.name} project integration at ${projectPath}.`);
+          console.log(`Managed directories: ${state.directories.length}`);
+        }
       });
 
     host

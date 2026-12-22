@@ -1,6 +1,6 @@
 # Umbraloom Skills
 
-Built-in capability skills live here as ordinary skill folders. Each folder contains a `SKILL.md` with YAML frontmatter and instructions. `umbraloom host install` injects these skills into the user-level host directories.
+Built-in capability skills live here as ordinary skill folders. Each folder contains a `SKILL.md` with YAML frontmatter and instructions. `umbraloom host install` injects these skills into the user-level host directories, and `umbraloom host init` copies them into project-level host directories for project-scoped Agents.
 
 | Skill                   | Use                                                                                                                           |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -20,6 +20,7 @@ The host package copies this directory into its build output, and `host install`
 ## Lifecycle
 
 - `umbraloom host install <host-id>` injects the built-in skills into the user-level host directories.
+- `umbraloom host init <host-id>` or `umbraloom host init --all` copies the full skill and workflow set into project-level host directories for globally installed hosts.
 - `umbraloom host status` lists the globally installed capability skills.
 - `umbraloom host remove <host-id>` removes globally generated skill files that the host integration manages.
 - After upgrading the CLI, run `umbraloom host install <host-id>` once to refresh the user-level generated files.
